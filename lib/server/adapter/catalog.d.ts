@@ -88,6 +88,8 @@ export interface GatewayCatalogSource {
     baseUrl: string;
     /** Auth headers for this account; the gateway receives these verbatim. */
     headers: Readonly<Record<string, string>>;
+    /** Release this credential after the gateway answers 401. */
+    reject?: () => Promise<void>;
 }
 /** The parsed fields a gateway `/v1/models` entry contributes to the catalog. */
 export interface GatewayModelEntry {
@@ -107,6 +109,8 @@ export interface GatewayModelEntry {
  * name models for other providers or other wire protocols.
  */
 export declare function gatewayModelFromApi(v: GatewayModelEntry): ReturnType<typeof M> | undefined;
+/** The gateway's Models URL: append `/v1/models`, or `/models` when the base already ends in v1. */
+export declare function gatewayModelsUrl(baseUrl: string): string;
 /** Load the stored windows once per process. A figure a session already reported this boot wins
  *  over the stored one; a malformed file is ignored and a non-positive figure skipped, never thrown. */
 export declare const seedLiveWindows: () => Promise<void>;

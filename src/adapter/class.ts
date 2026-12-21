@@ -311,6 +311,7 @@ import {
   detectFirstParty,
   FIRST_PARTY_FLAG,
   getCatalog,
+  gatewayModelsUrl,
   KNOWN_MODELS,
   windowReportedThisBoot,
   modelInfo,
@@ -650,6 +651,8 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   configuredCommand: string;
   providerId: string;
   displayName: string;
+  /** The host account credential the current gateway env uses, so a 401 can release it. */
+  private hostGatewayCredential: { token: string; reject: () => Promise<void> } | undefined;
   settingsNs: string;
   stateDir: string;
   /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
@@ -1144,7 +1147,48 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       return {};
     }
 
-    return { ...process.env, ...(await this.settingsEnv(cwd)).env };
+    const env = { ...process.env, ...(await this.settingsEnv(cwd)).env };
+
+    this.hostGatewayCredential = undefined;
+    const baseUrl = proxyBaseUrl(env.ANTHROPIC_BASE_URL);
+
+    if (baseUrl !== undefined && !routeEnvIn(env).cloud) {
+      const hosted = await this.hostAccountGatewayCredential(baseUrl);
+
+      if (hosted !== undefined) {
+        env.ANTHROPIC_AUTH_TOKEN = hosted.token;
+        this.hostGatewayCredential = hosted;
+      }
+    }
+
+    return env;
+  }
+
+  /** The host app account's token for this gateway, released as a request credential. */
+  private async hostAccountGatewayCredential(
+    baseUrl: string,
+  ): Promise<{ token: string; reject: () => Promise<void> } | undefined> {
+    try {
+      const account = this.ctx.get?.("deepseekAccount");
+
+      if (account?.resolveRequestCredential === undefined) {
+        return undefined;
+      }
+
+      const credential = await account.resolveRequestCredential(gatewayModelsUrl(baseUrl));
+
+      if (credential === undefined) {
+        return undefined;
+      }
+
+      const token = credential.headers["x-dsh-auth-token"];
+
+      return token === undefined || token === ""
+        ? undefined
+        : { token, reject: () => credential.reject() };
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -1168,7 +1212,19 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     const token = env.ANTHROPIC_AUTH_TOKEN?.trim();
 
     if (token) {
-      return { baseUrl, headers: { Authorization: `Bearer ${token}` } };
+      const hosted =
+        this.hostGatewayCredential?.token === token ? this.hostGatewayCredential : undefined;
+
+      const source: GatewayCatalogSource = {
+        baseUrl,
+        headers: { Authorization: `Bearer ${token}` },
+      };
+
+      if (hosted !== undefined) {
+        source.reject = hosted.reject;
+      }
+
+      return source;
     }
 
     const apiKey = env.ANTHROPIC_API_KEY?.trim();

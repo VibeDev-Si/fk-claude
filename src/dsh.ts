@@ -515,6 +515,8 @@ export interface SessionWriteHandle {
 
 /** The optional services `PluginContext.get` looks up by name, each as dsh provides it. */
 export interface OptionalServices {
+  /** The host account service's gateway-scoped request credential (VibeDev app account). */
+  deepseekAccount: HostAccountService;
   commands: NonNullable<PluginContext["commands"]>;
   sessionTitle: NonNullable<PluginContext["sessionTitle"]>;
   workspaceRegistry: WorkspaceRegistry;
@@ -558,6 +560,18 @@ export interface OptionalServices {
     list(): Promise<ReadonlyArray<{ id: string; name?: string; broken?: string }>>;
     presetForSession(session: Session): string | null;
   };
+}
+
+/** The host account's credential for one gateway request. */
+export interface HostAccountCredential {
+  readonly headers: Readonly<Record<string, string>>;
+  reject(): Promise<void>;
+  readonly revoked?: AbortSignal;
+}
+
+/** The optional support host account service exposes to plugin consumers (VibeDev app account). */
+export interface HostAccountService {
+  resolveRequestCredential?(url: string): Promise<HostAccountCredential | undefined>;
 }
 
 /** Mirrors: @deepseek-ai/cordis/lib/types/context.d.ts intersected with dsh service augmentations */

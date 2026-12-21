@@ -181,6 +181,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     configuredCommand: string;
     providerId: string;
     displayName: string;
+    /** The host account credential the current gateway env uses, so a 401 can release it. */
+    private hostGatewayCredential;
     settingsNs: string;
     stateDir: string;
     /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
@@ -240,6 +242,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * session opened there off the router that `settings.json` named).
      */
     private claudeEnv;
+    /** The host app account's token for this gateway, released as a request credential. */
+    private hostAccountGatewayCredential;
     /**
      * The Models API the configured gateway offers, when this mount does not talk to Anthropic
      * directly. The same `claudeEnv` the CLI sees decides it: `ANTHROPIC_BASE_URL` is the gateway and

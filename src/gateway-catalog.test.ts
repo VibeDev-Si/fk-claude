@@ -147,3 +147,21 @@ await getCatalog(fetchImpl, cli, undefined, undefined, {
 });
 
 assert.equal(seen.at(-1)?.url, "https://gateway.example/v1/models");
+
+// A rejected gateway credential is returned to its owner for invalidation.
+{
+  let rejected = 0;
+
+  const unauthorized: typeof fetch = async () =>
+    new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
+
+  await getCatalog(unauthorized, [], undefined, undefined, {
+    baseUrl: "https://unauthorized.example",
+    headers: { Authorization: "Bearer bad-token" },
+    reject: async () => {
+      rejected += 1;
+    },
+  });
+
+  assert.equal(rejected, 1, "a 401 releases the credential");
+}

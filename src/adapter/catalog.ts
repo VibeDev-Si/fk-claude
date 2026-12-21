@@ -316,6 +316,8 @@ export interface GatewayCatalogSource {
   baseUrl: string;
   /** Auth headers for this account; the gateway receives these verbatim. */
   headers: Readonly<Record<string, string>>;
+  /** Release this credential after the gateway answers 401. */
+  reject?: () => Promise<void>;
 }
 
 /** The parsed fields a gateway `/v1/models` entry contributes to the catalog. */
@@ -376,7 +378,7 @@ export function gatewayModelFromApi(v: GatewayModelEntry): ReturnType<typeof M> 
 }
 
 /** The gateway's Models URL: append `/v1/models`, or `/models` when the base already ends in v1. */
-function gatewayModelsUrl(baseUrl: string): string {
+export function gatewayModelsUrl(baseUrl: string): string {
   const root = baseUrl.replace(/\/+$/, "");
 
   return root.endsWith("/v1") ? `${root}/models` : `${root}/v1/models`;
@@ -420,6 +422,10 @@ async function refreshGatewayCatalog(
         headers: { ...source.headers, "anthropic-version": "2023-06-01" },
         signal: AbortSignal.timeout(5000),
       });
+
+      if (res.status === 401) {
+        await source.reject?.();
+      }
 
       if (!res.ok) {
         return false;
