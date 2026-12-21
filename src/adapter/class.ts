@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { access, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { appendFileSync, existsSync, watch } from "node:fs";
+import { existsSync, watch } from "node:fs";
 import { dirname } from "../host-path.js";
 import { hostname, tmpdir, totalmem } from "node:os";
 import { basename, join } from "../host-path.js";
@@ -475,24 +475,6 @@ import type { LoadSource } from "./load.js";
 import { lastLine, maskedDetail, Notifier, questionOf } from "./notify.js";
 import type { NotifyEvent, NotifyRequest } from "./notify.js";
 import { announcementOf } from "./seed.js";
-
-let credentialTraceCount = 0;
-
-/** Temporary diagnostics for the VibeDev credential path; never writes a token. */
-function traceCredential(message: string): void {
-  if (credentialTraceCount++ > 30) {
-    return;
-  }
-
-  try {
-    appendFileSync(
-      "/private/tmp/fk-claude-credential-trace.log",
-      `${new Date().toISOString()} ${message}\n`,
-    );
-  } catch {
-    // diagnostics only
-  }
-}
 
 /** The box's one phone notifier. Module-level so every mount in this process shares its timers: a
  *  session holds at most one pending notice whichever mount runs it. A plugin reload leaves the old
@@ -1201,8 +1183,6 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       const media = this.ctx.get?.("vibedevMedia");
       const origin = media?.runtime?.http?.origin;
 
-      traceCredential(`origin: media=${String(media !== undefined)} origin=${origin ?? "none"}`);
-
       return origin === undefined || origin === "" ? undefined : origin;
     } catch {
       return undefined;
@@ -1215,16 +1195,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   > {
     try {
       const media = this.ctx.get?.("vibedevMedia");
-      const account = await media?.account();
 
-      traceCredential(
-        `account: media=${String(media !== undefined)} signedIn=${String(account?.signedIn)} origin=${account?.gatewayOrigin ?? "none"}`,
-      );
-
-      return account;
-    } catch (error) {
-      traceCredential(`account: failed ${String(error).slice(0, 150)}`);
-
+      return await media?.account();
+    } catch {
       return undefined;
     }
   }
@@ -1242,26 +1215,16 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       }
 
       if (new URL(baseUrl).origin !== new URL(origin).origin) {
-        traceCredential("chain: origin mismatch");
-
         return undefined;
       }
 
       const options = media?.runtime?.http?.options;
-
-      traceCredential(
-        `chain: options=${String(options !== undefined)} resolve=${String(options?.resolveCredential !== undefined)}`,
-      );
 
       if (options?.resolveCredential === undefined) {
         return undefined;
       }
 
       const credential = await options.resolveCredential();
-
-      traceCredential(
-        `chain: credential=${String(credential !== undefined)} kind=${credential?.kind ?? "none"}`,
-      );
 
       if (credential?.token === undefined || credential.token === "") {
         return undefined;
