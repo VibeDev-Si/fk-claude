@@ -1091,12 +1091,8 @@ export async function getCatalog(
 ) {
   await Promise.all([seedFromDisk(), seedLiveWindows()]);
 
-  if (source !== undefined) {
-    if (await refreshGatewayCatalog(fetchImpl, source)) {
-      return mergeCatalog(cli, catalog.models, picker, route, true);
-    }
-
-    return mergeCatalog(cli, catalog.models, picker, route);
+  if (source !== undefined && (await refreshGatewayCatalog(fetchImpl, source))) {
+    return mergeCatalog(cli, catalog.models, picker, route, true);
   }
 
   if (Date.now() - catalog.at < CATALOG_TTL_MS) {
