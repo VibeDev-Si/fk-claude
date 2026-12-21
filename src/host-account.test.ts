@@ -113,6 +113,10 @@ try {
     await originAdapter["claudeEnv"]().then((e) => e.ANTHROPIC_AUTH_TOKEN),
     "vibedev-token",
   );
+  const gatewayChild = originAdapter.localEnvOverride();
+
+  assert.equal(gatewayChild?.ANTHROPIC_BASE_URL, "https://api.vibedev.studio");
+  assert.equal(gatewayChild?.ANTHROPIC_AUTH_TOKEN, "vibedev-token");
 
   const originSource = await originAdapter["gatewayCatalogSource"]();
 

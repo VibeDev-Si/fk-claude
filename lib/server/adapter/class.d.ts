@@ -183,6 +183,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     displayName: string;
     /** The host account credential the current gateway env uses, so a 401 can release it. */
     private hostGatewayCredential;
+    /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
+    private gatewayChildEnv;
     settingsNs: string;
     stateDir: string;
     /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's

@@ -671,6 +671,8 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   displayName: string;
   /** The host account credential the current gateway env uses, so a 401 can release it. */
   private hostGatewayCredential: { token: string; reject: () => Promise<void> } | undefined;
+  /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
+  private gatewayChildEnv: { baseUrl: string; token: string } | undefined;
   settingsNs: string;
   stateDir: string;
   /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
@@ -1168,6 +1170,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     const env = { ...process.env, ...(await this.settingsEnv(cwd)).env };
 
     this.hostGatewayCredential = undefined;
+    this.gatewayChildEnv = undefined;
 
     if ((env.ANTHROPIC_BASE_URL ?? "").trim() === "" && !routeEnvIn(env).cloud) {
       const origin = this.vibedevGatewayOrigin();
@@ -1185,6 +1188,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       if (hosted !== undefined) {
         env.ANTHROPIC_AUTH_TOKEN = hosted.token;
         this.hostGatewayCredential = hosted;
+        this.gatewayChildEnv = { baseUrl, token: hosted.token };
       }
     }
 
@@ -6473,6 +6477,11 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
     if (isolate) {
       Object.assign(over, ISOLATED_ENV);
+    }
+
+    if (this.gatewayChildEnv !== undefined) {
+      over.ANTHROPIC_BASE_URL = this.gatewayChildEnv.baseUrl;
+      over.ANTHROPIC_AUTH_TOKEN = this.gatewayChildEnv.token;
     }
 
     return Object.keys(over).length === 0 ? undefined : over;
