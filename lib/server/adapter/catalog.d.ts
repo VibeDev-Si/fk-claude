@@ -82,6 +82,31 @@ export declare function modelFromApi(m: {
     };
     created_at?: string;
 }): CatalogModel;
+/** A gateway that answers a Models API in place of api.anthropic.com. */
+export interface GatewayCatalogSource {
+    /** Gateway API root: no trailing slash, and normally no `/v1` suffix. */
+    baseUrl: string;
+    /** Auth headers for this account; the gateway receives these verbatim. */
+    headers: Readonly<Record<string, string>>;
+}
+/** The parsed fields a gateway `/v1/models` entry contributes to the catalog. */
+export interface GatewayModelEntry {
+    id?: string;
+    display_name?: string;
+    protocol?: string;
+    model_family_id?: string;
+    context_window?: number;
+    max_input_tokens?: number;
+    reasoning_levels?: Array<string>;
+    allowed_endpoints?: Array<string>;
+    chat?: boolean;
+}
+/**
+ * One entry of a VibeDev gateway's `/v1/models` list, in the shape the picker uses. Only Claude
+ * models offered over the Messages endpoint this provider drives are kept: the gateway may also
+ * name models for other providers or other wire protocols.
+ */
+export declare function gatewayModelFromApi(v: GatewayModelEntry): ReturnType<typeof M> | undefined;
 /** Load the stored windows once per process. A figure a session already reported this boot wins
  *  over the stored one; a malformed file is ignored and a non-positive figure skipped, never thrown. */
 export declare const seedLiveWindows: () => Promise<void>;
@@ -172,7 +197,7 @@ export declare const ROUTED_WINDOW = 200000;
 /** Merges the CLI's model rows into the catalog, giving each known model a single stable id and
  *  name so the picker offers the same lineup whether or not the CLI has yet learned the model's
  *  short spelling. */
-export declare function mergeCatalog(cli: Array<CliModel>, base: Array<ReturnType<typeof M>>, picker?: PickerSettings, route?: RouteFilter): CatalogModel[];
+export declare function mergeCatalog(cli: Array<CliModel>, base: Array<ReturnType<typeof M>>, picker?: PickerSettings, route?: RouteFilter, preferBase?: boolean): CatalogModel[];
 /** Each effort level the last Models API read reported that the plugin does not know, with the
  *  models that carry it, for Diagnostics. Empty until a read has happened, and after a read that
  *  found none. */
@@ -189,7 +214,7 @@ export declare function unknownEffortLevels(): Array<{
 export declare function catalogNow(cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter): Promise<CatalogModel[]>;
 /** Serves the model catalog from cache, fetching Anthropic's API when the cache is stale, and
  *  keeps the last good catalog on any failure so the picker never goes empty. */
-export declare function getCatalog(fetchImpl?: typeof fetch, cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter): Promise<CatalogModel[]>;
+export declare function getCatalog(fetchImpl?: typeof fetch, cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter, source?: GatewayCatalogSource): Promise<CatalogModel[]>;
 /** The provider-scoped half of a model entry; every Claude model takes text and images. */
 export declare function modelInfo(provider: string, model: {
     id?: string;

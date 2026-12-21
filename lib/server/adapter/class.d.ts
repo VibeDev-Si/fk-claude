@@ -240,6 +240,12 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * session opened there off the router that `settings.json` named).
      */
     private claudeEnv;
+    /**
+     * The Models API the configured gateway offers, when this mount does not talk to Anthropic
+     * directly. The same `claudeEnv` the CLI sees decides it: `ANTHROPIC_BASE_URL` is the gateway and
+     * the token is the account's. `proxyBaseUrl` returns undefined for api.anthropic.com itself.
+     */
+    private gatewayCatalogSource;
     /** The settings files' `env` for this mount, or for a session in `cwd`, with the scope that
      *  set each variable (`settingsEnvAt`). Nothing for an ssh box. */
     private settingsEnv;

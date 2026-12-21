@@ -310,6 +310,190 @@ export function modelFromApi(m: {
   return row;
 }
 
+/** A gateway that answers a Models API in place of api.anthropic.com. */
+export interface GatewayCatalogSource {
+  /** Gateway API root: no trailing slash, and normally no `/v1` suffix. */
+  baseUrl: string;
+  /** Auth headers for this account; the gateway receives these verbatim. */
+  headers: Readonly<Record<string, string>>;
+}
+
+/** The parsed fields a gateway `/v1/models` entry contributes to the catalog. */
+export interface GatewayModelEntry {
+  id?: string;
+  display_name?: string;
+  protocol?: string;
+  model_family_id?: string;
+  context_window?: number;
+  max_input_tokens?: number;
+  reasoning_levels?: Array<string>;
+  allowed_endpoints?: Array<string>;
+  chat?: boolean;
+}
+
+/**
+ * One entry of a VibeDev gateway's `/v1/models` list, in the shape the picker uses. Only Claude
+ * models offered over the Messages endpoint this provider drives are kept: the gateway may also
+ * name models for other providers or other wire protocols.
+ */
+export function gatewayModelFromApi(v: GatewayModelEntry): ReturnType<typeof M> | undefined {
+  const id = v.id;
+
+  if (!id) {
+    return undefined;
+  }
+
+  if (v.model_family_id !== "claude" && !id.startsWith("claude-")) {
+    return undefined;
+  }
+
+  if (v.protocol !== undefined && v.protocol !== "anthropic") {
+    return undefined;
+  }
+
+  if (
+    v.allowed_endpoints !== undefined &&
+    v.allowed_endpoints.length > 0 &&
+    !v.allowed_endpoints.includes("/v1/messages")
+  ) {
+    return undefined;
+  }
+
+  if (v.chat === false) {
+    return undefined;
+  }
+
+  const statedContext = v.context_window ?? v.max_input_tokens;
+  const efforts = v.reasoning_levels ?? [];
+  const name = v.display_name?.trim() || nameFromId(id) || id;
+
+  return M(
+    id,
+    name,
+    statedContext !== undefined && statedContext > 0 ? statedContext : 200_000,
+    efforts,
+  );
+}
+
+/** The gateway's Models URL: append `/v1/models`, or `/models` when the base already ends in v1. */
+function gatewayModelsUrl(baseUrl: string): string {
+  const root = baseUrl.replace(/\/+$/, "");
+
+  return root.endsWith("/v1") ? `${root}/models` : `${root}/v1/models`;
+}
+
+/** Cache of one gateway Models API read, per base URL and auth headers. */
+const gatewayCatalogs = new Map<string, { at: number; models: Array<ReturnType<typeof M>> }>();
+const gatewayCatalogReads = new Map<string, Promise<boolean>>();
+
+/**
+ * Read a gateway's `/v1/models` and make its Claude rows the catalog for resolveModelInfo. A
+ * failed or empty read is cached for the TTL too, so a bad gateway does not cost every listing a
+ * five-second timeout. The returned boolean says whether `catalog` now holds gateway rows.
+ */
+async function refreshGatewayCatalog(
+  fetchImpl: typeof fetch,
+  source: GatewayCatalogSource,
+): Promise<boolean> {
+  const key = `${source.baseUrl}\n${JSON.stringify(source.headers)}`;
+  const cached = gatewayCatalogs.get(key);
+
+  if (cached !== undefined) {
+    if (cached.models.length > 0) {
+      catalog = { at: Date.now(), models: cached.models };
+
+      return true;
+    }
+
+    return false;
+  }
+
+  const pending = gatewayCatalogReads.get(key);
+
+  if (pending !== undefined) {
+    return pending;
+  }
+
+  const read = (async () => {
+    try {
+      const res = await fetchImpl(gatewayModelsUrl(source.baseUrl), {
+        headers: { ...source.headers, "anthropic-version": "2023-06-01" },
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (!res.ok) {
+        return false;
+      }
+
+      const body: unknown = await res.json();
+      const data: ReadonlyArray<unknown> = isRec(body) && Array.isArray(body.data) ? body.data : [];
+
+      const mapped = data.flatMap((v) => {
+        if (!isRec(v)) {
+          return [];
+        }
+
+        const caps = isRec(v.capabilities) ? v.capabilities : {};
+        const family = isRec(v.model_family) ? v.model_family : {};
+
+        const levels = Array.isArray(caps.reasoning_levels)
+          ? caps.reasoning_levels.flatMap((item) => {
+              const text = stringOf(item);
+
+              return text === undefined ? [] : [text];
+            })
+          : undefined;
+
+        const endpoints = Array.isArray(caps.allowed_endpoints)
+          ? caps.allowed_endpoints.flatMap((item) => {
+              const text = stringOf(item);
+
+              return text === undefined ? [] : [text];
+            })
+          : undefined;
+
+        const row = gatewayModelFromApi({
+          id: stringOf(v.id),
+          display_name: stringOf(v.display_name),
+          protocol: stringOf(v.protocol),
+          model_family_id: stringOf(family.id),
+          context_window: numberValue(caps.context_window),
+          max_input_tokens: numberValue(caps.max_input_tokens),
+          reasoning_levels: levels,
+          allowed_endpoints: endpoints,
+          chat: caps.chat === false ? false : undefined,
+        });
+
+        return row === undefined ? [] : [row];
+      });
+
+      const models = [...new Map(mapped.map((m) => [m.id, m])).values()];
+
+      if (models.length === 0) {
+        return false;
+      }
+
+      gatewayCatalogs.set(key, { at: Date.now(), models });
+      catalog = { at: Date.now(), models };
+
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    gatewayCatalogReads.delete(key);
+  });
+
+  gatewayCatalogReads.set(key, read);
+  const ok = await read;
+
+  if (!ok) {
+    gatewayCatalogs.set(key, { at: Date.now(), models: [] });
+  }
+
+  return ok;
+}
+
 /**
  * The CLI's own picker (`list_models`, asked of the first live process each boot) goes first:
  * its values are what `claude --model` accepts for this login, aliases such as `default` and the
@@ -680,13 +864,16 @@ export function mergeCatalog(
   base: Array<ReturnType<typeof M>>,
   picker?: PickerSettings,
   route?: RouteFilter,
+  preferBase = false,
 ) {
   if (cli.length === 0 && !picker) {
     return base;
   }
 
   // A CLI row is keyed by an alias (`opus`, `default`), so each row carries the id the allowlist reads.
-  const fromCli = cli.map((c) => {
+  // A gateway Models list is the authoritative list for this mount: keep its complete catalog and
+  // the CLI's own `default` alias, but not the aliases that would just repeat a base row.
+  const fromCli = (preferBase ? cli.filter((c) => c.value === "default") : cli).map((c) => {
     const known = knownRow(base, c.resolvedModel);
     const window = c.resolvedModel.endsWith("[1m]") ? 1_000_000 : (known?.contextWindow ?? 200_000);
 
@@ -786,7 +973,7 @@ export function mergeCatalog(
 
   const keep = (b: CatalogModel) =>
     !emitted.has(b.id) &&
-    (cli.length === 0 || reached.has(b.id.replace(/-\d{8}$/, "")) || newer(b));
+    (preferBase || cli.length === 0 || reached.has(b.id.replace(/-\d{8}$/, "")) || newer(b));
 
   const leftover = (b: CatalogModel): CatalogModel =>
     cli.length > 0 && newer(b) ? { ...b, description: serverText("modelNeedsCliUpdate") } : b;
@@ -900,8 +1087,17 @@ export async function getCatalog(
   cli: Array<CliModel> = [],
   picker?: PickerSettings,
   route?: RouteFilter,
+  source?: GatewayCatalogSource,
 ) {
   await Promise.all([seedFromDisk(), seedLiveWindows()]);
+
+  if (source !== undefined) {
+    if (await refreshGatewayCatalog(fetchImpl, source)) {
+      return mergeCatalog(cli, catalog.models, picker, route, true);
+    }
+
+    return mergeCatalog(cli, catalog.models, picker, route);
+  }
 
   if (Date.now() - catalog.at < CATALOG_TTL_MS) {
     return mergeCatalog(cli, catalog.models, picker, route);
