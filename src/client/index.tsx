@@ -31,7 +31,6 @@ import { ensureSendButtonStyle } from "./send-button.js";
 import { ensurePhoneStyle } from "./phone-style.js";
 import { themeSplitPatch } from "./theme.js";
 import { PluginUpdateBadge } from "./update-pill.js";
-import { ReportBlock } from "./report.js";
 import { Spark } from "./spark.js";
 import { AccessShield, AccessTrigger, OhMyClaudeControl } from "./panel.js";
 import { AddWorkflow, AddWorkspaceFlow, BOXES_EVENT } from "./picker.js";
@@ -251,7 +250,6 @@ export function apply(ctx: ClientCtx) {
     const { boxes, setBoxes, error, loaded } = useBoxList();
     const [openBoxes, setOpenBoxes] = useState(true);
     const [openSessions, setOpenSessions] = useState(false);
-    const [openReport, setOpenReport] = useState(false);
 
     return (
       <div data-omc-settings="">
@@ -325,15 +323,6 @@ export function apply(ctx: ClientCtx) {
             accounts={accountRows}
           />
         )}
-        <Card
-          id="dsh-oh-my-claude-report-card"
-          title={t("main.section.reportTitle")}
-          summary={t("main.section.reportSummary")}
-          open={openReport}
-          onToggle={() => setOpenReport((v) => !v)}
-        >
-          <ReportBlock />
-        </Card>
       </div>
     );
   }

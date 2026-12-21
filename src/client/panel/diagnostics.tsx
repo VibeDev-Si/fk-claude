@@ -26,7 +26,6 @@ import {
 import type { ClientCtx } from "../shared.js";
 import { checkContract, contractMisses, contractSummary } from "../contract.js";
 import { UpdatePill } from "../update-pill.js";
-import { ReportBlock } from "../report.js";
 import { t, useLocale } from "../i18n.js";
 import { noticesOn, setNoticesOn } from "../notices.js";
 import type { PermissionRules, HooksListing } from "../../process.js";
@@ -983,10 +982,6 @@ export function DiagnosticsBody({
                 {doctorOutput}
               </pre>
             )}
-          </div>
-          <span style={sectionHead}>{t("panel.diag.reportProblem")}</span>
-          <div style={{ padding: "4px 0" }}>
-            <ReportBlock sessionId={sessionId} provider={doctorProvider} />
           </div>
         </>
       )}
