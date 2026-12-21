@@ -59,7 +59,6 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
       onLoginStatus,
       pickerModels,
       parseSettingsText,
-      pluginStars,
       pluginUpdate,
       readHints,
       readPluginFile,
@@ -82,18 +81,13 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
     const boxStatus = async (box: MountBox, provider: string | null) => {
       const hintsPath = sshBoxesPath ? join(dirname(sshBoxesPath), "hints.json") : "";
 
-      const [status, upd, starCount] = await Promise.all([
+      const [status, upd] = await Promise.all([
         runtimeStatus(box.configDir, box.command, box.sshHost),
         box.sshHost || !sshBoxesPath ? undefined : pluginUpdate(hintsPath, dshVersion),
-        box.sshHost || !sshBoxesPath ? undefined : pluginStars(hintsPath),
       ]);
 
       if (upd) {
         Object.assign(status, upd);
-      }
-
-      if (starCount !== undefined) {
-        status.stars = starCount;
       }
 
       if (!box.sshHost) {
@@ -102,6 +96,18 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
       }
 
       status.running = liveCount?.(box.loginKey ?? box.sshHost ?? "") ?? 0;
+
+      if (!box.sshHost && (provider === null || provider === DEFAULT_PROVIDER)) {
+        try {
+          const account = await c.ctx.get?.("vibedevMedia")?.account();
+
+          if (account?.signedIn === true) {
+            status.gatewayLoggedIn = true;
+          }
+        } catch {
+          // A status probe stays a status probe when the account plugin is absent or throws.
+        }
+      }
 
       if (!box.sshHost) {
         // Healed, unknown and rolled-back logs since the last dismissal, a box fact.
@@ -129,7 +135,7 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
       const box = boxOf(url);
       const provider = url.searchParams.get("provider");
       const status = await boxStatus(box, provider);
-      onLoginStatus?.(provider, status.loggedIn, statusProblem(status));
+      onLoginStatus?.(provider, status.loggedIn || status.gatewayLoggedIn === true, statusProblem(status));
 
       return json(res, 200, status);
     }
@@ -304,8 +310,12 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
         binary: runtime.binary !== null,
         os: `${process.platform} ${release()}`,
         node: process.versions.bun ? `bun ${process.versions.bun}` : `node ${process.version}`,
-        loggedIn: runtime.loggedIn,
-        authMethod: runtime.authMethod,
+        loggedIn: runtime.loggedIn || runtime.gatewayLoggedIn === true,
+        authMethod: runtime.loggedIn
+          ? runtime.authMethod
+          : runtime.gatewayLoggedIn === true
+            ? "VibeDev account"
+            : runtime.authMethod,
         configDir: runtime.configDir,
         stateDir: stateDirPath,
         stateWritable,

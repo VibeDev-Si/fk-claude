@@ -255,6 +255,7 @@ interface RuntimeStatus {
   /** Claude processes still running on the box on a login they loaded at start. */
   running?: number;
   loggedIn?: boolean;
+  gatewayLoggedIn?: boolean;
   email?: string;
   authMethod?: string;
   host?: string;
@@ -1538,19 +1539,24 @@ export function Boxes({ ctx, boxes, setBoxes, loaded, open, onToggle, accounts }
           title={t("main.sessions.thisBox")}
           swatch={swatchFor(THIS_BOX_PROVIDER, t("main.sessions.thisBox"))}
           kind={me.host}
-          tone={!me.binary || !me.loggedIn ? "err" : "ok"}
+          tone={!me.binary || (!me.loggedIn && me.gatewayLoggedIn !== true) ? "err" : "ok"}
           facts={[
             me.binary ? cliVersion(me.version) : bad(t("main.boxes.notOnPath")),
             // A token from the earlier setup-token flow is named, since it is the plugin's alone; a
             // login made here or in a terminal is the CLI's own and needs no label.
-            <span key="login" data-omc-login-method={me.authMethod}>
+            <span
+              key="login"
+              data-omc-login-method={me.gatewayLoggedIn === true ? "vibedev" : me.authMethod}
+            >
               {me.loggedIn
                 ? `${maskEmail(me.email ?? t("main.boxes.loggedIn"))}${me.authMethod === "panel token" ? t("main.boxes.panelToken") : ""}`
-                : bad(t("main.boxes.notLoggedIn"))}
+                : me.gatewayLoggedIn === true
+                  ? `${t("main.boxes.loggedIn")} · ${t("main.boxes.vibedevAccount")}`
+                  : bad(t("main.boxes.notLoggedIn"))}
             </span>,
             // Logged out on disk, but processes started earlier still answer on the login they
             // read then; Log out makes the cut.
-            ...(!me.loggedIn && (me.running ?? 0) > 0
+            ...(!me.loggedIn && me.gatewayLoggedIn !== true && (me.running ?? 0) > 0
               ? [
                   <span key="running" data-omc-running={me.running}>
                     {t(
@@ -1575,7 +1581,7 @@ export function Boxes({ ctx, boxes, setBoxes, loaded, open, onToggle, accounts }
           }
           actions={
             <>
-              {me.binary && !me.loggedIn && login?.host !== "" && (
+              {me.binary && !me.loggedIn && me.gatewayLoggedIn !== true && login?.host !== "" && (
                 <button
                   type="button"
                   style={btn}

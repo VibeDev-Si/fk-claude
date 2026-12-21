@@ -32,7 +32,6 @@ import { ensurePhoneStyle } from "./phone-style.js";
 import { themeSplitPatch } from "./theme.js";
 import { PluginUpdateBadge } from "./update-pill.js";
 import { ReportBlock } from "./report.js";
-import { ChangelogBlock } from "./changelog.js";
 import { Spark } from "./spark.js";
 import { AccessShield, AccessTrigger, OhMyClaudeControl } from "./panel.js";
 import { AddWorkflow, AddWorkspaceFlow, BOXES_EVENT } from "./picker.js";
@@ -61,7 +60,6 @@ import {
   SelectionSwitch,
   SpendGuardField,
   StaleModelRepair,
-  StarLine,
   StarterSwitch,
   SuggestionSwitch,
   ClaudeSkillsSwitch,
@@ -253,7 +251,6 @@ export function apply(ctx: ClientCtx) {
     const { boxes, setBoxes, error, loaded } = useBoxList();
     const [openBoxes, setOpenBoxes] = useState(true);
     const [openSessions, setOpenSessions] = useState(false);
-    const [openChangelog, setOpenChangelog] = useState(false);
     const [openReport, setOpenReport] = useState(false);
 
     return (
@@ -269,7 +266,6 @@ export function apply(ctx: ClientCtx) {
             <PluginUpdateBadge onOpen={props.close} />
           </span>
         </div>
-        <StarLine />
         <ThemeSwitch />
         {/* Second, right under the look switch: the working line is part of the Claude look (its
             row group), so it reads as the next thing to decide about that look. */}
@@ -329,15 +325,6 @@ export function apply(ctx: ClientCtx) {
             accounts={accountRows}
           />
         )}
-        <Card
-          id="dsh-oh-my-claude-changelog-card"
-          title={t("main.section.changelogTitle")}
-          summary={t("main.section.changelogSummary")}
-          open={openChangelog}
-          onToggle={() => setOpenChangelog((v) => !v)}
-        >
-          <ChangelogBlock />
-        </Card>
         <Card
           id="dsh-oh-my-claude-report-card"
           title={t("main.section.reportTitle")}

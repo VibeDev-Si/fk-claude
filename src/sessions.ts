@@ -863,6 +863,8 @@ export interface RuntimeStatus {
   error?: string;
   configDir: string;
   loggedIn: boolean;
+  /** The VibeDev account plugin has a signed-in gateway credential (the CLI login stays false). */
+  gatewayLoggedIn?: boolean;
   authMethod: string | null;
   email?: string | null;
   projectsDirectory?: string | null;
