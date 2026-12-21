@@ -654,7 +654,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   /** The host account credential the current gateway env uses, so a 401 can release it. */
   private hostGatewayCredential: { token: string; reject: () => Promise<void> } | undefined;
   /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
-  private gatewayChildEnv: { baseUrl: string; token: string } | undefined;
+  private gatewayChildEnv:
+    | { baseUrl: string; token: string; reject: () => Promise<void> }
+    | undefined;
+  private gatewayTokenSeen: string | undefined;
   settingsNs: string;
   stateDir: string;
   /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
@@ -1170,11 +1173,49 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       if (hosted !== undefined) {
         env.ANTHROPIC_AUTH_TOKEN = hosted.token;
         this.hostGatewayCredential = hosted;
-        this.gatewayChildEnv = { baseUrl, token: hosted.token };
+        this.gatewayChildEnv = { baseUrl, token: hosted.token, reject: hosted.reject };
+        this.noteGatewayToken(hosted.token);
       }
     }
 
     return env;
+  }
+
+  /** A refreshed VibeDev token cannot reach an existing child's environment: mark it stale so the
+   *  next turn replaces the process, then it reads the new token from localEnvOverride. */
+  private noteGatewayToken(token: string): void {
+    const previous = this.gatewayTokenSeen;
+
+    this.gatewayTokenSeen = token;
+
+    if (previous === undefined || previous === token) {
+      return;
+    }
+
+    for (const proc of this.processes.values()) {
+      if (proc.alive) {
+        proc.staleContext = true;
+      }
+    }
+  }
+
+  /** A gateway 401: let the VibeDev chain refresh its grant and retire the processes that hold the
+   *  rejected token. */
+  private rejectGatewayCredential(): void {
+    const cred = this.gatewayChildEnv;
+
+    if (cred === undefined) {
+      return;
+    }
+
+    void cred.reject().catch(() => {});
+    this.gatewayTokenSeen = undefined;
+
+    for (const proc of this.processes.values()) {
+      if (proc.alive) {
+        proc.staleContext = true;
+      }
+    }
   }
 
   /** dsh-vibedev's configured gateway origin (its HTTP client's public origin field). */
@@ -1867,6 +1908,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   /** After a `result` frame: remember a login failure for the card, and name the box's providers
    *  logged out so the picker stops offering them; a turn that succeeded clears both. */
   noteTurnLogin(sessionId: string, result: ResultFrame) {
+    if (result.api_error_status === 401) {
+      this.rejectGatewayCredential();
+    }
+
     if (!isLoginFailure(result)) {
       if (!result.is_error) {
         this.loginNeeded.delete(sessionId);
@@ -9789,6 +9834,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     /** One CLI event. Returns what the loop should do next. */
     // The generator below is a plain function, so the adapter is reached through this closure.
     const noteLogin = (r: ResultFrame) => this.noteTurnLogin(options.sessionId, r);
+
+    const noteGatewayApiError = (event: ClaudeEvent) => {
+      if (event.type === "system" && event.subtype === "api_error" && event.error?.status === 401) {
+        this.rejectGatewayCredential();
+      }
+    };
+
     const publishAsidesFor = () => this.publishAsides(options.sessionId);
     /** Tell this session's tabs its context was just compacted (`publishCompacted`). */
     const publishCompacted = () => this.publishCompacted(options.sessionId);
@@ -9849,6 +9901,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
         if (wakeOnly && proc.staleResults === 0) {
           yield* tr.translate(event);
+          noteGatewayApiError(event);
 
           return "finished";
         }
@@ -9863,6 +9916,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       }
 
       yield* tr.translate(event);
+      noteGatewayApiError(event);
 
       // The CLI's compaction summary never rides the stream; it is in the transcript by the time
       // the boundary frame lands, or a moment after. Folded under the ✓ line the way dsh's own

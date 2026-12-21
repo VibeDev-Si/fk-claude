@@ -185,6 +185,7 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     private hostGatewayCredential;
     /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
     private gatewayChildEnv;
+    private gatewayTokenSeen;
     settingsNs: string;
     stateDir: string;
     /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
@@ -244,6 +245,12 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * session opened there off the router that `settings.json` named).
      */
     private claudeEnv;
+    /** A refreshed VibeDev token cannot reach an existing child's environment: mark it stale so the
+     *  next turn replaces the process, then it reads the new token from localEnvOverride. */
+    private noteGatewayToken;
+    /** A gateway 401: let the VibeDev chain refresh its grant and retire the processes that hold the
+     *  rejected token. */
+    private rejectGatewayCredential;
     /** dsh-vibedev's configured gateway origin (its HTTP client's public origin field). */
     private vibedevGatewayOrigin;
     /** The VibeDev account plugin's gateway origin and signed-in state, when that plugin is mounted. */
