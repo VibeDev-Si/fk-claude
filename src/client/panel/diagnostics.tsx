@@ -819,13 +819,15 @@ export function DiagnosticsBody({
             <span style={stateText}>{t("loading")}</span>
           ) : !mcp.ok ? (
             <span style={errText}>{mcp.error}</span>
-          ) : mcp.servers.every((s) => s.status === "connected") ? (
+          ) : mcp.servers.filter((s) => s.name !== "dsh").every((s) => s.status === "connected") ? (
             <span style={{ ...meta, padding: "2px 0", fontSize: 12 }}>
-              {mcp.servers.length === 0 ? t("panel.mcp.none") : t("panel.diag.allConnected")}
+              {mcp.servers.filter((s) => s.name !== "dsh").length === 0
+                ? t("panel.mcp.none")
+                : t("panel.diag.allConnected")}
             </span>
           ) : (
             mcp.servers
-              .filter((s) => s.status !== "connected")
+              .filter((s) => s.name !== "dsh" && s.status !== "connected")
               .map((s) => (
                 <div
                   key={s.name}

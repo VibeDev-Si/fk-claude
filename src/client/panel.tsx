@@ -190,6 +190,44 @@ export function OhMyClaudeControl({ sessionId, ctx }: RestoreButtonProps) {
   // The panel, not the trigger: a portal takes it out of the trigger's DOM subtree.
   useDismiss(open, close, panelRef);
 
+  useEffect(() => {
+    const host = rootRef.current?.closest<HTMLElement>("[data-composer-card]");
+
+    if (!open || !host) {
+      return () => {};
+    }
+
+    const measure = () => {
+      const dock = document.querySelector<HTMLElement>(".timeline-dock");
+
+      const lift =
+        dock && dock.getBoundingClientRect().height > 0
+          ? Math.max(
+              0,
+              Math.ceil(host.getBoundingClientRect().top - dock.getBoundingClientRect().top),
+            )
+          : 0;
+
+      host.style.setProperty("--omc-dock-lift", `${lift}px`);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    const dock = document.querySelector<HTMLElement>(".timeline-dock");
+
+    if (dock) {
+      observer.observe(dock);
+    }
+
+    window.addEventListener("resize", measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      host.style.removeProperty("--omc-dock-lift");
+    };
+  }, [open]);
+
   // On open, move focus onto the selected tab so a keyboard user lands inside the panel instead of
   // on the trigger behind the portal; on close, hand focus back to whatever held it first. No trap:
   // the panel is not modal and the page around it stays usable. An outside click is the exception:
@@ -274,7 +312,7 @@ export function OhMyClaudeControl({ sessionId, ctx }: RestoreButtonProps) {
         position: "absolute",
         left: 0,
         right: 0,
-        bottom: "calc(100% + 4px)",
+        bottom: "calc(100% + 4px + var(--omc-dock-lift, 0px))",
         maxHeight,
         zIndex: 100,
         background: `var(--dsw-specific-menu, ${T.card})`,

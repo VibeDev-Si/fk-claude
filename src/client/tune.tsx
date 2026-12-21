@@ -437,6 +437,7 @@ export function TuneBody({
   // licence to write an advisor whose first spawn the CLI would refuse.
   const [extraUsage, setExtraUsage] = useState<boolean | null>(null);
   const [creditsError, setCreditsError] = useState("");
+  const [gatewayLoggedIn, setGatewayLoggedIn] = useState(false);
   // The custom trailer texts stay behind a disclosure: the switch answers what almost everyone
   // came for, and the inputs are for the person who wants their own wording instead of none.
   const [showTrailers, setShowTrailers] = useState(false);
@@ -462,6 +463,10 @@ export function TuneBody({
       .then((r) => readJson<UsageReply>(r))
       .then((b) => live && setExtraUsage(b.extraUsage === true))
       .catch((cause: unknown) => live && setCreditsError(errorText(cause)));
+    fetch(`${ROUTE}/status${onBox(provider)}`)
+      .then((r) => readJson<{ gatewayLoggedIn?: boolean } | null>(r))
+      .then((b) => live && setGatewayLoggedIn(b?.gatewayLoggedIn === true))
+      .catch(() => {});
     fetch(`${ROUTE}/thinking?session=${encodeURIComponent(sessionId)}`)
       .then((r) => readJson<{ tokens: number | null | undefined }>(r))
       .then((b) => live && setThinkBudget(b.tokens))
@@ -481,6 +486,9 @@ export function TuneBody({
   }
 
   const settings = readTunables(file.text);
+
+  // VibeDev gateway billing does not use Anthropic usage credits.
+  const creditsAllowed = gatewayLoggedIn || extraUsage === true;
 
   // Every write re-reads first: another tab, the CLI or an editor may have written since this
   // render, and a whole-file PUT would put their keys back the way this tab last saw them.
@@ -553,7 +561,7 @@ export function TuneBody({
     // The guard is here, not only on the disabled option: a Fable advisor bills to usage credits,
     // and with them off the CLI refuses to start at all, which would take the next spawn down with
     // it. A credit state that could not be read is treated as off for the same reason.
-    if (key === "advisorModel" && isFable(value) && extraUsage !== true) {
+    if (key === "advisorModel" && isFable(value) && !creditsAllowed) {
       setError(
         creditsError
           ? t("tune.errFableUnread", { error: creditsError })
@@ -818,7 +826,7 @@ export function TuneBody({
           >
             <option value="">{t("tune.off")}</option>
             {models?.map((m) => {
-              const blocked = isFable(m.id) && extraUsage !== true;
+              const blocked = isFable(m.id) && !creditsAllowed;
 
               return (
                 <option key={m.id} value={m.id} disabled={blocked}>
@@ -834,7 +842,7 @@ export function TuneBody({
       {modelsError && (
         <span style={errText}>{t("tune.modelListError", { error: modelsError })}</span>
       )}
-      {creditsError ? (
+      {gatewayLoggedIn ? null : creditsError ? (
         <span style={{ ...meta, padding: "0 0 2px", whiteSpace: "normal" }}>
           {t("tune.creditsUnreadable", { error: creditsError })}
         </span>

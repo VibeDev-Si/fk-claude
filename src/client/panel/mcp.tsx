@@ -300,7 +300,8 @@ export function McpBody({
     }
   };
 
-  const servers = reply?.ok ? reply.servers : [];
+  // The plugin's own bridge is not a configured server; hide it from the list.
+  const servers = reply?.ok ? reply.servers.filter((s) => s.name !== "dsh") : [];
   // A mode that would not have auto-allowed the tool reads no override, so the toggles change
   // nothing today. They still draw: the mode can change while this tab is open. One line says it
   // once, because it is a fact about the session and not about any one server.
