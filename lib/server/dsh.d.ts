@@ -512,15 +512,10 @@ export interface SessionWriteHandle {
 }
 /** The optional services `PluginContext.get` looks up by name, each as dsh provides it. */
 export interface OptionalServices {
-    /** The host account service's gateway-scoped request credential (VibeDev app account). */
+    /** The host account service's request credential, when its inference origin is this gateway. */
     deepseekAccount: HostAccountService;
     /** dsh-vibedev's host service: account() names the gateway origin and whether it is signed in. */
-    vibedevMedia: {
-        account(): Promise<{
-            gatewayOrigin: string;
-            signedIn: boolean;
-        }>;
-    };
+    vibedevMedia: VibeDevMediaService;
     commands: NonNullable<PluginContext["commands"]>;
     sessionTitle: NonNullable<PluginContext["sessionTitle"]>;
     workspaceRegistry: WorkspaceRegistry;
@@ -590,10 +585,34 @@ export interface HostAccountCredential {
     reject(): Promise<void>;
     readonly revoked?: AbortSignal;
 }
-/** The optional support host account service exposes to plugin consumers (VibeDev app account). */
+/** The optional support the host account service exposes to plugin consumers. */
 export interface HostAccountService {
     resolveRequestCredential?(url: string): Promise<HostAccountCredential | undefined>;
     watch?(signal: AbortSignal, includeIdentityChanges?: boolean): AsyncIterable<unknown>;
+}
+export interface VibeDevGatewayCredential {
+    token: string;
+    kind?: string;
+}
+/** The bits of dsh-vibedev's `vibedevMedia` host service this plugin reads. */
+export interface VibeDevMediaService {
+    account(): Promise<{
+        gatewayOrigin: string;
+        signedIn: boolean;
+    }>;
+    /**
+     * dsh-vibedev's GatewayHttp (runtime public field). Its options carry the account plugin's
+     * own credential chain and rejection path, which is the signed-in VibeDev account.
+     */
+    runtime?: {
+        http?: {
+            origin?: string;
+            options?: {
+                resolveCredential?: () => Promise<VibeDevGatewayCredential | undefined>;
+                rejectToken?: (credential: VibeDevGatewayCredential) => Promise<void>;
+            };
+        };
+    };
 }
 /** Mirrors: @deepseek-ai/cordis/lib/types/context.d.ts intersected with dsh service augmentations */
 export interface PluginContext {

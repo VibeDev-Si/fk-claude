@@ -68,7 +68,10 @@ try {
   delete process.env.ANTHROPIC_AUTH_TOKEN;
 
   // A fresh install has no settings ANTHROPIC_BASE_URL. The VibeDev account plugin supplies the
-  // gateway origin once the host account is signed in.
+  // gateway origin once the VibeDev account is signed in. Its own credential chain (reached
+  // through vibedevMedia.runtime.http.options) is the real VibeDev account token.
+  let vibedevRejected = 0;
+
   const originCtx = fakePluginContext({
     on() {},
     sessions: { get: () => undefined },
@@ -76,6 +79,17 @@ try {
     services: {
       vibedevMedia: {
         account: async () => ({ gatewayOrigin: "https://api.vibedev.studio", signedIn: true }),
+        runtime: {
+          http: {
+            origin: "https://api.vibedev.studio",
+            options: {
+              resolveCredential: async () => ({ token: "vibedev-token", kind: "plugin" }),
+              rejectToken: async () => {
+                vibedevRejected += 1;
+              },
+            },
+          },
+        },
       },
       deepseekAccount: {
         resolveRequestCredential: async () => ({
@@ -94,7 +108,17 @@ try {
   const originEnv = await originAdapter["claudeEnv"]();
 
   assert.equal(originEnv.ANTHROPIC_BASE_URL, "https://api.vibedev.studio");
-  assert.equal(originEnv.ANTHROPIC_AUTH_TOKEN, "origin-token");
+  assert.equal(originEnv.ANTHROPIC_AUTH_TOKEN, "vibedev-token");
+  assert.equal(
+    await originAdapter["claudeEnv"]().then((e) => e.ANTHROPIC_AUTH_TOKEN),
+    "vibedev-token",
+  );
+
+  const originSource = await originAdapter["gatewayCatalogSource"]();
+
+  assert.equal(originSource?.headers.Authorization, "Bearer vibedev-token");
+  await originSource?.reject?.();
+  assert.equal(vibedevRejected, 1);
 
   const signedOutCtx = fakePluginContext({
     on() {},
@@ -103,6 +127,7 @@ try {
     services: {
       vibedevMedia: {
         account: async () => ({ gatewayOrigin: "https://api.vibedev.studio", signedIn: false }),
+        runtime: { http: { origin: "https://api.vibedev.studio" } },
       },
       deepseekAccount: {
         resolveRequestCredential: async () => ({ headers: {}, reject: async () => undefined }),
@@ -115,7 +140,10 @@ try {
     Config({ providerId: "claude-code-host-signed-out-test" }),
   );
 
-  assert.equal((await signedOut["claudeEnv"]()).ANTHROPIC_BASE_URL, undefined);
+  const signedOutEnv = await signedOut["claudeEnv"]();
+
+  assert.equal(signedOutEnv.ANTHROPIC_BASE_URL, "https://api.vibedev.studio");
+  assert.equal(signedOutEnv.ANTHROPIC_AUTH_TOKEN, undefined);
 
   {
     delete process.env.ANTHROPIC_BASE_URL;

@@ -253,6 +253,9 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
       return () => controller.abort();
     }, "dsh-oh-my-claude: VibeDev account model refresh");
   });
+  ctx.inject?.(["credentials"], (host) => {
+    host.on?.("credentials/record-updated", () => adapter.modelsUpdated());
+  });
 
   // One timer per dsh process, never tied to this cordis scope: dsh re-instantiates the plugin
   // when settings apply at boot, and a scope-bound timer was disposed before it fired.

@@ -242,9 +242,13 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * session opened there off the router that `settings.json` named).
      */
     private claudeEnv;
+    /** dsh-vibedev's configured gateway origin (its HTTP client's public origin field). */
+    private vibedevGatewayOrigin;
     /** The VibeDev account plugin's gateway origin and signed-in state, when that plugin is mounted. */
     private vibedevMediaAccount;
-    /** The host app account's token for this gateway, released as a request credential. */
+    /** The VibeDev account plugin's own credential chain for this gateway origin. */
+    private vibedevGatewayCredential;
+    /** The account credential for a gateway URL: VibeDev's chain first, then deepseekAccount. */
     private hostAccountGatewayCredential;
     /**
      * The Models API the configured gateway offers, when this mount does not talk to Anthropic
