@@ -1150,6 +1150,15 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     const env = { ...process.env, ...(await this.settingsEnv(cwd)).env };
 
     this.hostGatewayCredential = undefined;
+
+    if ((env.ANTHROPIC_BASE_URL ?? "").trim() === "" && !routeEnvIn(env).cloud) {
+      const account = await this.vibedevMediaAccount();
+
+      if (account?.signedIn === true && account.gatewayOrigin !== "") {
+        env.ANTHROPIC_BASE_URL = account.gatewayOrigin;
+      }
+    }
+
     const baseUrl = proxyBaseUrl(env.ANTHROPIC_BASE_URL);
 
     if (baseUrl !== undefined && !routeEnvIn(env).cloud) {
@@ -1162,6 +1171,19 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     return env;
+  }
+
+  /** The VibeDev account plugin's gateway origin and signed-in state, when that plugin is mounted. */
+  private async vibedevMediaAccount(): Promise<
+    { gatewayOrigin: string; signedIn: boolean } | undefined
+  > {
+    try {
+      const media = this.ctx.get?.("vibedevMedia");
+
+      return await media?.account();
+    } catch {
+      return undefined;
+    }
   }
 
   /** The host app account's token for this gateway, released as a request credential. */
@@ -1571,9 +1593,36 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       ).catch(() => ({ loggedIn: false, problem: undefined }));
 
       this.setLoggedIn(who.loggedIn, who.problem);
+    } else if ((await this.vibedevMediaAccount())?.signedIn === false) {
+      // No VibeDev sign-in and no gateway credential: the CLI's own `list_models` answer is not a
+      // usable login. Ask the Claude login status so a signed-out box says so instead of offering
+      // rows that only fail on click. A Claude login of its own still passes.
+      if ((await this.gatewayCatalogSource()) === undefined) {
+        forgetIdentity();
+
+        const who = await accountIdentity(
+          this.config.command,
+          this.claudeHome,
+          this.config.sshHost,
+        ).catch(() => ({ loggedIn: false, problem: undefined }));
+
+        this.setLoggedIn(who.loggedIn, who.problem);
+      }
+    }
+
+    // `claude auth status` does not know about a gateway credential that only lives in
+    // `claudeEnv` (ANTHROPIC_AUTH_TOKEN), so a signed-in VibeDev host account can still read as
+    // logged out. A usable gateway source is proof that this mount has a login: clear the flag
+    // and list its models.
+    if (this.loggedOut && (await this.gatewayCatalogSource()) !== undefined) {
+      this.setLoggedIn(true);
     }
 
     if (this.loggedOut) {
+      if ((await this.vibedevMediaAccount())?.signedIn === false) {
+        throw new Error(serverText("vibedevLoggedOut"));
+      }
+
       const host = this.config.sshHost || (this.loginKey ? this.displayName : hostname());
 
       throw new Error(

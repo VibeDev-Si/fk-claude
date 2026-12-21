@@ -55,6 +55,8 @@ const EN = {
   loginFailure:
     "Claude Code is not logged in on {host}. Use Log in above the composer, or run `claude auth login` in a terminal there, then send your message again. ({detail})",
   loggedOutError: "not logged in on {host}. Log in under Settings, FK Claude, Boxes",
+  vibedevLoggedOut:
+    "not logged in to VibeDev. Sign in to your VibeDev account; FK Claude loads its models after sign-in.",
   notInstalled: "Claude Code not found",
   cliBroken: "Claude Code cannot start",
   cliBrokenError:
@@ -274,6 +276,7 @@ const ZH = {
   loginFailure:
     "Claude Code 在 {host} 上未登录。请点击输入框上方的登录，或在那台主机的终端里运行 `claude auth login`，然后重新发送消息。（{detail}）",
   loggedOutError: "在 {host} 上未登录。请在 设置 → FK Claude → 主机 中登录",
+  vibedevLoggedOut: "还未登录 VibeDev。请先登录 VibeDev 账号；登录后 FK Claude 会自动加载模型。",
   notInstalled: "未找到 Claude Code",
   cliBroken: "Claude Code 无法启动",
   cliBrokenError:

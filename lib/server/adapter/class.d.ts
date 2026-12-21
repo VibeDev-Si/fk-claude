@@ -242,6 +242,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * session opened there off the router that `settings.json` named).
      */
     private claudeEnv;
+    /** The VibeDev account plugin's gateway origin and signed-in state, when that plugin is mounted. */
+    private vibedevMediaAccount;
     /** The host app account's token for this gateway, released as a request credential. */
     private hostAccountGatewayCredential;
     /**

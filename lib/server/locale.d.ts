@@ -24,6 +24,7 @@ declare const EN: {
     readonly planKeepDetail: "Stay in plan mode; your feedback goes to Claude.";
     readonly loginFailure: "Claude Code is not logged in on {host}. Use Log in above the composer, or run `claude auth login` in a terminal there, then send your message again. ({detail})";
     readonly loggedOutError: "not logged in on {host}. Log in under Settings, FK Claude, Boxes";
+    readonly vibedevLoggedOut: "not logged in to VibeDev. Sign in to your VibeDev account; FK Claude loads its models after sign-in.";
     readonly notInstalled: "Claude Code not found";
     readonly cliBroken: "Claude Code cannot start";
     readonly cliBrokenError: "Claude Code is installed on {host} but cannot start: {detail}. An npm install needs `node` on the PATH dsh runs with. Settings → FK Claude → Boxes has the native installer command to copy, which does not; run it once, then press Refresh there.";

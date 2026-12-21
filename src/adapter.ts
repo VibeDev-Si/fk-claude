@@ -226,6 +226,33 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
     // SAFETY: cordis hands services untyped; this key holds dsh's session controller
     adapter.sessionController = host.sessionController;
   });
+  ctx.inject?.(["deepseekAccount"], (host) => {
+    const account = host.get?.("deepseekAccount");
+
+    if (account?.watch === undefined) {
+      return;
+    }
+
+    host.effect?.(() => {
+      const controller = new AbortController();
+
+      void (async () => {
+        try {
+          for await (const update of account.watch?.(controller.signal) ?? []) {
+            if (update !== undefined) {
+              adapter.modelsUpdated();
+            }
+          }
+        } catch (error) {
+          if (!controller.signal.aborted) {
+            adapter.log("warn", `deepseekAccount watch: ${errorText(error)}`);
+          }
+        }
+      })();
+
+      return () => controller.abort();
+    }, "dsh-oh-my-claude: VibeDev account model refresh");
+  });
 
   // One timer per dsh process, never tied to this cordis scope: dsh re-instantiates the plugin
   // when settings apply at boot, and a scope-bound timer was disposed before it fired.

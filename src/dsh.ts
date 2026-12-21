@@ -517,6 +517,8 @@ export interface SessionWriteHandle {
 export interface OptionalServices {
   /** The host account service's gateway-scoped request credential (VibeDev app account). */
   deepseekAccount: HostAccountService;
+  /** dsh-vibedev's host service: account() names the gateway origin and whether it is signed in. */
+  vibedevMedia: { account(): Promise<{ gatewayOrigin: string; signedIn: boolean }> };
   commands: NonNullable<PluginContext["commands"]>;
   sessionTitle: NonNullable<PluginContext["sessionTitle"]>;
   workspaceRegistry: WorkspaceRegistry;
@@ -572,6 +574,7 @@ export interface HostAccountCredential {
 /** The optional support host account service exposes to plugin consumers (VibeDev app account). */
 export interface HostAccountService {
   resolveRequestCredential?(url: string): Promise<HostAccountCredential | undefined>;
+  watch?(signal: AbortSignal, includeIdentityChanges?: boolean): AsyncIterable<unknown>;
 }
 
 /** Mirrors: @deepseek-ai/cordis/lib/types/context.d.ts intersected with dsh service augmentations */
