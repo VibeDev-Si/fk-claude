@@ -119,7 +119,7 @@ async function readScheme(colorScheme: "dark" | "light"): Promise<Reads> {
   const reads: Reads = {};
   Object.assign(reads, inChat);
   // The panel: open it from the composer button and read its surface and the spark's fill.
-  const spark = p.locator('button[aria-label="Oh My Claude"]').first();
+  const spark = p.locator('button[aria-label="FK Claude"]').first();
 
   if (await spark.count()) {
     await spark.click({ force: true });
@@ -133,7 +133,7 @@ async function readScheme(colorScheme: "dark" | "light"): Promise<Reads> {
           el ? getComputedStyle(el).getPropertyValue(prop).trim() : missing;
 
         const panel = document.querySelector("[data-omc-panel]");
-        const btn = document.querySelector('button[aria-label="Oh My Claude"]');
+        const btn = document.querySelector('button[aria-label="FK Claude"]');
         const tabOn = panel?.querySelector('[role="tab"][aria-selected="true"]') ?? null;
 
         return {

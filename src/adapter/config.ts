@@ -146,7 +146,7 @@ export const Config = z.object({
   spawn: z
     .union(["keeper", "node", "dsh"])
     .description(
-      "How the Claude Code process is started. Unset or 'keeper' follows Settings → Oh My Claude → Keep Claude running across dsh restarts (on: 'keeper', off: 'dsh'); 'node' or 'dsh' here wins over that switch and locks it. 'keeper': under a small keeper outside dsh's process tree (its own systemd user scope when available), so a dsh restart leaves Claude running and the new dsh reattaches; an SSH box holds the far claude the same way. 'node': directly, as dsh's child. 'dsh': through dsh's subprocess seam (ctx.subprocess), which ends Claude and everything it started when dsh shuts down; the plugin passes the credential-shaped env vars (KEY/TOKEN/SECRET/PASSWORD) dsh runs with through the seam's scrub and puts the installer folders on PATH, and with a remote provider mounted on that seam a remote workspace runs Claude Code on that machine",
+      "How the Claude Code process is started. Unset or 'keeper' follows Settings → FK Claude → Keep Claude running across dsh restarts (on: 'keeper', off: 'dsh'); 'node' or 'dsh' here wins over that switch and locks it. 'keeper': under a small keeper outside dsh's process tree (its own systemd user scope when available), so a dsh restart leaves Claude running and the new dsh reattaches; an SSH box holds the far claude the same way. 'node': directly, as dsh's child. 'dsh': through dsh's subprocess seam (ctx.subprocess), which ends Claude and everything it started when dsh shuts down; the plugin passes the credential-shaped env vars (KEY/TOKEN/SECRET/PASSWORD) dsh runs with through the seam's scrub and puts the installer folders on PATH, and with a remote provider mounted on that seam a remote workspace runs Claude Code on that machine",
     ),
   sshHost: z
     .string()
@@ -226,7 +226,7 @@ export const Config = z.object({
   toolsInline: z
     .boolean()
     .description(
-      "Render tool calls as inline text (true) or as dsh's native tool rows (false). Unset: rows once the startup check finds the running dsh loads them back, inline until then. The switch in Settings > Oh My Claude overrides this per box.",
+      "Render tool calls as inline text (true) or as dsh's native tool rows (false). Unset: rows once the startup check finds the running dsh loads them back, inline until then. The switch in Settings > FK Claude overrides this per box.",
     ),
   hookRows: z
     .boolean()
@@ -371,7 +371,7 @@ export const Config = z.object({
     .string()
     .default("")
     .description(
-      "Display name for this instance in the model picker; empty = 'Oh My Claude' for the default id, else 'Oh My Claude (<suffix>)'",
+      "Display name for this instance in the model picker; empty = 'FK Claude' for the default id, else 'FK Claude (<suffix>)'",
     ),
 });
 

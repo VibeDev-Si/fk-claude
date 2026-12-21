@@ -1,4 +1,4 @@
-/** Settings → Oh My Claude → Finished subagents: minutes a dsh subagent's or team member's Claude
+/** Settings → FK Claude → Finished subagents: minutes a dsh subagent's or team member's Claude
  *  process stays after its last turn. Its own key, outside the Lighter subagents switch: it
  *  applies to every box, with or without the other limits. */
 export declare const SUBAGENT_IDLE_KEY = "subagentIdleMin";

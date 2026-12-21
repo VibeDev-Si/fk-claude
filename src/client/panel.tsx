@@ -45,7 +45,7 @@ let lastTab = "Memory";
 const ELEVATION_STROKE = { "--dsw-elevation-stroke-color": "var(--dsw-alias-border-l1)" };
 
 /**
- * Single consolidated trigger for the Oh My Claude panel. One button replaces the five legacy
+ * Single consolidated trigger for the FK Claude panel. One button replaces the five legacy
  * composer-slot buttons (Restore, Memory, Rewind, Changes, MCP). Clicking it opens a tabbed
  * dialog whose body is each legacy control's dialog content, moved verbatim into a body component.
  */
@@ -346,7 +346,7 @@ export function OhMyClaudeControl({ sessionId, ctx }: RestoreButtonProps) {
     <span ref={rootRef} style={{ position: "relative", display: "inline-flex" }}>
       {/* dsh's own bubble, as on the composer's "+" and "Add attachment" buttons, in place of the
           browser's title tooltip. Off while the panel is open so it does not sit on the tab strip. */}
-      <Tooltip label="Oh My Claude" side="top" delayMs={500} disabled={open}>
+      <Tooltip label="FK Claude" side="top" delayMs={500} disabled={open}>
         <button
           type="button"
           // The same disc as dsh's own composer buttons (`+` and Add attachment): 28 px, no border,
@@ -372,7 +372,7 @@ export function OhMyClaudeControl({ sessionId, ctx }: RestoreButtonProps) {
             cursor: "pointer",
             position: "relative",
           }}
-          aria-label="Oh My Claude"
+          aria-label="FK Claude"
           aria-haspopup="dialog"
           aria-expanded={open}
           data-omc-panel-trigger=""
@@ -450,7 +450,7 @@ export function OhMyClaudeControl({ sessionId, ctx }: RestoreButtonProps) {
             ref={panelRef}
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal popover; <dialog> hides unless open and brings its own box
             role="dialog"
-            aria-label="Oh My Claude"
+            aria-label="FK Claude"
             {...{ [PANEL_ATTR]: "1" }}
             style={panelStyle}
           >

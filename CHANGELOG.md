@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Oh My Claude. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each new dsh line the plugin moves to is a minor version, even when it drops the line before, and a fix on the same line is a patch; the dsh a release is for is named under its heading.
+Notable changes to FK Claude. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each new dsh line the plugin moves to is a minor version, even when it drops the line before, and a fix on the same line is a patch; the dsh a release is for is named under its heading.
 
 Versions from 1.0.0 up are on npm. Everything below 1.0.0 was released from the repository while the plugin was still private, and those sections are reconstructed from the commits.
 
@@ -44,7 +44,7 @@ dsh: runs on 0.2.3-alpha.3 through 0.2.3-alpha.4; built and tested on 0.2.3-alph
 
 ### Added
 
-- Settings → Oh My Claude → Ask before using a folder's own files, off by default. Turn it on if you open repositories you did not write yourself: dsh never shows Claude Code's trust question, so without it a cloned repository's `.mcp.json` servers and settings hooks run on the first message. With it on, a folder that Claude Code has not trusted, and that you have not trusted from the plugin, starts Claude with your user settings only (`--setting-sources user`). The folder's `CLAUDE.md` files (and those in the folders above it), `.mcp.json` servers, hooks, settings, commands, skills and agents wait. When the session opens, a card above the composer lists them with a Trust folder button, so trusting before the first message lets that message load everything. Trusting adds the folder to the plugin's list (`trusted-folders.json` in the state folder); `~/.claude.json` is not written. A folder trusted in Claude Code runs as before, and a Claude Code too old to leave project settings out is not started in an untrusted folder. Tested with Claude Code 2.1.339: a folder whose only project file is a `CLAUDE.md` shows the card as soon as the session opens, and after Trust the first message sees that file. With the switch off, Claude starts with the same arguments as before.
+- Settings → FK Claude → Ask before using a folder's own files, off by default. Turn it on if you open repositories you did not write yourself: dsh never shows Claude Code's trust question, so without it a cloned repository's `.mcp.json` servers and settings hooks run on the first message. With it on, a folder that Claude Code has not trusted, and that you have not trusted from the plugin, starts Claude with your user settings only (`--setting-sources user`). The folder's `CLAUDE.md` files (and those in the folders above it), `.mcp.json` servers, hooks, settings, commands, skills and agents wait. When the session opens, a card above the composer lists them with a Trust folder button, so trusting before the first message lets that message load everything. Trusting adds the folder to the plugin's list (`trusted-folders.json` in the state folder); `~/.claude.json` is not written. A folder trusted in Claude Code runs as before, and a Claude Code too old to leave project settings out is not started in an untrusted folder. Tested with Claude Code 2.1.339: a folder whose only project file is a `CLAUDE.md` shows the card as soon as the session opens, and after Trust the first message sees that file. With the switch off, Claude starts with the same arguments as before.
 
 ### Changed
 
@@ -67,7 +67,7 @@ dsh: runs on 0.2.3-alpha.3 through 0.2.3-alpha.4; built and tested on 0.2.3-alph
 - The webhook no longer follows a redirect to another port on the same host. A redirect from `http` to `https` on the default ports is still followed.
 - The Rewind tab's labels and its confirmation, and prompt recall, no longer show the notes dsh adds to a prompt: the time note of dsh 0.2.3-alpha.4 ("Time sampled while preparing turn 1, step 1: …") and the note after a model switch ("[model changed: …]"). A restored session keeps the time note apart from a slash command's arguments.
 - Log in from Settings works again with Claude Code 2.1.339, which prints its sign-in link on claude.ai instead of claude.com; the button used to wait 15 seconds and then fail.
-- A box with no Claude Code installed is now named `Oh My Claude (Claude Code not found)` in the model picker, and its model list points to Settings → Oh My Claude → Boxes instead of telling you to log in. That row shows the install command for the box's system with a Copy button. A Claude Code that is installed but cannot start, such as an npm install whose `node` is not on the PATH dsh runs with, is named `Oh My Claude (Claude Code cannot start)`, and both the model list and the Boxes row show the shell's error.
+- A box with no Claude Code installed is now named `FK Claude (Claude Code not found)` in the model picker, and its model list points to Settings → FK Claude → Boxes instead of telling you to log in. That row shows the install command for the box's system with a Copy button. A Claude Code that is installed but cannot start, such as an npm install whose `node` is not on the PATH dsh runs with, is named `FK Claude (Claude Code cannot start)`, and both the model list and the Boxes row show the shell's error.
 - Claude Code installed after dsh started is found on the next Retry, Settings refresh or turn, without restarting dsh. The same holds when the `claude` that was found moves.
 - A turn whose `claude` cannot start now ends with the reason, such as `spawn /home/you/.local/bin/claude ENOENT`, instead of `claude exited -1: no output`.
 - `claude` installed through pnpm, mise, asdf, fnm or nvm is found when dsh runs without your shell's PATH, as a service or from the macOS Dock.
@@ -108,7 +108,7 @@ dsh: runs on 0.2.3-alpha.3; built and tested on 0.2.3-alpha.3.
 
 ### Changed
 
-- A finished dsh subagent or team member gives its Claude process back a minute after its last turn, instead of holding it for 30 minutes like a session you work in. Each one keeps its own Claude Code and MCP servers running; on the box this was measured on, that came to about 380 MB each, so 20 finished workers held about 6 GB. Messaged again later, it resumes from its transcript in a few seconds. The minutes are a new field, Settings → Oh My Claude → Finished subagents (1 by default).
+- A finished dsh subagent or team member gives its Claude process back a minute after its last turn, instead of holding it for 30 minutes like a session you work in. Each one keeps its own Claude Code and MCP servers running; on the box this was measured on, that came to about 380 MB each, so 20 finished workers held about 6 GB. Messaged again later, it resumes from its transcript in a few seconds. The minutes are a new field, Settings → FK Claude → Finished subagents (1 by default).
 - Starting many subagents at once no longer slows the Sessions tab and the other session lookups: requests that arrive together share one read of dsh's sessions, and a burst of new sessions drops the kept list once more after the last one instead of once per session. With 20 spawned at once the session list took about 205 ms instead of 25 ms.
 - In a Claude session, the dot dsh puts on the session panel's button while background jobs or subagents run takes the Claude look's accent instead of dsh's blue, like the running glyph already does. It follows the working-row colour switch.
 - The Sessions tab, the Restore list and prompt recall in a new session come up faster. Listing transcripts used to read the start of every transcript on each open; it now reads only the ones that changed since the last list, and reads them all in the background 20 seconds after dsh starts, so an open after that is quick even right after a restart. Measured on a box with 2,125 transcripts: the Sessions tab's list in about 20 ms instead of 1.5 s, one project's in a few milliseconds instead of 310 ms.
@@ -131,11 +131,11 @@ dsh: runs on 0.2.3-alpha.3; built and tested on 0.2.3-alpha.3.
 
 ### Added
 
-- Settings → Oh My Claude → Lighter subagents, a switch that is off by default: make each dsh subagent's Claude lighter by loading only dsh's tools or the MCP servers you tick, switching chosen Claude Code plugins off in subagents, and, on Linux with systemd, starting subagent keepers in a slice you set limits on. Your own sessions keep everything. Off by default.
+- Settings → FK Claude → Lighter subagents, a switch that is off by default: make each dsh subagent's Claude lighter by loading only dsh's tools or the MCP servers you tick, switching chosen Claude Code plugins off in subagents, and, on Linux with systemd, starting subagent keepers in a slice you set limits on. Your own sessions keep everything. Off by default.
 
 - A Claude processes section in the Diagnostics tab lists every live Claude process with its session, state, age, idle time and memory (its own and its child processes'), shows the box's free memory, and ends idle processes one at a time or all at once. A process mid-turn ends only after a second, confirming click.
 
-- Settings → Oh My Claude has an optional "Wait for free memory before starting Claude" switch, off by default. Turned on, a new local Claude Code process waits while starting it would leave the machine with less free memory than a reserve you set (default 3 GB, capped at 8% of the machine's memory), so a burst of sessions or subagents cannot start more processes than the machine holds. The session's status line says it is waiting, Stop ends the wait, and after the longest wait (default 10 minutes) the turn stops with an error naming the free memory. The block shows the machine's free memory and lets you tune the reserve, the per-process estimate and the wait; changes apply to the next process with no restart. Works on Linux, macOS and Windows.
+- Settings → FK Claude has an optional "Wait for free memory before starting Claude" switch, off by default. Turned on, a new local Claude Code process waits while starting it would leave the machine with less free memory than a reserve you set (default 3 GB, capped at 8% of the machine's memory), so a burst of sessions or subagents cannot start more processes than the machine holds. The session's status line says it is waiting, Stop ends the wait, and after the longest wait (default 10 minutes) the turn stops with an error naming the free memory. The block shows the machine's free memory and lets you tune the reserve, the per-process estimate and the wait; changes apply to the next process with no restart. Works on Linux, macOS and Windows.
 
 - The Tasks tab lists running tasks first, each on two lines like the Claude processes list (state dot, title, tokens, Output and Stop, then "Running 2 min" or "Done 1 min ago"), and shows how many tokens each background task or subagent has used, and how many the session's background work has used in total, so a subagent swarm's cost is visible while it runs. The figures are the ones Claude Code reports with each task update; no extra requests are made.
 
@@ -212,7 +212,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.3-alpha.2; built and tested on 0.2.3-alph
 ### Added
 
 - The plan usage popover shows how earlier windows ended: a strip of bars under each 5-hour and weekly window with the typical figure, recorded per login on the box. Point at, tap or arrow through a bar for its date.
-- A second opinion on Claude's changes. Pick a model from dsh's other providers under Settings → Oh My Claude → Second opinion, and after each Claude turn that changes files a card above the composer offers that model's review of the turn's diff, with Send to Claude on each finding. Off by default; each review uses the picked provider's tokens.
+- A second opinion on Claude's changes. Pick a model from dsh's other providers under Settings → FK Claude → Second opinion, and after each Claude turn that changes files a card above the composer offers that model's review of the turn's diff, with Send to Claude on each finding. Off by default; each review uses the picked provider's tokens.
 - Test gate: switch it on for a workspace in Settings and save a test command, and before Claude ends a turn there in Auto or Bypass mode the plugin runs it. While the tests fail Claude keeps fixing, up to three tries by default; a card above the composer shows the run and, when the tries run out, offers Rewind. Off by default.
 - Phone notices. With the switch on in Settings, a finished turn, an approval, a question or a plan review reaches your phone or another computer with no dsh tab open, through Web Push (no app and no account; the push service only sees ciphertext) or a webhook (plain JSON to the URL you set) such as ntfy, Home Assistant or n8n. A notice waits a minute by default and goes out only if you have not answered or sent a new message by then. Off by default.
 
@@ -257,7 +257,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.5; built and tested on 0.2.2-rc.5.
 
 ### Fixed
 
-- On a dsh whose web server checks logins itself (current dsh master, which removed `connection.requestRejection`), the switches on the Oh My Claude card in Settings flipped back as soon as they were clicked, the usage, status, accounts and changelog panels stayed empty, and Claude sessions under plain `dsh web` could not reach dsh's tools. Every plugin route answered an empty 400 and the MCP bridge a 401. The routes now leave the login check to dsh when it does it, and still make it themselves on an older dsh. The MCP bridge route tells dsh it needs no login cookie, since the CLI has none; its own key and dsh's host check still guard it. Thanks to @fancn (#334)
+- On a dsh whose web server checks logins itself (current dsh master, which removed `connection.requestRejection`), the switches on the FK Claude card in Settings flipped back as soon as they were clicked, the usage, status, accounts and changelog panels stayed empty, and Claude sessions under plain `dsh web` could not reach dsh's tools. Every plugin route answered an empty 400 and the MCP bridge a 401. The routes now leave the login check to dsh when it does it, and still make it themselves on an older dsh. The MCP bridge route tells dsh it needs no login cookie, since the CLI has none; its own key and dsh's host check still guard it. Thanks to @fancn (#334)
 - A mount configured with `configDir: ~/.claude`, the default dir written out, failed every turn on macOS with "Claude Code is not logged in" while Boxes showed it logged in. Handed that dir, Claude Code looks for its login under a Keychain name of its own and misses the one `claude auth login` saved. The plugin now hands Claude Code a config dir only when it is not the default, as its own Settings calls already did, so its sessions now read MCP servers and project trust from `~/.claude.json`, as a terminal does; a server added from inside such a session before this fix is in `~/.claude/.claude.json` and needs adding again. With `ownTranscripts` on, sessions on macOS now find the login too. Thanks to @taseenb (#328)
 
 ## [1.6.9] - 2026-11-20
@@ -298,7 +298,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.5; built and tested on 0.2.2-rc.5.
 
 ### Changed
 
-- The notice that opens a turn when Claude replies on its own after a background task now says it comes from Oh My Claude, that nobody sent a message, and names the task that finished by the description it started with. The old one-line notice read like an empty message from someone when a model went back through the session's history. Thanks to @soffits (#320)
+- The notice that opens a turn when Claude replies on its own after a background task now says it comes from FK Claude, that nobody sent a message, and names the task that finished by the description it started with. The old one-line notice read like an empty message from someone when a model went back through the session's history. Thanks to @soffits (#320)
 
 ## [1.6.6] - 2026-11-17
 
@@ -370,8 +370,8 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.1; built and tested on 0.2.2-rc.1.
 ### Added
 
 - In its last two weeks, the day your Claude sign-in ends shows under the account name in the plan usage popover (Claude Code 2.1.318 and later report it). Claude Code warns about it only in a terminal, so a dsh session learned of it from a failed turn.
-- Add your own rows to the model picker, for a model that neither Anthropic's list nor Claude Code's lineup has, such as a name a local router like CC Switch sends to another model. Settings → Oh My Claude → Models in the picker has an Add a model form: the id passed to `claude --model`, and optionally the name the picker shows and a context window, picked from the common sizes or typed exactly. An added model shows once among the box's rows, with its size and a Remove on the row; the size can be changed there. Claude Code is started with that size, so the session compacts where the model really ends, not at an assumed 200,000. Each box keeps its own list and every browser sees it. `customModels` in the plugin config does the same for an install set up by file, and also takes effort levels. A model that only a `modelPicker.options` row in `settings.json` names now reports a context window to dsh as well (200,000 unless the catalog knows it), which dsh asks for before a session switches to it. Thanks to @chopstick1009 (#259).
-- The model menu follows a router. With Claude Code going through a router that renames its aliases, such as CC Switch with routing on, the menu lists the router's models and sets Claude's own aside; with the router off it lists Claude's and sets aside the models you added for the router, which Anthropic would refuse. Switching the router while dsh is open updates open menus and Settings within a few seconds, no reload, and a session that was already running moves to the new destination on its next turn. Settings → Oh My Claude → Models in the picker says which state each box is in, marks the rows that are set aside, and has a switch to keep Claude's own models listed while routed. A gateway that renames nothing keeps every Claude row. Each of the router's rows has a context size you can set on the row: Claude Code otherwise runs it against the size of the Claude model the slot is named after (1M for Sonnet), which a local model overflows long before a compaction. Unset, it runs at 200,000. A turn a router answered is not priced: Claude Code attaches Claude's API rate to every turn whoever answers it, so a free local turn showed up as dollars in the session's cost. Those turns are tagged with the router they went through, counted for time and tokens, and left out of the money. Your plan's usage figures were never affected, since they come from Anthropic's own counter. A turn on a model that needs the router while it is off fails with a sentence that says so. A 401 on a turn that sent a router's or gateway's key (one set in a settings file's `env`) no longer marks the box logged out or asks you to log in again: the failure names the endpoint that refused the key and, when the address and the key come from two different settings files, says which ones. An error a router answers with is shown as the router's, with its own words kept, so a provider it cannot reach no longer reads as Claude failing.
+- Add your own rows to the model picker, for a model that neither Anthropic's list nor Claude Code's lineup has, such as a name a local router like CC Switch sends to another model. Settings → FK Claude → Models in the picker has an Add a model form: the id passed to `claude --model`, and optionally the name the picker shows and a context window, picked from the common sizes or typed exactly. An added model shows once among the box's rows, with its size and a Remove on the row; the size can be changed there. Claude Code is started with that size, so the session compacts where the model really ends, not at an assumed 200,000. Each box keeps its own list and every browser sees it. `customModels` in the plugin config does the same for an install set up by file, and also takes effort levels. A model that only a `modelPicker.options` row in `settings.json` names now reports a context window to dsh as well (200,000 unless the catalog knows it), which dsh asks for before a session switches to it. Thanks to @chopstick1009 (#259).
+- The model menu follows a router. With Claude Code going through a router that renames its aliases, such as CC Switch with routing on, the menu lists the router's models and sets Claude's own aside; with the router off it lists Claude's and sets aside the models you added for the router, which Anthropic would refuse. Switching the router while dsh is open updates open menus and Settings within a few seconds, no reload, and a session that was already running moves to the new destination on its next turn. Settings → FK Claude → Models in the picker says which state each box is in, marks the rows that are set aside, and has a switch to keep Claude's own models listed while routed. A gateway that renames nothing keeps every Claude row. Each of the router's rows has a context size you can set on the row: Claude Code otherwise runs it against the size of the Claude model the slot is named after (1M for Sonnet), which a local model overflows long before a compaction. Unset, it runs at 200,000. A turn a router answered is not priced: Claude Code attaches Claude's API rate to every turn whoever answers it, so a free local turn showed up as dollars in the session's cost. Those turns are tagged with the router they went through, counted for time and tokens, and left out of the money. Your plan's usage figures were never affected, since they come from Anthropic's own counter. A turn on a model that needs the router while it is off fails with a sentence that says so. A 401 on a turn that sent a router's or gateway's key (one set in a settings file's `env`) no longer marks the box logged out or asks you to log in again: the failure names the endpoint that refused the key and, when the address and the key come from two different settings files, says which ones. An error a router answers with is shown as the router's, with its own words kept, so a provider it cannot reach no longer reads as Claude failing.
 - Claude can send a follow-up into a session it opened, and read the answer back. `prompt_session` queues a message behind the session's running turn or steers it into that turn; the session keeps its own model and context, so a correction does not cost a fresh session. The message arrives marked with the session that sent it. `wait_session` waits until the session goes idle or needs input and returns its latest replies, with the cursor to continue from. Thanks to @huananhuxu-debug (#255).
 
 ### Changed
@@ -406,7 +406,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.1; built and tested on 0.2.2-rc.1.
 - A subagent Claude starts in the same step as `open_session` no longer has its result shown twice when the new session is slow to open. The step also no longer pauses a second and a half before the subagent starts.
 - The Sessions card in Settings says "1 prompt" for a session with a single prompt, not "1 prompts".
 - Screen readers now read out the outcome of a save or check in Settings: the settings editor's "Saved at" line and a refused save, the starter's Saved note, Check now in Claude updates, and a failed tool rows or terminal sync switch.
-- The update pill beside the Oh My Claude heading in Settings goes away as soon as you turn the Update notice switch off, and comes back when you turn it on again, without reopening Settings.
+- The update pill beside the FK Claude heading in Settings goes away as soon as you turn the Update notice switch off, and comes back when you turn it on again, without reopening Settings.
 - After a save in the settings.json editor in Settings, the CLAUDE.md row and the Claude updates channel show the new values at once. A channel picked in Claude updates, or a change from the Tune tab, now shows in the settings.json editor too, unless an edit is open there.
 - Switching a Claude session to a non-Claude model after picking a permission mode from the shield no longer leaves a Claude mode name on dsh's own access control.
 - Spinner verbs changed in the settings.json editor in Settings show on the next working line, without reloading the tab.
@@ -431,7 +431,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.1; built and tested on 0.2.2-rc.1.
 
 ### Changed
 
-- The update pill opens Oh My Claude on dsh's Plugins page, where dsh's own Update button installs the new release, and closes Settings or the panel on the way. The update command is still one click away on the copy button beside it. DSH Desktop, which had no pill because its CLI has no command to copy, now shows one that opens the Plugins page.
+- The update pill opens FK Claude on dsh's Plugins page, where dsh's own Update button installs the new release, and closes Settings or the panel on the way. The update command is still one click away on the copy button beside it. DSH Desktop, which had no pill because its CLI has no command to copy, now shows one that opens the Plugins page.
 
 ### Fixed
 
@@ -444,7 +444,7 @@ dsh: runs on 0.2.2-alpha.2 through 0.2.2-rc.1; built and tested on 0.2.2-rc.1. O
 ### Added
 
 - A plugin release your dsh is too old for is no longer silent: the update pill shows "1.6.0 needs dsh 0.2.2-alpha.2" (the release and the dsh it needs, both read from npm), with no command to copy until dsh is updated.
-- A switch under Settings → Oh My Claude, Keep Claude running across dsh restarts. On, as before, Claude Code runs under a keeper and survives a restart. Off, it runs inside dsh through its subprocess seam and ends with dsh, along with everything it started; on an SSH box or a remote workspace the far `claude` ends with the ssh connection. Thanks to @fancn (#241).
+- A switch under Settings → FK Claude, Keep Claude running across dsh restarts. On, as before, Claude Code runs under a keeper and survives a restart. Off, it runs inside dsh through its subprocess seam and ends with dsh, along with everything it started; on an SSH box or a remote workspace the far `claude` ends with the ssh connection. Thanks to @fancn (#241).
 
 ### Changed
 
@@ -488,7 +488,7 @@ dsh: runs on 0.2.0-rc.1 through 0.2.2-rc.1; built and tested on 0.2.2-rc.1.
 
 ### Added
 
-- Default for new Claude sessions, in Settings → Oh My Claude: a model and an effort for a blank Claude session whose workspace remembers nothing, with a checkbox to also pull workspaces that never ran Claude onto it. A provider picked by hand on the blank still wins, and a workspace that has run Claude still opens on what it last ran while Remember model per workspace is on.
+- Default for new Claude sessions, in Settings → FK Claude: a model and an effort for a blank Claude session whose workspace remembers nothing, with a checkbox to also pull workspaces that never ran Claude onto it. A provider picked by hand on the blank still wins, and a workspace that has run Claude still opens on what it last ran while Remember model per workspace is on.
 - Diagnostics names any effort level the Models API reports that the plugin does not offer yet, with the models that carry it. A new level stays out of the picker until a plugin update adds it, and until now nothing said one had appeared.
 - Remember model per workspace now remembers the effort as well as the model, so a workspace last run on Opus at high reopens on Opus at high.
 - The history search card closes when the page loses focus and on Esc wherever the keyboard is in the page, not only from its own field. A browser that takes Ctrl+S for itself (Zen, Arc) moved the keyboard to its sidebar and left the card open with no way out.
@@ -514,16 +514,16 @@ dsh: runs on 0.2.0-rc.1 through 0.2.2-alpha.2; built and tested on 0.2.2-alpha.2
 
 ### Added
 
-- Prompt recall in the composer: Up in an empty box brings back the session's last prompt, Up again older ones, Down newer ones and back to empty, as in the Claude Code terminal. Typing a character ends the walk, so an edit is never stepped away from, and the arrows move the caret again. A session that has not sent anything yet recalls from the workspace's latest transcript. Recall copies the text into the box and never touches earlier turns or Rewind. Off switch under Settings → Oh My Claude ("Prompt recall").
+- Prompt recall in the composer: Up in an empty box brings back the session's last prompt, Up again older ones, Down newer ones and back to empty, as in the Claude Code terminal. Typing a character ends the walk, so an edit is never stepped away from, and the arrows move the caret again. A session that has not sent anything yet recalls from the workspace's latest transcript. Recall copies the text into the box and never touches earlier turns or Rewind. Off switch under Settings → FK Claude ("Prompt recall").
 
-- History search in the composer: Ctrl+R opens a card above the box that filters the prompts typed before, in this session, the workspace or everywhere on the box (Ctrl+S cycles). Enter sends the row, Tab writes it into the composer, Esc closes. Off switch under Settings → Oh My Claude ("History search").
-- Esc Esc in an empty, idle composer opens the Rewind tab on the session's latest prompt, preview and all, the way the terminal's double Escape opens /rewind on the last message; after the rewind that prompt is back in the composer to edit and resend. Off switch under Settings → Oh My Claude ("Edit last prompt").
+- History search in the composer: Ctrl+R opens a card above the box that filters the prompts typed before, in this session, the workspace or everywhere on the box (Ctrl+S cycles). Enter sends the row, Tab writes it into the composer, Esc closes. Off switch under Settings → FK Claude ("History search").
+- Esc Esc in an empty, idle composer opens the Rewind tab on the session's latest prompt, preview and all, the way the terminal's double Escape opens /rewind on the last message; after the rewind that prompt is back in the composer to edit and resend. Off switch under Settings → FK Claude ("Edit last prompt").
 - Stop all on the Tasks tab, once two or more of Claude's shell tasks or subagents run.
 - The three composer gestures (prompt recall, history search, edit last prompt) are listed in dsh's own Keyboard shortcuts dialog (Settings → General → Edit shortcuts) while they are on.
 
 ### Changed
 
-- The prompt recall, history search and edit last prompt switches sit together under one Shortcuts heading in Settings → Oh My Claude, and each description opens on the keys it takes.
+- The prompt recall, history search and edit last prompt switches sit together under one Shortcuts heading in Settings → FK Claude, and each description opens on the keys it takes.
 
 ### Fixed
 
@@ -604,7 +604,7 @@ dsh: runs on 0.2.0-rc.1 through 0.2.1-rc.3; built and tested on 0.2.1-rc.3.
 
 ### Fixed
 
-- Installing from the repository (`github:lcestou/dsh-oh-my-claude`, as the README describes) works again. pnpm refused it with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`, because the package asked to run a build on install. The build is already in the repository, so that step is gone. Thanks to @namastex888, whose Omni fork made the same change.
+- Installing from the repository (`github:VibeDev-Si/fk-claude`, as the README describes) works again. pnpm refused it with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`, because the package asked to run a build on install. The build is already in the repository, so that step is gone. Thanks to @namastex888, whose Omni fork made the same change.
 - The plugin's slash commands (`/btw`, `/temporary`, `/ultracode` and the Claude Code commands it bridges) refuse in a session that runs on another provider, and say which. Before, the bridged line went to that model as a message and the toggles reported a change nothing used. A session nobody picked a model for counts as running on dsh's default model, the way dsh itself routes it. Thanks to @namastex888, whose Omni fork found it.
 
 ## [1.5.6] - 2026-10-23
@@ -630,12 +630,12 @@ dsh: runs on 0.2.0-rc.1 through 0.2.1-rc.2; built and tested on 0.2.1-rc.2.
 ### Added
 
 - Each plan window in the context ring popover says where it is heading at the current rate: the percent it ends at, or the time the cap lands, with the weekday once that is more than a day away. Nothing shows in the first 5 % of a window, when any first call reads as a runaway rate.
-- A context nudge above the composer once a session's window is 75 % full: how full, what the next prompt carries, and a Compact button that sends Claude's own `/compact` as the next prompt. Dismiss keeps it down until the next 10 %. On by default; Settings → Oh My Claude → "Compact nudge" turns it off, and a picker under it moves the threshold.
+- A context nudge above the composer once a session's window is 75 % full: how full, what the next prompt carries, and a Compact button that sends Claude's own `/compact` as the next prompt. Dismiss keeps it down until the next 10 %. On by default; Settings → FK Claude → "Compact nudge" turns it off, and a picker under it moves the threshold.
 - A Run button on every shell code block Claude writes (`bash`, `sh`, `zsh`, `shell`, `console`, `shellsession`). It writes the snippet into the composer as a prompt, fenced under "Run this:", and leaves the sending to you, so it runs through Claude's own Bash tool and dsh's approval; nothing runs from the click itself.
 - Session names travel both ways. A name typed into dsh's sidebar reaches Claude Code before the next prompt (`rename_session`), so `claude --resume` lists it; a name the CLI reports (`session_title_changed`, a name someone set, never its generated title) renames the dsh session. dsh's own generated or fallback titles are not sent, so they never overwrite the CLI's.
 - The MCP tab shows a tool count on each server row.
 - A model the API lists that the installed Claude Code's picker does not, released after every model the CLI offers, carries "Newer than the installed Claude Code; update the CLI to unlock it" in the picker.
-- Settings → Oh My Claude → "Suggested next prompt": after each reply, Claude's own guess at your next prompt appears above the composer with Use, which writes it into the box, and Send, which sends it as it is; it folds away while you type something else and comes back if you clear the box. On by default, as in the Claude Code terminal, and the switch turns it off; it costs one small model call per turn, nearly all of it cache reads, and the CLI sends a guess only when it has one it trusts.
+- Settings → FK Claude → "Suggested next prompt": after each reply, Claude's own guess at your next prompt appears above the composer with Use, which writes it into the box, and Send, which sends it as it is; it folds away while you type something else and comes back if you clear the box. On by default, as in the Claude Code terminal, and the switch turns it off; it costs one small model call per turn, nearly all of it cache reads, and the CLI sends a guess only when it has one it trusts.
 - Claude's background tasks and subagents are listed on the panel's Tasks tab while they run, each with Stop; a shell or Monitor task also has Output, the last 8 KiB it wrote.
 - A subagent's row in the chat shows each step the CLI reports for it ("Running Count lines in src/process.ts"), not only the tool name, plus the CLI's own one-line progress summary when it writes one, while the turn that started the subagent runs.
 - When Claude Code is billing an `ANTHROPIC_API_KEY` from dsh's environment instead of your login, the session says so in one line at its start.
@@ -666,7 +666,7 @@ dsh: runs on 0.2.0-rc.1 through 0.2.1-rc.2; built and tested on 0.2.1-rc.2.
 ### Fixed
 
 - When dsh cannot reach anyone to approve a tool, or the request is cancelled, Claude is told that nobody refused it and not to retry in a loop, instead of the bare words `approval unavailable`. One reported session retried for half an hour. Thanks to @echobeijingecho for the report and the patch it grew from (#170).
-- dsh's Plugins page lists the plugin as "Oh My Claude" with its description, in English and Chinese, instead of the npm package name.
+- dsh's Plugins page lists the plugin as "FK Claude" with its description, in English and Chinese, instead of the npm package name.
 - The Add workspace dialog can open an empty folder on an SSH box, or one with no hidden files, when the box's login shell is zsh (the default on macOS). Listing such a folder failed with `no matches found: *` and left Open disabled.
 - On DSH Desktop, Claude sees the dsh tools again. There the MCP bridge is served from the plugin's own listener on 127.0.0.1 instead of only from dsh's web server: Desktop gates every web server route behind its browser-access check, which answered the CLI's MCP requests with 403, so no dsh tool ever reached Claude. The web server route stays registered as a fallback, and the listener rebinds its remembered port across restarts, so a keeper-mode Claude that outlived dsh keeps both its URL and its key. Plain `dsh web` has no such gate and is unchanged. Thanks to @sulingqingQAQ (#165).
 
@@ -793,15 +793,13 @@ dsh: runs on 0.1.5-rc.1 through 0.1.7-rc.2; built and tested on 0.1.7-rc.2.
   closing verbs. A stopped turn reads `Interrupted · What should Claude do instead?`.
 - Select text in a Claude chat and a bar docks on the composer. Quote puts the passage into your
   message as a Markdown quote; Ask sends it as a side question whose answer appears in the aside
-  card without adding a turn, and a blank question asks Claude to explain it. Settings → Oh My
-  Claude → Selection bar turns it off. Needs dsh 0.1.7.
+  card without adding a turn, and a blank question asks Claude to explain it. Settings → FK Claude → Selection bar turns it off. Needs dsh 0.1.7.
 - The steer card (the "Waiting for Claude" card above the composer) has a Send all now button: with
   more than one message waiting, it sends them all at once, next to Edit all.
 - Claude's working line (spinner, verb, figures) repeats above the composer once the turn's own
   header has scrolled off screen or is not drawn. dsh 0.1.7 keeps that line in the turn header,
   which a long run of tool cards pushes out of view, and on a long turn the header sits above the
-  "Load earlier" fold and is not drawn at all. It is on by default; a switch in Settings > Oh My
-  Claude turns it off for someone who wants only dsh's header line.
+  "Load earlier" fold and is not drawn at all. It is on by default; a switch in Settings > FK Claude turns it off for someone who wants only dsh's header line.
 - Chinese. Everything the plugin draws follows dsh's language setting (Settings → General →
   Language), or the browser's language when none is picked, and switches without a reload. The
   plan review dialog, the not logged in tag and the login message follow the stored setting. A
@@ -868,13 +866,12 @@ dsh: runs on 0.1.5-rc.1 through 0.1.7-rc.2; built and tested on 0.1.7-rc.2.
 - The Add workspace dialog with the box dropdown appears only once an SSH box is saved. With none,
   the sidebar "+" and the hero's Add workspace open dsh's own dialog, and saving the first box
   swaps ours in without a reload.
-- The inline-or-rows choice for Claude's tool activity moved from the Tune tab to Settings > Oh My
-  Claude, as a Native tool rows switch. It configures the bridge, not Claude Code, which is what
+- The inline-or-rows choice for Claude's tool activity moved from the Tune tab to Settings > FK Claude, as a Native tool rows switch. It configures the bridge, not Claude Code, which is what
   Tune is for.
 - Native rows are the default on dsh 0.1.7 and later. There the text streams live between dsh's
   own tool cards and the rows survive a reload, so Claude's tool activity looks like every other
   provider's in dsh. Inline stays the default before 0.1.7, where a step's text lands only when it
-  settles. A mode picked in Settings > Oh My Claude, or a `toolsInline` set in the config, still wins; and a dsh that
+  settles. A mode picked in Settings > FK Claude, or a `toolsInline` set in the config, still wins; and a dsh that
   stops loading rows locks the switch and the plugin writes inline on its own.
 - Remember model per workspace remembers the Claude too, not only which Claude model. dsh 0.1.7
   makes each workspace's blank session ahead of time on the deployment default with no selection
@@ -888,7 +885,7 @@ dsh: runs on 0.1.5-rc.1 through 0.1.7-rc.2; built and tested on 0.1.7-rc.2.
   idle: the process starts again with the conversation and answers, instead of "send a prompt
   first". A session with no turn since dsh started still needs one.
 - The cost pill stays in the footer after switching back from a subagent. With no stats row on
-  screen yet it could attach itself beside the Oh My Claude button in the composer, grey, until a
+  screen yet it could attach itself beside the FK Claude button in the composer, grey, until a
   refresh.
 - In a Claude session, a slash command or skill typed in the composer and its `@` file chips take
   the Claude accent instead of dsh's blue, matching the chips in sent messages.
@@ -981,7 +978,7 @@ dsh: runs on 0.1.5-rc.1 through 0.1.7-rc.2; built and tested on 0.1.7-rc.2.
   now also closes native tool calls left open when the turn ends without a dsh tool call at all,
   including the process dying mid-step (a server restart, a crash), so that path can no longer
   strand a call and break the log either.
-- Buttons and rows in the ✻ panel and in Settings > Oh My Claude tint their background under the
+- Buttons and rows in the ✻ panel and in Settings > FK Claude tint their background under the
   pointer, the way dsh's own rows do, instead of turning their border orange. In dark mode the
   faint hairline going orange read as a border appearing on whatever was hovered, on every tab.
   The orange border is now the keyboard focus ring only.
@@ -1035,7 +1032,7 @@ dsh: runs on 0.1.5-rc.1 through 0.1.7-rc.2; built and tested on 0.1.7-rc.2.
   chat.
 - Runs on dsh 0.1.7-alpha.1, which renamed every sized icon export in its primitives package. On
   0.1.7 the old names arrived as undefined and React threw where they were drawn, so the composer
-  cards, the Oh My Claude panel, the directory browser and the add-workspace box list all went
+  cards, the FK Claude panel, the directory browser and the add-workspace box list all went
   missing at once. Each icon now resolves to whichever name the installed dsh has, and 0.1.5 and
   0.1.6 keep working.
 - The Claude look no longer drops off new sessions until a refresh. One passing error from dsh's
@@ -1277,7 +1274,7 @@ dsh: runs on 0.1.5-rc.1 through 0.1.6-alpha.2; built and tested on 0.1.6-alpha.2
   that forwards passes both through, a gateway routing to another provider does not, and a proxy
   that cannot be reached is left alone rather than assumed. On and Off are answers a person gave,
   so detection never overrides one. Nothing changes without a base URL.
-- A Changelog card in Settings → Oh My Claude, above Report a problem and collapsed. It lists what
+- A Changelog card in Settings → FK Claude, above Report a problem and collapsed. It lists what
   the last five versions added, changed and fixed, read from the plugin's own `CHANGELOG.md` when
   the card opens, with the installed version marked. The file now ships in the npm package; an
   install from before this has no copy, and the card says so with a link to the file on GitHub.
@@ -1368,7 +1365,7 @@ dsh: runs on 0.1.5-rc.1 through 0.1.6-alpha.2; built and tested on 0.1.6-alpha.2
   0.1.6-alpha.2, which moved that panel out of the ring's own corner of the page and into a
   portal on `<body>`. The ring's hover bubble was never affected.
 
-- The Oh My Claude control, the access shield and the Claude look all come back on dsh
+- The FK Claude control, the access shield and the Claude look all come back on dsh
   0.1.6-alpha.2. dsh moved two things the plugin reads: the open session left the session list
   snapshot (`current`) for the main view's own retention, and session navigation left the Session
   Controller (`sessions.open`) for `uiWorkspace.openSession`. Both old and new shapes are read, so
@@ -1552,7 +1549,7 @@ The largest release. Five days, 182 commits.
 
 ### Added
 
-- One Oh My Claude control with a tabbed panel, replacing five composer buttons. Tabs: Permissions, Tune, Diagnostics, Tasks, MCP, memory, plugins, CLAUDE.md.
+- One FK Claude control with a tabbed panel, replacing five composer buttons. Tabs: Permissions, Tune, Diagnostics, Tasks, MCP, memory, plugins, CLAUDE.md.
 - Cost in dsh's footer stats row, with cached tokens and a per-session total that survives a restart.
 - An access shield that looks like dsh's, listing Claude's own modes and setting dsh's preset underneath.
 - Waiting out a usage limit and continuing the task, using the CLI's own limit text and reset clock.
@@ -1601,7 +1598,7 @@ The largest release. Five days, 182 commits.
 
 ### Changed
 
-- The plugin is called Oh My Claude.
+- The plugin is called FK Claude.
 
 ## [0.21.0] - 2026-09-05
 

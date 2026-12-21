@@ -1,4 +1,4 @@
-// Dev-only check: the Skills tab in the Oh My Claude panel lists skills grouped by scope and folds
+// Dev-only check: the Skills tab in the FK Claude panel lists skills grouped by scope and folds
 // the CLI's /skill-doctor report. Both routes are stubbed, so it runs on any box and changes
 // nothing. It asserts the three [data-omc-skills-scope] sections render, the search narrows them,
 // and the Skill costs fold shows the report in [data-omc-skill-doctor] (or wraps a failure).
@@ -177,7 +177,7 @@ for (const c of cases) {
   }
 
   // Open the panel from the composer spark, then the Skills tab.
-  await p.locator('button[aria-label="Oh My Claude"]').first().click();
+  await p.locator('button[aria-label="FK Claude"]').first().click();
   await p.waitForTimeout(600);
   await p.locator("#omc-tab-Skills").click();
   await p.waitForTimeout(1000);

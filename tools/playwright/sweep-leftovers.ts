@@ -56,7 +56,7 @@ const hint = (patch: Record<string, boolean | number | null>) =>
     [ROUTE, patch] as const,
   );
 
-/** Open Settings → Oh My Claude (account menu on dsh 0.2.1, a gear on older ones). */
+/** Open Settings → FK Claude (account menu on dsh 0.2.1, a gear on older ones). */
 const openSettings = async () => {
   const gear = p.locator('button[aria-label*="Settings" i], a[aria-label*="Settings" i]');
 
@@ -76,7 +76,7 @@ const openSettings = async () => {
 
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click();
   await p.waitForTimeout(800);
@@ -268,7 +268,7 @@ expect("hint restored", (await hint({ compactNudgeAt: null })) === 200);
 
 // 6. MCP tab: a connected server shows its tool count.
 await p
-  .locator('button[aria-label*="Oh My Claude" i], [data-omc-panel-toggle]')
+  .locator('button[aria-label*="FK Claude" i], [data-omc-panel-toggle]')
   .first()
   .click({ force: true })
   .catch(() => {});

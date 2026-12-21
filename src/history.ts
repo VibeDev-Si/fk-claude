@@ -4,7 +4,7 @@
 
 /** The user lines this plugin itself sends the CLI (a reattach after a dsh restart, a usage limit
  *  reset: `src/adapter/turn.ts`). The transcript stores them as prompts; nobody typed them. */
-export const PLUGIN_NOTICE = "[Oh My Claude] ";
+export const PLUGIN_NOTICE = "[FK Claude] ";
 
 /** One prompt as the route answers it: the text as typed, and when it was sent. */
 export interface HistoryEntry {

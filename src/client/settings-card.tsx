@@ -1,4 +1,4 @@
-// The switches and fields on the Settings "Oh My Claude" card from the browser's side, plus the two
+// The switches and fields on the Settings "FK Claude" card from the browser's side, plus the two
 // dock components that read the same hints. The entry renders them inside the card it builds.
 import { blankSessionTarget, loadSessionDefault } from "./new-session-default.js";
 import type { RememberedModel } from "./new-session-default.js";
@@ -1552,7 +1552,7 @@ export function WorkspaceModelSwitch() {
   );
 }
 
-/** Settings > Oh My Claude: on by default, repeats the working line above the composer while the
+/** Settings > FK Claude: on by default, repeats the working line above the composer while the
  *  turn's own header line is off screen. Off leaves only dsh's header line. The switch stores the
  *  off state (`dockStatusOff`), so an unset box gets the line. */
 export function DockStatusSwitch() {

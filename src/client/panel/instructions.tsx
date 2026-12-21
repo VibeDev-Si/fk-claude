@@ -32,7 +32,7 @@ interface InstructionFile {
 }
 
 /**
- * "Instructions" body rendered inside the Oh My Claude dialog: lists the CLAUDE.md hierarchy
+ * "Instructions" body rendered inside the FK Claude dialog: lists the CLAUDE.md hierarchy
  * the session loaded (managed, user, project, local files plus @imports), and opens each in
  * an editor. Managed files open read-only. Same save/delete routes as Memory, path-checked.
  */

@@ -381,7 +381,7 @@ const PLUGIN_NAME =
   isJsonObject(packageJson) && typeof packageJson.name === "string" ? packageJson.name : "";
 
 /** Mirrors bugs.url in package.json; the report's Open issue link. */
-const ISSUES_URL = "https://github.com/lcestou/dsh-oh-my-claude/issues/new";
+const ISSUES_URL = "https://github.com/VibeDev-Si/fk-claude/issues/new";
 
 /** How many releases the Settings card lists; the rest is a link to the file on GitHub. The card's
  *  summary line in `src/client/index.tsx` says "five", so a change here changes that too. */

@@ -33,7 +33,7 @@ for (const shot of shots) {
 }
 
 // pnpm refuses a git dependency that runs a script on install unless the installer allowlists it
-// (ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED), which broke `github:lcestou/dsh-oh-my-claude`. lib/ is
+// (ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED), which broke `github:VibeDev-Si/fk-claude`. lib/ is
 // committed, so an install has nothing to build.
 const pkg: { scripts?: Record<string, string> } = JSON.parse(
   readFileSync(join(root, "package.json"), "utf8"),

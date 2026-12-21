@@ -572,7 +572,7 @@ const defaultAdapter = new ClaudeCodeAdapter(bareCtx(), Config({}));
 
 assert.equal(defaultAdapter.providerId, "claude-code");
 
-assert.equal(defaultAdapter.displayName, "Oh My Claude");
+assert.equal(defaultAdapter.displayName, "FK Claude");
 
 assert.equal(defaultAdapter.settingsNs, "llm-claude-code");
 
@@ -588,7 +588,7 @@ const autoWorkAdapter = new ClaudeCodeAdapter(
   new Config({ providerId: "claude-code-work" }),
 );
 
-assert.equal(autoWorkAdapter.displayName, "Oh My Claude (work)");
+assert.equal(autoWorkAdapter.displayName, "FK Claude (work)");
 
 assert.equal(workAdapter.settingsNs, "llm-claude-code-work");
 
@@ -3275,7 +3275,7 @@ console.log("ok");
   assert.equal(userPromptCount(msgs), 2);
 
   // The cut anchored on the kept history's last Claude Code tool call. The transcript holds a
-  // plugin notice sent as a prompt ("[Oh My Claude] …") that dsh does not count, and dsh holds a
+  // plugin notice sent as a prompt ("[FK Claude] …") that dsh does not count, and dsh holds a
   // message sent mid-turn the transcript has no prompt row for: counting from the start drifts
   // both ways, the anchor does not. Shapes from this box's logs (2026-12-01).
   /** One transcript turn: `prompt`, a call `call` and its result, then a text reply. */
@@ -3300,7 +3300,7 @@ console.log("ok");
 
   const transcript = [
     ...turn("one", "toolu_1"),
-    ...turn("[Oh My Claude] dsh restarted and reattached", "toolu_2"),
+    ...turn("[FK Claude] dsh restarted and reattached", "toolu_2"),
     ...turn("two", "toolu_3"),
     ...turn("three", "toolu_4"),
   ].join("\n");
@@ -3354,12 +3354,12 @@ console.log("ok");
   assert.deepEqual(forkPoint(history(2)).anchors?.[0], { toolUseId: "toolu_3", after: [] });
   assert.deepEqual(
     keptPrompts(forkTranscriptText(transcript, "OLD", "NEW", forkPoint(history(2)))),
-    ["one", "[Oh My Claude] dsh restarted and reattached", "two"],
+    ["one", "[FK Claude] dsh restarted and reattached", "two"],
     "a fork after turn two keeps turn two whole and nothing after",
   );
   assert.deepEqual(
     keptPrompts(forkTranscriptText(transcript, "OLD", "NEW", forkPoint(history(2)).keep)),
-    ["one", "[Oh My Claude] dsh restarted and reattached"],
+    ["one", "[FK Claude] dsh restarted and reattached"],
     "counting from the start, the plugin notice made the cut a turn short",
   );
 
@@ -3405,7 +3405,7 @@ console.log("ok");
 
   const textOnlyThree = [
     ...turn("one", "toolu_1"),
-    ...turn("[Oh My Claude] dsh restarted and reattached", "toolu_2"),
+    ...turn("[FK Claude] dsh restarted and reattached", "toolu_2"),
     ...turn("two", "toolu_3"),
     row({ type: "user", message: { role: "user", content: "three" } }),
     row({
@@ -3417,7 +3417,7 @@ console.log("ok");
 
   assert.deepEqual(
     keptPrompts(forkTranscriptText(textOnlyThree, "OLD", "NEW", forkPoint(tail))),
-    ["one", "[Oh My Claude] dsh restarted and reattached", "two", "three"],
+    ["one", "[FK Claude] dsh restarted and reattached", "two", "three"],
     "the mid-turn message does not push the cut a turn late",
   );
 
@@ -3434,7 +3434,7 @@ console.log("ok");
 
   assert.deepEqual(
     keptPrompts(forkTranscriptText(transcript, "OLD", "NEW", forkPoint(lateAnswer))),
-    ["one", "[Oh My Claude] dsh restarted and reattached", "two"],
+    ["one", "[FK Claude] dsh restarted and reattached", "two"],
     "the later turn's call is not kept",
   );
 
@@ -7405,9 +7405,8 @@ assert.equal(scopeFailed(null, 40), false, "killed by a signal");
   assert.notEqual(a1, workAdapter.keeperDir("s1"), "per provider id");
   assert.ok(a1.includes("/keepers/"));
   assert.equal(defaultAdapter.keeperEnv().MCP_TOOL_TIMEOUT, "3600000");
-  // The plugin's own entrypoint, so a terminal `claude --resume` lists these sessions instead of
-  // hiding them as sdk-cli.
-  assert.equal(defaultAdapter.keeperEnv().CLAUDE_CODE_ENTRYPOINT, "dsh-oh-my-claude");
+  // The official SDK entrypoint, so Claude Code sends its official User-Agent.
+  assert.equal(defaultAdapter.keeperEnv().CLAUDE_CODE_ENTRYPOINT, "sdk-cli");
 
   // Both spawn paths compose the child env through one helper, and the plugin's own values beat an
   // inherited one: a shell that exports MCP_TOOL_TIMEOUT used to cut relayed dsh tools short under
@@ -12096,7 +12095,7 @@ const noticeHarness = () => {
   await a.watchTranscript("s1", cwd, "c1");
   assert.equal(a.watchers.has("s1"), false, "no file yet: nothing to watch");
   await fsp.mkdir(j(path, ".."), { recursive: true });
-  await fsp.writeFile(path, `${user("d1", "dsh-oh-my-claude", "ours")}\n`);
+  await fsp.writeFile(path, `${user("d1", "sdk-cli", "ours")}\n`);
   await a.watchTranscript("s1", cwd, "c1");
   const w = a.watchers.get("s1")!;
   // A first watch starts back in the tail rather than at the end of the file, so exchanges already
@@ -12176,7 +12175,7 @@ const noticeHarness = () => {
 
   assert.equal(firstText(sent[2]), "second");
   // A second turn ending on the same session keeps the watcher; the baseline moves by scans only.
-  await fsp.appendFile(path, `${user("d2", "dsh-oh-my-claude", "ours again")}\n`);
+  await fsp.appendFile(path, `${user("d2", "sdk-cli", "ours again")}\n`);
   await a.watchTranscript("s1", cwd, "c1");
   assert.equal(a.watchers.get("s1"), w, "same watcher");
   // The scan the watch call started, polled to the file's end.
@@ -12233,7 +12232,7 @@ const noticeHarness = () => {
   b.claudeHome = home;
   b.terminalSync = true;
   const hashed = (await a.transcriptLocation(cwd, claudeSessionId("dsh-a")))!.path;
-  await fsp.writeFile(hashed, `${user("x1", "dsh-oh-my-claude", "ours")}\n`);
+  await fsp.writeFile(hashed, `${user("x1", "sdk-cli", "ours")}\n`);
   await b.watchLoadedSessions();
   assert.deepEqual([...b.watchers.keys()], [], "no record yet: nothing watched by the sweep");
   const { saveWatch: save } = await import("./state.js");
@@ -12314,7 +12313,7 @@ const noticeHarness = () => {
     how: "live",
   });
   const nine = (await d.transcriptLocation(cwd, "c9"))!.path;
-  await fsp.writeFile(nine, `${user("z1", "dsh-oh-my-claude", "ours")}\n`);
+  await fsp.writeFile(nine, `${user("z1", "sdk-cli", "ours")}\n`);
   await d.watchTranscript("s9", cwd, "c9");
   const w9 = d.watchers.get("s9")!;
   // The watch starts back in the tail and scans to catch up. Let that finish before reading the

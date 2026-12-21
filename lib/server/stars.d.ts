@@ -1,7 +1,7 @@
 /** The repo whose stars the panel shows. One place, so the client's link and the server's read
  *  cannot drift apart. */
-export declare const STAR_REPO = "lcestou/dsh-oh-my-claude";
-export declare const REPO_URL = "https://github.com/lcestou/dsh-oh-my-claude";
+export declare const STAR_REPO = "VibeDev-Si/fk-claude";
+export declare const REPO_URL = "https://github.com/VibeDev-Si/fk-claude";
 /** `stargazers_count` from the repo JSON, or undefined when the field is missing or is not a
  *  finite count. A negative or fractional number is treated as missing rather than shown. */
 export declare function stargazerCount(text: string): number | undefined;

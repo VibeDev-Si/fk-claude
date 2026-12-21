@@ -190,7 +190,7 @@ export declare function resolvedAgent(found: ResolvedAgent): Agent;
  *  It is read later by models going through the session's history, so it says who wrote it, that
  *  nobody sent a message, and where the reply is; with the old bare line ("Claude Code finished a
  *  background task and replied.") they took it for an empty message from another session. */
-export declare const WAKE_TEXT = "[Oh My Claude] Claude Code replied on its own while this session was idle. Nobody sent a message: this notice only opens the turn, and Claude's reply follows it.";
+export declare const WAKE_TEXT = "[FK Claude] Claude Code replied on its own while this session was idle. Nobody sent a message: this notice only opens the turn, and Claude's reply follows it.";
 /** The block beside `WAKE_TEXT` that names the background tasks Claude was answering, each by the
  *  description it started with (else the CLI's summary, else its id) and its status word. */
 export declare function finishedTasksText(tasks: ReadonlyArray<{
@@ -222,13 +222,13 @@ export declare const idleFor: (box: FsBox) => number;
 export declare const STREAM_MAX_MS: number;
 /** Sent as a real prompt after dsh restarts mid-turn: the process is gone, Claude must carry on. */
 /** Sent when a restarted dsh reattaches to a Claude process that kept running meanwhile. */
-export declare const RECONNECT_TEXT = "[Oh My Claude] dsh restarted and reattached to your still-running Claude Code process; what you did meanwhile is shown above. Continue where you are.";
+export declare const RECONNECT_TEXT = "[FK Claude] dsh restarted and reattached to your still-running Claude Code process; what you did meanwhile is shown above. Continue where you are.";
 /** Sent when a usage limit that ended a turn has reset, so Claude picks the task back up. */
-export declare const LIMIT_TEXT = "[Oh My Claude] your usage limit has reset. Continue the task where the limit stopped you.";
+export declare const LIMIT_TEXT = "[FK Claude] your usage limit has reset. Continue the task where the limit stopped you.";
 /** Sent after a hot reload of this plugin cut short the step that was streaming: Claude's process may
  *  have kept going (its output is drained into the same turn) or may be gone. */
-export declare const RELOAD_TEXT = "[Oh My Claude] the plugin reloaded while this turn was in progress and the step that was streaming ended early. If your Claude Code process kept running, what it did meanwhile is shown above. Pick up where the transcript stops and finish the task.";
-export declare const RESTART_TEXT = "[Oh My Claude] dsh restarted while this turn was in progress and the Claude Code process was replaced. Pick up where the transcript stops and finish the task. If this session has an active goal, dsh disarmed it on resume: call get_goal, then update_goal with action resume, so the goal rounds keep driving the work without anyone typing.";
+export declare const RELOAD_TEXT = "[FK Claude] the plugin reloaded while this turn was in progress and the step that was streaming ended early. If your Claude Code process kept running, what it did meanwhile is shown above. Pick up where the transcript stops and finish the task.";
+export declare const RESTART_TEXT = "[FK Claude] dsh restarted while this turn was in progress and the Claude Code process was replaced. Pick up where the transcript stops and finish the task. If this session has an active goal, dsh disarmed it on resume: call get_goal, then update_goal with action resume, so the goal rounds keep driving the work without anyone typing.";
 /** Added to a parent's restart notice when some of its subagents were continued through it, so the
  *  parent waits for their reports instead of sending them the work a second time. */
 export declare function childrenContinuedText(childIds: ReadonlyArray<string>): string;

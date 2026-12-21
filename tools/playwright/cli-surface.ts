@@ -34,7 +34,7 @@ const expect = (label: string, ok: boolean) => {
   }
 };
 
-/** Open Settings → Oh My Claude and return the suggestion switch's `aria-checked`. On dsh 0.2.1
+/** Open Settings → FK Claude and return the suggestion switch's `aria-checked`. On dsh 0.2.1
  *  Settings sits in the account menu at the foot of the sidebar; an older dsh had a gear with
  *  its own label, which the first selector still covers. Both languages of each name. */
 const openSettings = async () => {
@@ -56,7 +56,7 @@ const openSettings = async () => {
 
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click();
   await p.waitForTimeout(800);
@@ -107,7 +107,7 @@ await p.goto(dshUrl(token), { waitUntil: "networkidle" });
 
 await p.waitForTimeout(2000);
 
-const spark = p.locator('button[aria-label="Oh My Claude"]').first();
+const spark = p.locator('button[aria-label="FK Claude"]').first();
 
 if ((await spark.count()) > 0) {
   await spark.click();

@@ -130,7 +130,7 @@ for (const lang of ["en", "zh"]) {
     meta?: { title?: string; description?: string };
   } = JSON.parse(readFileSync(new URL(`../locale/${lang}.json`, import.meta.url), "utf8"));
 
-  assert.equal(file.meta?.title, "Oh My Claude", `${lang}: meta.title`);
+  assert.equal(file.meta?.title, "FK Claude", `${lang}: meta.title`);
   assert.ok((file.meta?.description ?? "").length > 20, `${lang}: meta.description`);
   assert.equal(file.title, file.meta?.title, `${lang}: top-level title matches`);
   assert.equal(file.description, file.meta?.description, `${lang}: top-level description matches`);

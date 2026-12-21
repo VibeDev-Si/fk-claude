@@ -80,7 +80,7 @@ for (const c of cases) {
       await p.waitForTimeout(1500);
     }
 
-    await p.locator('button[aria-label="Oh My Claude"]').first().click();
+    await p.locator('button[aria-label="FK Claude"]').first().click();
     await p.waitForTimeout(600);
     await p.locator("#omc-tab-Memory").click();
     await p.waitForTimeout(1000);

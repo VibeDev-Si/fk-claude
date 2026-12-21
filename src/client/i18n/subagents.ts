@@ -1,4 +1,4 @@
-// Strings for Settings → Oh My Claude → Lighter subagents (src/client/subagent-limits.tsx).
+// Strings for Settings → FK Claude → Lighter subagents (src/client/subagent-limits.tsx).
 
 /** English. */
 export const en = {

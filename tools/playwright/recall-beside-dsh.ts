@@ -152,7 +152,7 @@ const send = async (p: Page, lines: Array<string>): Promise<boolean> => {
 // One Claude session with three prompts, the middle one on three lines.
 await newSession(page);
 
-console.log(`seat: ${await pickModel(page, /Oh My Claude/, /Haiku/)}`);
+console.log(`seat: ${await pickModel(page, /FK Claude/, /Haiku/)}`);
 
 const one = "Reply with the single word alpha.";
 const two = ["Reply with the single word beta.", "This is the second line.", "And a third line."];
@@ -329,7 +329,7 @@ if (state) {
 // 9. A fresh session recalls the workspace's last prompts (ours only; dsh's has nothing here).
 await newSession(page);
 
-await pickModel(page, /Oh My Claude/, /Haiku/);
+await pickModel(page, /FK Claude/, /Haiku/);
 
 await clear(page);
 

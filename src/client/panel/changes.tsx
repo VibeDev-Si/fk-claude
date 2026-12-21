@@ -54,7 +54,7 @@ function DiffCounts({ added, removed }: { added: number; removed: number }) {
 }
 
 /**
- * "Changes" body rendered inside the Oh My Claude dialog: the CLI's own working-tree
+ * "Changes" body rendered inside the FK Claude dialog: the CLI's own working-tree
  * diff (`get_workspace_diff`), one row per file with its line counts, a row unfolds its hunks.
  * Ask sends the diff, whole or one file, as a side question, so the answer arrives beside the
  * transcript rather than in it, and closes the dialog on the way so the answer is not behind it.

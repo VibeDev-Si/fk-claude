@@ -8,7 +8,7 @@ import { dshUrl, launch } from "./pw.js";
 
 const [token, out = "/tmp/pw"] = process.argv.slice(2);
 const REPORT = "dsh-oh-my-claude 1.1.0\ndsh: 0.1.5-rc.2\nLogin: logged in · claude.ai\n";
-const ISSUES = "https://github.com/lcestou/dsh-oh-my-claude/issues/new";
+const ISSUES = "https://github.com/VibeDev-Si/fk-claude/issues/new";
 const b = await launch();
 
 const ctx = await b.newContext({
@@ -47,7 +47,7 @@ if ((await gear.count()) > 0) {
 await p.waitForTimeout(800);
 
 await p
-  .getByText(/^Oh My Claude$/)
+  .getByText(/^FK Claude$/)
   .first()
   .click({ force: true });
 

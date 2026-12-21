@@ -325,7 +325,7 @@ export function controlsRoutes(ctx: RouteCtx): RouteHandler {
     }
 
     // The model and effort a new Claude session opens on where its workspace remembers none,
-    // from Settings → Oh My Claude. GET answers `{}` for none; POST with no model clears it.
+    // from Settings → FK Claude. GET answers `{}` for none; POST with no model clears it.
     if (req.method === "GET" && url.pathname === `${ROUTE_PREFIX}/new-session-default`) {
       const saved = await loadNewSessionDefault(STATE_DIR);
 

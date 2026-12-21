@@ -44,7 +44,7 @@ if (await gear.count()) {
 await p.waitForTimeout(800);
 
 await p
-  .getByText(/^Oh My Claude$/)
+  .getByText(/^FK Claude$/)
   .first()
   .click();
 

@@ -177,7 +177,7 @@ export function watchSessionNotices(ctx: ClientCtx) {
     }
 
     // Return recap: a session that stopped working while it was not the one on screen is asked for
-    // one line when it is opened. Off by default; the switch is in Settings, under Oh My Claude.
+    // one line when it is opened. Off by default; the switch is in Settings, under FK Claude.
     // `recapNext` clears the id as it fires, so a return asks once and a second open of the
     // same session asks nothing. Two things this accepts on purpose: the queue is cleared before
     // `recapOn()` is read, so turning the switch on mid-session waits for the next return rather than

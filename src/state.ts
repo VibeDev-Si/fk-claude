@@ -1482,7 +1482,7 @@ export function saveWorkspaceModel(
 }
 
 /** The model and effort a new Claude session opens on when its workspace remembers none, set in
- *  Settings → Oh My Claude. `all` also pulls a blank in a workspace that has never run Claude onto
+ *  Settings → FK Claude. `all` also pulls a blank in a workspace that has never run Claude onto
  *  Claude; without it the default only picks the model for a blank that is Claude already. Its own
  *  file rather than a hint, because the hints store holds only switches and numbers. */
 export interface NewSessionDefault {

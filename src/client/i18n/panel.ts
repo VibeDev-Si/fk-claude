@@ -247,7 +247,7 @@ export const en = {
   "panel.diag.loginLabel": "Login:",
   "panel.diag.loggedInFallback": "logged in",
   "panel.diag.notLoggedIn":
-    "not logged in · Log in under Settings, Oh My Claude, Boxes, or run `claude auth login`",
+    "not logged in · Log in under Settings, FK Claude, Boxes, or run `claude auth login`",
   "panel.diag.configDirLabel": "Config dir:",
   "panel.diag.configFiles": "Config files",
   "panel.diag.noConfigFiles": "No config files",
@@ -635,7 +635,7 @@ export const zh = {
   "panel.diag.loginLabel": "登录：",
   "panel.diag.loggedInFallback": "已登录",
   "panel.diag.notLoggedIn":
-    "未登录 · 在 设置 → Oh My Claude → 主机 中登录，或运行 `claude auth login`",
+    "未登录 · 在 设置 → FK Claude → 主机 中登录，或运行 `claude auth login`",
   "panel.diag.configDirLabel": "配置目录：",
   "panel.diag.configFiles": "配置文件",
   "panel.diag.noConfigFiles": "没有配置文件",

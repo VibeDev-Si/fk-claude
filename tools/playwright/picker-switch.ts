@@ -1,7 +1,7 @@
 // Dev-only check: the ✻ button follows the model picker on a session that has not been typed in.
 //
 // Opens a new session, picks a model from another provider (the first row that is not one of this
-// plugin's), then picks a Claude row, and times how long the composer's Oh My Claude button takes
+// plugin's), then picks a Claude row, and times how long the composer's FK Claude button takes
 // to appear with the composer untouched. Before 2026-09-16 it waited for the first keystroke. Also
 // prints every row the picker lists, name and detail, which is the surface the naming pass changed.
 //
@@ -25,7 +25,7 @@ await p.waitForTimeout(1500);
 console.log("url:", p.url());
 
 const trigger = p.locator('button[aria-label^="Select model"]').first();
-const button = p.locator('button[aria-label="Oh My Claude"]');
+const button = p.locator('button[aria-label="FK Claude"]');
 
 // dsh's picker is two levels: the trigger opens Model and Effort, and Model opens the groups.
 /** Open the model picker's Model submenu by clicking the trigger then the Model menu item, the
@@ -89,7 +89,7 @@ console.log("button while on other provider:", await button.count());
 
 await openPicker();
 
-const claude = groupRows("Oh My Claude").first();
+const claude = groupRows("FK Claude").first();
 const claudeLabel = (await claude.innerText()).split("\n")[0];
 const t0 = Date.now();
 

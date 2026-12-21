@@ -1,4 +1,4 @@
-// Dev-only check: the "<version> available" pill beside the Oh My Claude heading in Settings. The
+// Dev-only check: the "<version> available" pill beside the FK Claude heading in Settings. The
 // box's own status is rewritten on the way to the page so npm appears to hold 1.0.1. The copy half
 // must put the update command on the clipboard and announce it; the pill itself must close Settings
 // and open the plugin's page in dsh's Plugins panel. Both at a desktop and a phone width.
@@ -55,7 +55,7 @@ for (const [label, width] of [
     .click({ force: true });
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click({ force: true });
   await p.waitForTimeout(1500);

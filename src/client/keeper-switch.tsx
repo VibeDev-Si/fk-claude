@@ -1,4 +1,4 @@
-// Settings → Oh My Claude: whether Claude Code runs under a keeper that outlives a dsh restart or
+// Settings → FK Claude: whether Claude Code runs under a keeper that outlives a dsh restart or
 // as dsh's child that closes with it. The choice is the box-wide `keeperOff` hint (KEEPER_OFF in
 // src/adapter/spawn-mode.ts); the server reads it once per turn, so a session switches on its next.
 import { useEffect, useState } from "react";

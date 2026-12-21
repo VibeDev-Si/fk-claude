@@ -340,7 +340,7 @@ export function SessionRepairsNotice({
   );
 }
 
-/** "Restore Claude session" body inside the Oh My Claude dialog. Nothing when the session
+/** "Restore Claude session" body inside the FK Claude dialog. Nothing when the session
  * already has content or the workspace has no directory to restore into. */
 export function RestoreBody({
   sessionId,

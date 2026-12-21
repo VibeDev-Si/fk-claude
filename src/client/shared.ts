@@ -335,7 +335,7 @@ export function ensurePanelStyle(): void {
     `  --omc-ring: color-mix(in srgb, var(--omc-accent-panel) 70%, transparent);`,
     `}`,
     `body[data-omc-theme]:not([data-omc-theme~="panel"]) :is([${PANEL_ATTR}], [${DOCK_ATTR}]) { --omc-accent-panel: ${T.brand}; }`,
-    `body[data-omc-theme]:not([data-omc-theme~="panel"]) button[aria-label="Oh My Claude"] { --omc-accent-panel: ${T.brand}; }`,
+    `body[data-omc-theme]:not([data-omc-theme~="panel"]) button[aria-label="FK Claude"] { --omc-accent-panel: ${T.brand}; }`,
     `${inScope(controls)} { transition: background-color .15s ease, background-image .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, opacity .15s ease; }`,
     // The wash is a background-image so it lays over any fill: transparent ghost, brand primary,
     // the field colour. One rule, every button. The border is left alone: it used to take the
@@ -356,11 +356,11 @@ export function ensurePanelStyle(): void {
     // form from the start, so the strip does not shift when the weight changes.
     `${inScope('[role="tab"]::after')} { content: attr(data-omc-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }`,
     // The trigger in the composer: dsh's own hover shade, as on the buttons beside it.
-    `button[aria-label="Oh My Claude"]:hover { background: ${T.hoverSolid} !important; }`,
+    `button[aria-label="FK Claude"]:hover { background: ${T.hoverSolid} !important; }`,
     // dsh gives every element corner-shape: superellipse(1.5) where the browser knows the
     // property; its round buttons opt out, and so must this one or the 999 px radius squares off.
-    `button[aria-label="Oh My Claude"] { corner-shape: round; }`,
-    `button[aria-label="Oh My Claude"]:focus-visible { outline: 2px solid color-mix(in srgb, var(--omc-accent) 70%, transparent); outline-offset: 2px; }`,
+    `button[aria-label="FK Claude"] { corner-shape: round; }`,
+    `button[aria-label="FK Claude"]:focus-visible { outline: 2px solid color-mix(in srgb, var(--omc-accent) 70%, transparent); outline-offset: 2px; }`,
     `@media (prefers-reduced-motion: reduce) { ${inScope(controls)} { transition: none; } }`,
   ].join("\n");
 
@@ -1077,7 +1077,7 @@ interface RestoreButtonProps {
 
 export type { RestoreButtonProps };
 
-/** Body of one Oh My Claude tab: plain flow inside the host panel, which owns position and size. */
+/** Body of one FK Claude tab: plain flow inside the host panel, which owns position and size. */
 export const bodyFlow: CSSProperties = { display: "flex", flexDirection: "column", gap: 4 };
 
 /** Close an open popover on an outside click or Escape, telling `close` which one it was: after a

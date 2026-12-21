@@ -292,7 +292,7 @@ export function AccessShield({ sessionId, ctx }: { sessionId: string; ctx: Clien
 
         if (
           document.querySelector(
-            '[role="dialog"][aria-modal="true"]:not([aria-label="Oh My Claude"])',
+            '[role="dialog"][aria-modal="true"]:not([aria-label="FK Claude"])',
           ) !== null
         ) {
           return;

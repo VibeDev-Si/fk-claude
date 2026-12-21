@@ -1,4 +1,4 @@
-// Browser half: Settings → "Oh My Claude". A branded header, then two cards: Sessions (one
+// Browser half: Settings → "FK Claude". A branded header, then two cards: Sessions (one
 // transcript list across this box and every saved box. Filter by box, workspace, origin; open
 // here or jump to the box) and Boxes (this box as the first row, plus the ssh and linked-dsh
 // machines you add, each probed for claude version and login). Built into lib/client.js by
@@ -211,7 +211,7 @@ export function apply(ctx: ClientCtx) {
   // Each box's colour on its Claude model names, picked or automatic.
   whenContextGone(startBoxColours());
 
-  const SECTION_LABEL = "Oh My Claude";
+  const SECTION_LABEL = "FK Claude";
 
   /**
    * Renders nothing; on each mount and update finds the settings nav row labelled SECTION_LABEL
@@ -261,7 +261,7 @@ export function apply(ctx: ClientCtx) {
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <Spark size={16} />
           <h2 id="dsh-oh-my-claude-heading" style={{ margin: 0, fontSize: 18 }}>
-            Oh My Claude
+            FK Claude
           </h2>
           {/* A newer plugin on npm is a fact about the plugin, so it sits by its name, not in a
               box row: the one place everyone who opens this section looks. */}
@@ -586,7 +586,7 @@ export function apply(ctx: ClientCtx) {
     return null;
   });
 
-  // One Oh My Claude control in the composer's left group.
+  // One FK Claude control in the composer's left group.
   ctx.slots.inject("conversation.input.left", () => {
     ctx.slots.register(
       { name: "conversation.input.left", id: "oh-my-claude", order: 50 },

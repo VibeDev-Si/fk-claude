@@ -114,7 +114,7 @@ type PickerBox = {
   models: Array<PickerModel>;
 };
 
-/** Settings → Oh My Claude: the model and effort a new Claude session opens on where its
+/** Settings → FK Claude: the model and effort a new Claude session opens on where its
  *  workspace remembers none, plus the checkbox that also applies it to workspaces that never ran
  *  Claude. Empty by default, which leaves dsh's own default and the workspace memory as they were.
  *  Writes on each change; a failed write puts the error under the row and keeps the old value. */

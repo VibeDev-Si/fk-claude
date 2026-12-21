@@ -1,4 +1,4 @@
-// The test gate's row in Settings → Oh My Claude: on or off for the open session's workspace, the
+// The test gate's row in Settings → FK Claude: on or off for the open session's workspace, the
 // command, the tries and the time limit. Server-held per workspace (`/test-gate`), since the hook
 // that reads it runs on the box.
 import { useEffect, useState } from "react";

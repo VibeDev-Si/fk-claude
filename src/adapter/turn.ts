@@ -463,7 +463,7 @@ export function resolvedAgent(found: ResolvedAgent): Agent {
  *  nobody sent a message, and where the reply is; with the old bare line ("Claude Code finished a
  *  background task and replied.") they took it for an empty message from another session. */
 export const WAKE_TEXT =
-  "[Oh My Claude] Claude Code replied on its own while this session was idle. Nobody sent a message: this notice only opens the turn, and Claude's reply follows it.";
+  "[FK Claude] Claude Code replied on its own while this session was idle. Nobody sent a message: this notice only opens the turn, and Claude's reply follows it.";
 
 /** The longest task name `finishedTasksText` writes; a summary can run to a paragraph. */
 const TASK_NAME_LIMIT = 120;
@@ -480,8 +480,8 @@ export function finishedTasksText(tasks: ReadonlyArray<{ name: string; status: s
     .join(", ");
 
   return tasks.length === 1
-    ? `[Oh My Claude] The background task that finished: ${named}.`
-    : `[Oh My Claude] The background tasks that finished: ${named}.`;
+    ? `[FK Claude] The background task that finished: ${named}.`
+    : `[FK Claude] The background tasks that finished: ${named}.`;
 }
 
 /** A mirror turn whose followup never opened a turn (the agent went away) is put back after this. */
@@ -530,24 +530,24 @@ export const STREAM_MAX_MS = 10 * 60_000;
 /** Sent as a real prompt after dsh restarts mid-turn: the process is gone, Claude must carry on. */
 /** Sent when a restarted dsh reattaches to a Claude process that kept running meanwhile. */
 export const RECONNECT_TEXT =
-  "[Oh My Claude] dsh restarted and reattached to your still-running Claude Code process; what you did meanwhile is shown above. Continue where you are.";
+  "[FK Claude] dsh restarted and reattached to your still-running Claude Code process; what you did meanwhile is shown above. Continue where you are.";
 
 /** Sent when a usage limit that ended a turn has reset, so Claude picks the task back up. */
 export const LIMIT_TEXT =
-  "[Oh My Claude] your usage limit has reset. Continue the task where the limit stopped you.";
+  "[FK Claude] your usage limit has reset. Continue the task where the limit stopped you.";
 
 /** Sent after a hot reload of this plugin cut short the step that was streaming: Claude's process may
  *  have kept going (its output is drained into the same turn) or may be gone. */
 export const RELOAD_TEXT =
-  "[Oh My Claude] the plugin reloaded while this turn was in progress and the step that was streaming ended early. If your Claude Code process kept running, what it did meanwhile is shown above. Pick up where the transcript stops and finish the task.";
+  "[FK Claude] the plugin reloaded while this turn was in progress and the step that was streaming ended early. If your Claude Code process kept running, what it did meanwhile is shown above. Pick up where the transcript stops and finish the task.";
 
 export const RESTART_TEXT =
-  "[Oh My Claude] dsh restarted while this turn was in progress and the Claude Code process was replaced. Pick up where the transcript stops and finish the task. If this session has an active goal, dsh disarmed it on resume: call get_goal, then update_goal with action resume, so the goal rounds keep driving the work without anyone typing.";
+  "[FK Claude] dsh restarted while this turn was in progress and the Claude Code process was replaced. Pick up where the transcript stops and finish the task. If this session has an active goal, dsh disarmed it on resume: call get_goal, then update_goal with action resume, so the goal rounds keep driving the work without anyone typing.";
 
 /** Added to a parent's restart notice when some of its subagents were continued through it, so the
  *  parent waits for their reports instead of sending them the work a second time. */
 export function childrenContinuedText(childIds: ReadonlyArray<string>): string {
-  return `[Oh My Claude] dsh also continued ${childIds.length === 1 ? "this subagent" : "these subagents"} of yours where ${childIds.length === 1 ? "it" : "they"} stopped: ${childIds.join(", ")}. Their results come back to you as messages when they finish; do not send them the task again.`;
+  return `[FK Claude] dsh also continued ${childIds.length === 1 ? "this subagent" : "these subagents"} of yours where ${childIds.length === 1 ? "it" : "they"} stopped: ${childIds.join(", ")}. Their results come back to you as messages when they finish; do not send them the task again.`;
 }
 
 /** How long a subagent woken through its parent ignores further wakes: long enough for the turn

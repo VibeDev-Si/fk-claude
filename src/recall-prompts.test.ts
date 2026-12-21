@@ -26,7 +26,7 @@ const events = [
   // The case the transcript lost: a pasted image with words, sent mid-turn.
   msg("user", image, text("is this safe?")),
   msg("subagent-settled", text("Background subagent x finished")),
-  msg("plugin:dsh-oh-my-claude", text("[Oh My Claude] dsh restarted")),
+  msg("plugin:dsh-oh-my-claude", text("[FK Claude] dsh restarted")),
   // An image alone has nothing to put back in the box.
   msg("user", image),
   msg("user", text("/ship ")),

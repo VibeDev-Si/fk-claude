@@ -1,4 +1,4 @@
-// Dev-only check: the Prompt starter switch is the second control under the Oh My Claude settings
+// Dev-only check: the Prompt starter switch is the second control under the FK Claude settings
 // title (under Claude look) and is on by default. Point PLAYWRIGHT_ROOT at any project with Playwright installed;
 // arg 1 is the dsh launch token.
 import { dshUrl, launch } from "./pw.js";
@@ -21,7 +21,7 @@ await gear.click();
 await p.waitForTimeout(800);
 
 await p
-  .getByText(/^Oh My Claude$/)
+  .getByText(/^FK Claude$/)
   .first()
   .click();
 
@@ -62,7 +62,7 @@ const state = async () => {
   await gear.click();
   await p.waitForTimeout(600);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click();
   await p.waitForTimeout(600);

@@ -60,7 +60,7 @@ const readSsh = (p: Page): Promise<Array<{ name: string; host: string }>> =>
       ),
   );
 
-/** Open Settings → Oh My Claude and unfold the Boxes card, in either language. */
+/** Open Settings → FK Claude and unfold the Boxes card, in either language. */
 const openBoxes = async (p: Page) => {
   await p.goto(dshUrl(token), { waitUntil: "load" });
   await p.waitForTimeout(2500);
@@ -87,7 +87,7 @@ const openBoxes = async (p: Page) => {
 
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click({ force: true });
   await p.waitForTimeout(1500);

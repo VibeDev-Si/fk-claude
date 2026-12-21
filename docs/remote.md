@@ -4,7 +4,7 @@ How to run more than one login, reach more than one machine, and drive a `claude
 
 ## Several accounts
 
-Add a second Claude Code login on this box from Settings → Oh My Claude → Boxes. Add account, under This box, takes a name and a config dir; an empty dir means `~/.claude-<name>`, the name lower-cased with dashes for spaces (Work Team gives `~/.claude-work-team`). The account mounts at once as `claude-code-<name>`, with no dsh restart and no config edit. It shows in the model picker under its name, and its row in Boxes has Log in, Log out and Remove.
+Add a second Claude Code login on this box from Settings → FK Claude → Boxes. Add account, under This box, takes a name and a config dir; an empty dir means `~/.claude-<name>`, the name lower-cased with dashes for spaces (Work Team gives `~/.claude-work-team`). The account mounts at once as `claude-code-<name>`, with no dsh restart and no config edit. It shows in the model picker under its name, and its row in Boxes has Log in, Log out and Remove.
 
 Log in runs `claude auth login` with `CLAUDE_CONFIG_DIR` set to the account's dir, so the login lands in that dir, or on macOS in a Keychain entry Claude Code names after that dir. This box's login is not touched. Log out logs only that account out and stops only its sessions. Remove stops its sessions and takes it out of the picker; it deletes nothing, so the dir with its login and the plugin's state for it stay, and adding the same name back picks up where it was.
 
@@ -32,7 +32,7 @@ Same box, several clients (laptop, phone, another PC on the LAN): run `dsh web` 
 
 ## Several boxes
 
-For the Boxes list the plugin does not ssh: a wrapper named `claude` that did would run the model elsewhere while the panel still read local transcripts and settings. Instead, install dsh and this plugin on each box that has Claude Code, and list the others under Settings → Oh My Claude → Boxes (name, URL, optional dsh token). To drive one remote `claude` directly, with no dsh on the far side, see [A box over SSH](#a-box-over-ssh); that is a different trade, and its panels reach less far.
+For the Boxes list the plugin does not ssh: a wrapper named `claude` that did would run the model elsewhere while the panel still read local transcripts and settings. Instead, install dsh and this plugin on each box that has Claude Code, and list the others under Settings → FK Claude → Boxes (name, URL, optional dsh token). To drive one remote `claude` directly, with no dsh on the far side, see [A box over SSH](#a-box-over-ssh); that is a different trade, and its panels reach less far.
 
 Each row is probed from this dsh: host, `claude` version, who is logged in, plugin version (a mismatch is flagged). Open jumps the browser to that box; sessions and logins stay where they are. The token is that box's dsh launch token, needed only when this browser has never logged into it; a proxy that injects the token needs none. Saved in `~/.local/state/dsh-oh-my-claude/boxes.json`, routes `GET`/`PUT /dsh-oh-my-claude/boxes` and `GET /dsh-oh-my-claude/boxes/status`, behind dsh's login.
 

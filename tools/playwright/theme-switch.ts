@@ -1,4 +1,4 @@
-// Dev-only check: the Claude look switch is the first control under the Oh My Claude settings
+// Dev-only check: the Claude look switch is the first control under the FK Claude settings
 // title, on by default, and drives the page: off hands a markdown link and the send button to
 // dsh's colours, a picked accent recolours both, Reset brings the orange back, and each state
 // survives a reload. Point PLAYWRIGHT_ROOT at any project with Playwright installed; arg 1 is the
@@ -77,7 +77,7 @@ const colours = (page: Page) =>
       theme: document.body.getAttribute("data-omc-theme") ?? "absent",
       link: css(host.querySelector("a"), "color"),
       send: css(send, "background-color"),
-      spark: css(document.querySelector('button[aria-label="Oh My Claude"] svg'), "fill"),
+      spark: css(document.querySelector('button[aria-label="FK Claude"] svg'), "fill"),
     };
 
     host.remove();
@@ -85,7 +85,7 @@ const colours = (page: Page) =>
     return out;
   });
 
-/** Open the Oh My Claude settings card through Settings, the entry every theme state check starts
+/** Open the FK Claude settings card through Settings, the entry every theme state check starts
  *  from.
  */
 const openSettings = async () => {
@@ -93,7 +93,7 @@ const openSettings = async () => {
   await gear.click();
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click();
   await p.waitForTimeout(800);

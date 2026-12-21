@@ -366,7 +366,7 @@ function HookRunsList({ runs }: { runs: Array<HookRun> }) {
 }
 
 /**
- * "Diagnostics" body in the Oh My Claude dialog: runtime status, config file parse errors,
+ * "Diagnostics" body in the FK Claude dialog: runtime status, config file parse errors,
  * MCP servers that are not connected with their errors, and a doctor output button. `onLeave`
  * closes the dialog; the update pill calls it after opening dsh's Plugins page, which would
  * otherwise sit behind the dialog.

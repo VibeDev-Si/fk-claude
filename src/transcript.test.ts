@@ -856,7 +856,7 @@ console.log("transcript ok");
 
   const { readFromAt } = await import("./remote-fs.js");
   const readTranscriptFrom = (p: string, o: number) => readFromAt({}, p, o);
-  const own = "dsh-oh-my-claude";
+  const own = "sdk-cli";
   const row = (o: JsonValue) => JSON.stringify(o);
 
   const user = (uuid: string, ep: string, content: JsonValue) =>

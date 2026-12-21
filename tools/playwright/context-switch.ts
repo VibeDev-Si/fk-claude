@@ -27,7 +27,7 @@ await gear.click();
 await p.waitForTimeout(800);
 
 await p
-  .getByText(/^Oh My Claude$/)
+  .getByText(/^FK Claude$/)
   .first()
   .click();
 
@@ -121,7 +121,7 @@ const state = async () => {
   await gear.click();
   await p.waitForTimeout(600);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click();
   await p.waitForTimeout(600);

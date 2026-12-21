@@ -276,7 +276,7 @@ export declare const countsForWorkspaceMemory: (turn: {
  *  a turn on the model's own default means "default" next time too. */
 export declare function saveWorkspaceModel(dir: string, cwd: string, model: string | undefined, at?: number, provider?: string, effort?: string): Promise<void>;
 /** The model and effort a new Claude session opens on when its workspace remembers none, set in
- *  Settings → Oh My Claude. `all` also pulls a blank in a workspace that has never run Claude onto
+ *  Settings → FK Claude. `all` also pulls a blank in a workspace that has never run Claude onto
  *  Claude; without it the default only picks the model for a blank that is Claude already. Its own
  *  file rather than a hint, because the hints store holds only switches and numbers. */
 export interface NewSessionDefault {

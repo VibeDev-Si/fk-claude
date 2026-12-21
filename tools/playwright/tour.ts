@@ -113,7 +113,7 @@ const shot = async (p: Page, name: string, clip: Box) => {
  *  panel's size instead of a fixed window that would miss rows.
  */
 const composerClip = async (p: Page, h = 420, left = 60): Promise<Box> => {
-  const button = await boxOf(p.locator('button[aria-label="Oh My Claude"]'), "the panel button");
+  const button = await boxOf(p.locator('button[aria-label="FK Claude"]'), "the panel button");
 
   const dialog = await p
     .locator(panel())
@@ -138,7 +138,7 @@ const composerClip = async (p: Page, h = 420, left = 60): Promise<Box> => {
 
 /** Return the selector for the plugin panel dialog, the single anchor every shot and tab targets.
  */
-const panel = () => '[role="dialog"][aria-label="Oh My Claude"]';
+const panel = () => '[role="dialog"][aria-label="FK Claude"]';
 
 /** Select a panel tab by its role and visible text, so a tab is clicked by what a reader sees, not
  *  a generated class.
@@ -172,7 +172,7 @@ const clips: Array<[string, (p: Page) => Promise<Gif | undefined>]> = [
   [
     "panel-tabs",
     async (p) => {
-      await hit(p.locator('button[aria-label="Oh My Claude"]'));
+      await hit(p.locator('button[aria-label="FK Claude"]'));
       await wait(p, 1200);
       const crop = await composerClip(p);
       // Memory first and Memory last: the gif starts and ends on the same tab, so the loop reads
@@ -270,7 +270,7 @@ if (!process.env.PW_CLIPS_ONLY) {
   });
 
   const p = await open(ctx);
-  await hit(p.locator('button[aria-label="Oh My Claude"]'));
+  await hit(p.locator('button[aria-label="FK Claude"]'));
   await wait(p, 1500);
   // Asides first: its shot wants the answered side question, and the pinned card of that same
   // question would otherwise sit behind every other shot, so it is dismissed right after.
@@ -286,7 +286,7 @@ if (!process.env.PW_CLIPS_ONLY) {
     await wait(p, 600);
   }
 
-  await hit(p.locator('button[aria-label="Oh My Claude"]'));
+  await hit(p.locator('button[aria-label="FK Claude"]'));
   await wait(p, 1500);
 
   for (const t of ["Memory", "Rewind", "Changes"]) {
@@ -353,7 +353,7 @@ if (!process.env.PW_CLIPS_ONLY) {
   // Frame the menu itself, not a fixed window above the composer: anything higher is the conversation.
   {
     const m = await boxOf(p.locator('[role="menu"]').last(), "the shield menu");
-    const bt = await boxOf(p.locator('button[aria-label="Oh My Claude"]'), "the panel button");
+    const bt = await boxOf(p.locator('button[aria-label="FK Claude"]'), "the panel button");
     const x0 = Math.min(m.x, bt.x - 240);
     const x1 = Math.max(m.x + m.width, bt.x + 700);
     // A few pixels inside the menu's own top edge: its box starts under the shadow, and the row
@@ -427,7 +427,7 @@ if (!process.env.PW_CLIPS_ONLY) {
   await pick(p);
   await p.setViewportSize({ width: 390, height: 844 });
   await wait(p, 2000);
-  await hit(p.locator('button[aria-label="Oh My Claude"]'));
+  await hit(p.locator('button[aria-label="FK Claude"]'));
   await wait(p, 1500);
   await hit(tab(p, "Memory"));
   await wait(p, 1200);

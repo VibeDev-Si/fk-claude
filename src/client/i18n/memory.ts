@@ -1,4 +1,4 @@
-// Settings → Oh My Claude → Memory: the switch that holds a new Claude Code process while the
+// Settings → FK Claude → Memory: the switch that holds a new Claude Code process while the
 // machine is short of free memory, and its three numbers.
 
 /** English. */

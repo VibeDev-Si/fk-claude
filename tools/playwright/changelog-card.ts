@@ -9,7 +9,7 @@ import { dshUrl, launch } from "./pw.js";
 import type { Page } from "./pw.js";
 
 const [token, out = "/tmp/pw"] = process.argv.slice(2);
-const FULL_URL = "https://github.com/lcestou/dsh-oh-my-claude/blob/main/CHANGELOG.md";
+const FULL_URL = "https://github.com/VibeDev-Si/fk-claude/blob/main/CHANGELOG.md";
 
 const RELEASES = [
   {
@@ -46,7 +46,7 @@ const expect = (cond: boolean, what: string) => {
   }
 };
 
-/** Open the Oh My Claude settings card in a given page, the shared entry both changelog legs run
+/** Open the FK Claude settings card in a given page, the shared entry both changelog legs run
  *  from.
  */
 const openSettings = async (p: Page) => {
@@ -58,7 +58,7 @@ const openSettings = async (p: Page) => {
     .click({ force: true });
   await p.waitForTimeout(800);
   await p
-    .getByText(/^Oh My Claude$/)
+    .getByText(/^FK Claude$/)
     .first()
     .click({ force: true });
   await p.waitForTimeout(1500);

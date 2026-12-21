@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Report a security problem through GitHub's private channel at
-https://github.com/lcestou/dsh-oh-my-claude/security/advisories/new, not in a public issue.
+https://github.com/VibeDev-Si/fk-claude/security/advisories/new, not in a public issue.
 Say which plugin, dsh and Claude Code versions you ran (`dsh --version`, `claude --version`)
 and what you saw. You will get a reply within a week, and a fix ships as a patch release on
 the current line. Only the latest release gets fixes.

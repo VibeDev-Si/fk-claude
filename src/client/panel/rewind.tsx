@@ -52,7 +52,7 @@ const rewindSummary = (r: RewindReply) =>
       });
 
 /**
- * "Rewind" body rendered inside the Oh My Claude dialog: lists the session's user prompts,
+ * "Rewind" body rendered inside the FK Claude dialog: lists the session's user prompts,
  * dry-runs the file rewind for the picked one, and on confirm rewinds files and Claude's
  * conversation. dsh's own transcript stays as it is.
  */

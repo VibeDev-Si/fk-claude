@@ -23,11 +23,11 @@ declare const EN: {
     readonly planKeep: "Keep planning";
     readonly planKeepDetail: "Stay in plan mode; your feedback goes to Claude.";
     readonly loginFailure: "Claude Code is not logged in on {host}. Use Log in above the composer, or run `claude auth login` in a terminal there, then send your message again. ({detail})";
-    readonly loggedOutError: "not logged in on {host}. Log in under Settings, Oh My Claude, Boxes";
+    readonly loggedOutError: "not logged in on {host}. Log in under Settings, FK Claude, Boxes";
     readonly notInstalled: "Claude Code not found";
     readonly cliBroken: "Claude Code cannot start";
-    readonly cliBrokenError: "Claude Code is installed on {host} but cannot start: {detail}. An npm install needs `node` on the PATH dsh runs with. Settings → Oh My Claude → Boxes has the native installer command to copy, which does not; run it once, then press Refresh there.";
-    readonly notInstalledError: "Claude Code is not installed on {host}, or not where dsh can find it. Open Settings → Oh My Claude → Boxes, copy the install command shown there, run it once, then press Refresh there.";
+    readonly cliBrokenError: "Claude Code is installed on {host} but cannot start: {detail}. An npm install needs `node` on the PATH dsh runs with. Settings → FK Claude → Boxes has the native installer command to copy, which does not; run it once, then press Refresh there.";
+    readonly notInstalledError: "Claude Code is not installed on {host}, or not where dsh can find it. Open Settings → FK Claude → Boxes, copy the install command shown there, run it once, then press Refresh there.";
     readonly loginNotStarted: "login did not start";
     readonly loginNotCompleted: "login did not complete";
     readonly loginNotRunning: "no login in progress; start again";
@@ -46,10 +46,10 @@ declare const EN: {
     readonly accountUnknown: "No account {provider} on this box.";
     readonly accountLogoutFailed: "{name} is still logged in after Log out: {error}";
     readonly accountsUnreadable: "{path} cannot be read as a list of accounts, so nothing was saved. Fix or move the file, then try again.";
-    readonly temporaryCommand: "Oh My Claude: keep no Claude transcript for this session (toggle)";
-    readonly btwCommand: "Oh My Claude: ask Claude a quick side question without interrupting the turn";
+    readonly temporaryCommand: "FK Claude: keep no Claude transcript for this session (toggle)";
+    readonly btwCommand: "FK Claude: ask Claude a quick side question without interrupting the turn";
     readonly btwHint: "<your question>";
-    readonly ultracodeCommand: "Oh My Claude: turn Claude Code's ultracode on or off for this session";
+    readonly ultracodeCommand: "FK Claude: turn Claude Code's ultracode on or off for this session";
     readonly ultracodeHint: "on | off | status";
     readonly ultracodeUsage: "Usage: /ultracode on, /ultracode off or /ultracode status. With nothing after it, it flips.";
     readonly ultracodeOn: "Ultracode: on, sent to Claude Code. /ultracode status says whether it took.";
@@ -168,7 +168,7 @@ declare const EN: {
     readonly compactAfterTurn: "Claude Code is mid-turn. It compacts this session with its own /compact as soon as the turn ends.";
     readonly compactAlreadyDone: "Claude Code already compacted this session. dsh's figure updates after the next request.";
     readonly compactTyped: "The /compact you typed runs in Claude Code this turn.";
-    readonly memoryWaitTimeout: "Claude Code was not started: the box has {free} MB of free memory, and starting it (counted at {child} MB) would leave less than the {reserve} MB reserve. That did not change in {min} min. Close other sessions or programs and send the message again, or lower the numbers under Settings → Oh My Claude → Memory.";
+    readonly memoryWaitTimeout: "Claude Code was not started: the box has {free} MB of free memory, and starting it (counted at {child} MB) would leave less than the {reserve} MB reserve. That did not change in {min} min. Close other sessions or programs and send the message again, or lower the numbers under Settings → FK Claude → Memory.";
     readonly testGateFixing: "Tests failed, Claude is fixing them ({attempt}/{tries})";
     readonly claudeExited: "claude exited {code}: {detail}";
     readonly noOutput: "no output";
@@ -185,7 +185,7 @@ declare const EN: {
     readonly notifyApproval: "Claude is waiting for your approval to run {tool}.";
     readonly notifyQuestion: "Claude asked you a question.";
     readonly notifyPlan: "Claude has a plan ready for your review.";
-    readonly notifyTest: "Test from Oh My Claude. Phone notices are set up.";
+    readonly notifyTest: "Test from FK Claude. Phone notices are set up.";
     readonly notifyUntitled: "Claude Code session";
     readonly notifyBadUrl: "A webhook address starts with http:// or https://.";
     readonly notifyLongUrl: "A webhook address can be at most 2,000 characters.";

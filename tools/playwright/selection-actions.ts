@@ -383,7 +383,7 @@ if (process.env.PW_ASK === "1") {
   }
 }
 
-// The switch in Settings → Oh My Claude is the box-wide `selectionOff` hint.
+// The switch in Settings → FK Claude is the box-wide `selectionOff` hint.
 const hintsUrl = "/dsh-oh-my-claude/hints";
 
 /** Writes the `selectionOff` hint through the plugin's route from inside the page, which carries

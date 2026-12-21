@@ -6,7 +6,7 @@
 //
 //   bun tools/playwright/running-marks.ts <token>   # one Haiku turn plus a 150 s background job
 //
-// It opens a new session under PW_WORKSPACE (default oh-my-claude), picks the Oh My Claude Haiku
+// It opens a new session under PW_WORKSPACE (default oh-my-claude), picks the FK Claude Haiku
 // row, and asks Claude to start `sleep 150` through dsh's bash tool in the background, then run
 // `sleep 25` itself, so a turn, a dsh job and the panel's running state overlap. Point it at a
 // scratch dsh (DSH_ORIGIN) whose box has a Claude login. Exit 1 on any FAIL.
@@ -123,7 +123,7 @@ const plantedColours = (p: Page): Promise<Planted> =>
   });
 
 /** Start the overlapping turn and background job in a new Haiku session; the turn's own text is
- *  not read. Throws when the picker has no Oh My Claude Haiku row. */
+ *  not read. Throws when the picker has no FK Claude Haiku row. */
 async function startRunningTurn(p: Page): Promise<void> {
   const name = process.env.PW_WORKSPACE ?? "oh-my-claude";
   const ws = p.locator('[role="treeitem"]', { hasText: name }).first();
@@ -164,13 +164,13 @@ async function startRunningTurn(p: Page): Promise<void> {
   await p.waitForTimeout(600);
 
   const row = p
-    .locator('[role="group"]:not(:has([role="group"]))', { hasText: "Oh My Claude" })
+    .locator('[role="group"]:not(:has([role="group"]))', { hasText: "FK Claude" })
     .first()
     .locator('[role="menuitemradio"]', { hasText: "Haiku" })
     .first();
 
   if ((await row.count()) === 0) {
-    throw new Error("no Oh My Claude Haiku row in the model picker");
+    throw new Error("no FK Claude Haiku row in the model picker");
   }
 
   await row.click();

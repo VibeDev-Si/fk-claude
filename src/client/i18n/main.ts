@@ -234,7 +234,7 @@ export const en = {
   "main.usage.assumedNow":
     "Assumed {max} for now: Proxy reaches Anthropic is on, and this session moves to its full window on its next message.",
   "main.usage.assumedBehind":
-    "Assumed {max}: Claude Code does not treat the proxy at {host} as Anthropic. If it forwards there, turn on Proxy reaches Anthropic in Settings → Oh My Claude; this session follows on its next message.",
+    "Assumed {max}: Claude Code does not treat the proxy at {host} as Anthropic. If it forwards there, turn on Proxy reaches Anthropic in Settings → FK Claude; this session follows on its next message.",
   "main.usage.contextBarLabel": "{pct}% of the context window used: {rows}",
   "main.usage.extraUsage": "Extra usage",
   "main.usage.limitReached": "Limit reached",
@@ -954,7 +954,7 @@ export const zh = {
   "main.usage.assumedNow":
     "暂按 {max} 计算：“代理转发到 Anthropic”已开启，此会话将在下一条消息时切换到完整窗口。",
   "main.usage.assumedBehind":
-    "按 {max} 计算：Claude Code 不把 {host} 上的代理当作 Anthropic。如果它会转发到那里，请在 设置 → Oh My Claude 中开启“代理转发到 Anthropic”；此会话会在下一条消息时跟进。",
+    "按 {max} 计算：Claude Code 不把 {host} 上的代理当作 Anthropic。如果它会转发到那里，请在 设置 → FK Claude 中开启“代理转发到 Anthropic”；此会话会在下一条消息时跟进。",
   "main.usage.contextBarLabel": "已使用 {pct}% 的上下文窗口：{rows}",
   "main.usage.extraUsage": "额外用量",
   "main.usage.limitReached": "已达上限",

@@ -25,7 +25,7 @@ if (await item.count()) {
   await p.waitForTimeout(2000);
 }
 
-await p.locator('button[aria-label="Oh My Claude"]').click();
+await p.locator('button[aria-label="FK Claude"]').click();
 
 await p.waitForTimeout(800);
 
@@ -142,7 +142,7 @@ await p
 await p.waitForTimeout(800);
 
 await p
-  .getByText(/^Oh My Claude$/)
+  .getByText(/^FK Claude$/)
   .first()
   .click({ force: true });
 

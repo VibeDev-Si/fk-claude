@@ -30,7 +30,7 @@ interface MemoryFile {
 }
 
 /**
- * "Memory" body rendered inside the Oh My Claude dialog: lists the workspace's Claude auto-memory
+ * "Memory" body rendered inside the FK Claude dialog: lists the workspace's Claude auto-memory
  * files (`<project dir>/memory/*.md`, MEMORY.md first) and edits or deletes one in place.
  *
  * An empty list names the directory the server read, so a list that is empty because the plugin

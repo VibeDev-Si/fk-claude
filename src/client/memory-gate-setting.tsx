@@ -1,4 +1,4 @@
-// Settings → Oh My Claude → Memory: the opt-in switch that holds a new local Claude Code process
+// Settings → FK Claude → Memory: the opt-in switch that holds a new local Claude Code process
 // while the machine is short of free memory, with its three numbers and the machine's free memory.
 // The switch and numbers are box-wide hints the server reads at each spawn (src/adapter/memory-gate.ts),
 // so a change here, in another tab or on another device applies to the next spawn with no restart.

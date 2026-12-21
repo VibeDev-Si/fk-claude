@@ -1,6 +1,6 @@
 // The "<version> available" pill: the one thing about the plugin itself the panel points at.
 // Neither npm nor dsh says when a plugin has moved on, so the pill does, wherever the plugin's
-// own name is on screen: beside the Oh My Claude heading in Settings and on the panel's Runtime
+// own name is on screen: beside the FK Claude heading in Settings and on the panel's Runtime
 // line. Where dsh offers navigation to its Plugins page, a click opens this plugin's page there,
 // whose Update button installs the release with dsh's own checks; a copy button beside it keeps the
 // CLI command one click away. Without that navigation the pill copies the command, as it always

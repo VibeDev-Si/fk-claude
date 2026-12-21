@@ -2,7 +2,7 @@
   "name": "dsh-oh-my-claude",
   "version": "1.8.1",
   "type": "module",
-  "description": "Claude Code for dsh (DeepSeek Harness): runs your logged-in Claude Code CLI as a model provider, with live models, session resume, approvals, rewind, memory and remote SSH workspaces",
+  "description": "FK Claude — Claude Code for dsh (DeepSeek Harness): a VibeDev fork of dsh-oh-my-claude, running the official Claude Code CLI as a model provider.",
   "icon": "icon.svg",
   "keywords": [
     "dsh",
@@ -129,18 +129,24 @@
       "optional": true
     }
   },
-  "homepage": "https://github.com/lcestou/dsh-oh-my-claude#readme",
+  "homepage": "https://github.com/VibeDev-Si/fk-claude#readme",
   "bugs": {
-    "url": "https://github.com/lcestou/dsh-oh-my-claude/issues"
+    "url": "https://github.com/VibeDev-Si/fk-claude/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lcestou/dsh-oh-my-claude.git"
+    "url": "git+https://github.com/VibeDev-Si/fk-claude.git"
   },
   "license": "MIT",
   "types": "lib/server/adapter.d.ts",
   "author": {
     "name": "lcestou",
     "url": "https://github.com/lcestou"
-  }
+  },
+  "contributors": [
+    {
+      "name": "VibeDev",
+      "url": "https://github.com/VibeDev-Si"
+    }
+  ]
 }

@@ -29,7 +29,7 @@ const DIR = fileURLToPath(new URL(".", import.meta.url));
 
 /** Text allowed to reach the screen untranslated, each with the reason it stays as written. */
 const ALLOWED = new Map<string, string>([
-  ["Oh My Claude", "product name, and dsh's settings nav row is found by it"],
+  ["FK Claude", "product name, and dsh's settings nav row is found by it"],
   ["MCP", "protocol name"],
   ["Stdio", "MCP transport identifier the CLI takes"],
   ["SSE", "MCP transport identifier the CLI takes"],
@@ -233,7 +233,7 @@ const ALLOWED_PHRASES = new Map<string, string>([
   ["last used", "a /skill-doctor column header the parser matches"],
   ["7d tokens", "a /skill-doctor column header the parser matches"],
   ["Claude Code", "product name"],
-  ["Oh My Claude", "product name"],
+  ["FK Claude", "product name"],
   ["Bash(npm run:*)", "permission-rule syntax example, typed as written"],
   ["irm https://claude.ai/install.ps1", "the install command the person copies, run as written"],
   [

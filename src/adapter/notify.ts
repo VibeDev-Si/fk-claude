@@ -113,7 +113,7 @@ export function noteFor(
   // whatever `redactSecrets` says: a token Claude read from a file is no env value the box knows.
   const named =
     maskSecretText(title?.trim() ?? "") ||
-    (event === "test" ? "Oh My Claude" : serverText("notifyUntitled"));
+    (event === "test" ? "FK Claude" : serverText("notifyUntitled"));
 
   // Split on either slash: a Windows workspace path reaches here too. A folder can be named
   // anything, a token included, so it is masked like the title.

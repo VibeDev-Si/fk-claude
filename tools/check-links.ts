@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const repoBlob = "https://github.com/lcestou/dsh-oh-my-claude/blob/main/";
+const repoBlob = "https://github.com/VibeDev-Si/fk-claude/blob/main/";
 
 const pages = [
   "README.md",

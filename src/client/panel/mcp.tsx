@@ -62,7 +62,7 @@ interface ConfiguredMcpRow {
 }
 
 /**
- * "MCP" body rendered inside the Oh My Claude dialog: the servers Claude's process
+ * "MCP" body rendered inside the FK Claude dialog: the servers Claude's process
  * has, with their connection status, the tools each one contributes, a Reconnect
  * and Remove per row, and an Add form below.
  */

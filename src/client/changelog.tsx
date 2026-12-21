@@ -23,7 +23,7 @@ interface Release {
   sections: Array<{ kind: string; items: Array<string> }>;
 }
 
-const FULL_URL = "https://github.com/lcestou/dsh-oh-my-claude/blob/main/CHANGELOG.md";
+const FULL_URL = "https://github.com/VibeDev-Si/fk-claude/blob/main/CHANGELOG.md";
 
 /** A section heading from CHANGELOG.md in the active language; an unknown heading as written.
  *  The entries themselves stay in English, the language the file is written in. */

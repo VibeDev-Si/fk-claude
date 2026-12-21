@@ -1,4 +1,4 @@
-// Dev-only check: composer screenshots at desktop and phone widths plus the Oh My Claude button's box. Point PLAYWRIGHT_ROOT at any project with Playwright installed; arg 1 is the dsh launch token.
+// Dev-only check: composer screenshots at desktop and phone widths plus the FK Claude button's box. Point PLAYWRIGHT_ROOT at any project with Playwright installed; arg 1 is the dsh launch token.
 import { dshUrl, launch } from "./pw.js";
 import type { Size } from "./pw.js";
 
@@ -29,7 +29,7 @@ for (const [name, vp, mobile] of widths) {
     await p.waitForTimeout(2500);
   }
 
-  const btn = p.locator('button[aria-label="Oh My Claude"]');
+  const btn = p.locator('button[aria-label="FK Claude"]');
   const n = await btn.count();
   const bb = n ? await btn.first().boundingBox() : null;
   console.log(
@@ -42,7 +42,7 @@ for (const [name, vp, mobile] of widths) {
   if (n) {
     await btn.click();
     await p.waitForTimeout(800);
-    const dialog = p.locator('[role="dialog"][aria-label="Oh My Claude"]');
+    const dialog = p.locator('[role="dialog"][aria-label="FK Claude"]');
     const dBox = await dialog.boundingBox();
     console.log(
       name,

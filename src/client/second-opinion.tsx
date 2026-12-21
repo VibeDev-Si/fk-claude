@@ -380,7 +380,7 @@ export function SecondOpinionCard({
 /** One provider and its models, as `GET /second-opinion/setting` lists them. */
 type Choice = { provider: string; name: string; models: Array<{ id: string; name: string }> };
 
-/** Settings → Oh My Claude: the model that gives the second opinion (Off by default) and whether it
+/** Settings → FK Claude: the model that gives the second opinion (Off by default) and whether it
  *  reviews every turn on its own. Off means no snapshot, no card and no call. A saved model dsh no
  *  longer lists stays shown as unavailable, so the row never reads Off over a setting in effect.
  *  Writes on each change; a refused write shows under the row and keeps the old value. */

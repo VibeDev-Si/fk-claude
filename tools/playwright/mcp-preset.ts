@@ -18,7 +18,7 @@ if (await item.count()) {
   await p.waitForTimeout(2000);
 }
 
-await p.locator('button[aria-label="Oh My Claude"]').click();
+await p.locator('button[aria-label="FK Claude"]').click();
 
 await p.waitForTimeout(800);
 
@@ -33,7 +33,7 @@ await p
 
 await p.waitForTimeout(600);
 
-const panel = '[role="dialog"][aria-label="Oh My Claude"]';
+const panel = '[role="dialog"][aria-label="FK Claude"]';
 const connector = p.locator(`${panel} select`).filter({ hasText: "Common connector" }).first();
 
 await connector.selectOption("github");

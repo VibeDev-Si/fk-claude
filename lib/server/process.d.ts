@@ -14,12 +14,11 @@ export declare function toolResultText(block: {
 /** Child env on top of the parent's: dsh subagents over MCP can outlive the CLI's default tool timeout. */
 /** What every Claude child gets on top of dsh's environment: a long MCP tool timeout for relayed
  *  dsh tools; file checkpointing, which stream-json runs leave off unless asked, so that the
- *  `rewind_files` control request has something to rewind to; and an entrypoint of the plugin's
- *  own. Left alone, a print-mode CLI records `entrypoint: sdk-cli` in the transcript, and a
- *  terminal `claude --resume` hides every session recorded as sdk-cli, sdk-ts or sdk-py (checked
- *  in 2.1.268), so the dsh sessions never showed in the picker. The CLI keeps any other value as
- *  given, only `cli` is rewritten to sdk-cli in print mode, and an unknown one counts as `other` in
- *  its telemetry and as the plain CLI everywhere else. */
+ *  `rewind_files` control request has something to rewind to; and the official SDK entrypoint.
+ *  A print-mode CLI records `entrypoint: sdk-cli` and uses that value in its User-Agent unless a
+ *  caller overrides it. FK Claude keeps the official value because an upstream route can require
+ *  the official client signature. A consequence is that a terminal `claude --resume` picker hides
+ *  sessions recorded as sdk-cli, sdk-ts or sdk-py; DSH itself is unaffected. */
 export declare const CHILD_ENV: {
     MCP_TOOL_TIMEOUT: string;
     CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING: string;
