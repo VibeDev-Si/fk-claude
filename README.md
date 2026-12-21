@@ -240,7 +240,7 @@ Add a second Claude Code login under Settings → FK Claude → Boxes → Add ac
 - **Reads** Claude Code's login (`~/.claude/.credentials.json`, on macOS the `Claude Code-credentials` Keychain entry, or for an account the entry Claude Code names after its config dir, when that file has no live token, or `ANTHROPIC_API_KEY` when set) to fetch the model list and your plan usage. That token goes only to `api.anthropic.com`. With Settings → Ask before using a folder's own files on, it reads `~/.claude.json` (never writes it) before each spawn to see whether you trusted the session's folder in Claude Code.
 - **Writes** its own state under `~/.local/state/dsh-oh-my-claude/`; login tokens for SSH boxes are files only you can read. It also writes Claude Code transcripts under `~/.claude/projects/` (forks, rebuilt sessions, a refused one renamed aside) and repairs a dsh session log dsh can no longer load, keeping the original. CLAUDE.md, settings.json, skills and MCP servers change only when you edit them from the panel.
 - **Listens** on a Unix socket for the keeper that holds Claude across a dsh restart. Its HTTP routes live inside dsh's own server, so on DSH Web it opens no TCP port. Under DSH Desktop, whose web server answers 403 to anything but its own window, the bridge that hands dsh's tools to Claude also listens on 127.0.0.1, behind the same key.
-- **Calls out** to `api.anthropic.com` (models, plan usage), `status.anthropic.com`, `downloads.claude.ai` (the CLI's release pointer), `registry.npmjs.org` (plugin update check) and `api.github.com` (the repo's star count). SSH goes only to boxes you add. With phone notices on, it also posts to your browser's push service (Apple, Google, Mozilla or Microsoft) and to the webhook URL you set. With second opinion on, a turn's changed files and prompt go to the model you picked, through dsh.
+- **Calls out** to `api.anthropic.com` (models, plan usage), `status.anthropic.com`, `downloads.claude.ai` (the CLI's release pointer), `registry.npmjs.org` (plugin update check). SSH goes only to boxes you add. With phone notices on, it also posts to your browser's push service (Apple, Google, Mozilla or Microsoft) and to the webhook URL you set. With second opinion on, a turn's changed files and prompt go to the model you picked, through dsh.
 
 ## Not covered
 
@@ -251,7 +251,7 @@ Add a second Claude Code login under Settings → FK Claude → Boxes → Add ac
 
 Found a bug, or something that reads wrong? Open an issue at [github.com/VibeDev-Si/fk-claude/issues](https://github.com/VibeDev-Si/fk-claude/issues) with the dsh and Claude Code versions (`dsh --version`, `claude --version`) and what you expected to see. Settings → FK Claude → Report a problem writes that report for you.
 
-Each release's changes are in [CHANGELOG.md](https://github.com/VibeDev-Si/fk-claude/blob/main/CHANGELOG.md). Pull requests are welcome, from people and from AI coding agents; start with [CONTRIBUTING.md](https://github.com/VibeDev-Si/fk-claude/blob/main/CONTRIBUTING.md). If FK Claude is useful to you, a star helps other dsh users find it.
+Each release's changes are in [CHANGELOG.md](https://github.com/VibeDev-Si/fk-claude/blob/main/CHANGELOG.md). Pull requests are welcome, from people and from AI coding agents; start with [CONTRIBUTING.md](https://github.com/VibeDev-Si/fk-claude/blob/main/CONTRIBUTING.md).
 
 ## License
 

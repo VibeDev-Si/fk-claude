@@ -142,7 +142,7 @@ A Permissions block closes the tab with the three rule lists the CLI answers too
 
 ## The star line
 
-One muted line sits under the Settings heading, above the first switch: `Like FK Claude? Star it on GitHub`, with the repo's live star count after it. The link opens the repo, where the Star button is one click for anyone signed in to github.com. Nothing can be starred from the panel itself. The count comes from GitHub's public repo endpoint, read on the box beside the other status probes, cached for a day and retried after an hour when the read misses, so a rate-limited or offline box costs nothing and shows the line without a number. The `×` hides the line for good. That is a box-wide flag (`starOff`), so it stays hidden in every browser, and the server reads it too. Once the line is dismissed, no GitHub call is made at all.
+
 
 ## Claude look
 
