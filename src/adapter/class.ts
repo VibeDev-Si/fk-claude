@@ -1155,8 +1155,11 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
     const env = { ...process.env, ...(await this.settingsEnv(cwd)).env };
 
-    this.hostGatewayCredential = undefined;
-    this.gatewayChildEnv = undefined;
+    // `localEnvOverride` reads these two at spawn. Do not clear them before the awaits below:
+    // another claudeEnv call (a model listing, status read) can start during `prepare`, and a
+    // spawn that lands after that call's early clear but before its set would get no gateway
+    // credential (seen 2026-12-22 17:04: the child had no ANTHROPIC_AUTH_TOKEN, apiError
+    // no_credential). Write the answer only at the end.
 
     if ((env.ANTHROPIC_BASE_URL ?? "").trim() === "" && !routeEnvIn(env).cloud) {
       const origin = this.vibedevGatewayOrigin();
@@ -1176,7 +1179,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
         this.hostGatewayCredential = hosted;
         this.gatewayChildEnv = { baseUrl, token: hosted.token, reject: hosted.reject };
         this.noteGatewayToken(hosted.token);
+      } else {
+        this.hostGatewayCredential = undefined;
+        this.gatewayChildEnv = undefined;
       }
+    } else {
+      this.hostGatewayCredential = undefined;
+      this.gatewayChildEnv = undefined;
     }
 
     return env;

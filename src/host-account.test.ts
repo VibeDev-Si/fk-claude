@@ -199,6 +199,45 @@ try {
       await clearVibedevApiKey();
     }
   }
+
+  {
+    // A concurrent claudeEnv (a model listing, a status read) must not clear the gateway env
+    // while another call is awaiting its credential: the spawn reads these fields later.
+    const raced = new ClaudeCodeAdapter(
+      originCtx,
+      Config({ providerId: "claude-code-host-credential-race-test" }),
+    );
+
+    await raced["claudeEnv"]();
+
+    const original = raced["hostAccountGatewayCredential"].bind(raced);
+    let release!: () => void;
+
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    raced["hostAccountGatewayCredential"] = async (baseUrl: string) => {
+      await gate;
+
+      return original(baseUrl);
+    };
+
+    const pending = raced["claudeEnv"]();
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
+    assert.equal(
+      raced.localEnvOverride()?.ANTHROPIC_AUTH_TOKEN,
+      "vibedev-token",
+      "a pending claudeEnv keeps the already-resolved gateway env for a spawn",
+    );
+
+    release();
+    await pending;
+    raced["hostAccountGatewayCredential"] = original;
+  }
 } finally {
   if (oldBase === undefined) {
     delete process.env.ANTHROPIC_BASE_URL;
