@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
+import type { CompactWindows } from "../vibedev/host.js";
 // What `isolate: true` hands Claude Code instead of the user's own Claude settings: the flags that
 // keep every settings file, MCP server and hook out, the settings it passes itself, and the
 // environment that switches off what those files might have switched off, and more.
 
 /**
  * Settings passed with `--settings` under `isolate`. With every setting source off, these are the
- * only settings the CLI reads. Each one turns off a feature that would keep a record or a channel
+ * only settings the CLI reads, beside the compaction windows of FK Claude's own file
+ * (`VibedevHost.windows`). Each one turns off a feature that would keep a record or a channel
  * of its own beside dsh's: notes the model saves for later sessions, a recap written for someone
  * coming back to a terminal, a co-author line or git guidance in commits, and the web-fetch domain
  * check that phones home before a fetch.
@@ -58,15 +60,19 @@ export const ISOLATED_ENV = {
 
 /**
  * A short digest of the config that decides how Claude Code is started past what the process spec
- * already names: the built-in tools, the tool loading, the isolation and the thinking display. Undefined while all
- * are at their defaults, so a spec on a default config keys exactly as it did before they existed.
+ * already names: the built-in tools, the tool loading, the isolation, the thinking display, and the
+ * compaction windows handed over under `isolate`. Undefined while all are at their defaults, so a
+ * spec on a default config keys exactly as it did before they existed.
  */
-export function engineDigest(config: {
-  builtinTools: ReadonlyArray<string>;
-  toolLoading: string;
-  isolate: boolean;
-  thinkingDisplay?: string;
-}): string | undefined {
+export function engineDigest(
+  config: {
+    builtinTools: ReadonlyArray<string>;
+    toolLoading: string;
+    isolate: boolean;
+    thinkingDisplay?: string;
+  },
+  windows?: CompactWindows,
+): string | undefined {
   const { builtinTools, toolLoading, isolate } = config;
   const thinking = config.thinkingDisplay ?? "";
 
@@ -75,17 +81,20 @@ export function engineDigest(config: {
     builtinTools[0] === "default" &&
     toolLoading === "claude" &&
     !isolate &&
-    thinking === "";
+    thinking === "" &&
+    windows === undefined;
 
   if (plain) {
     return undefined;
   }
 
-  const text = JSON.stringify(
-    thinking === ""
-      ? [builtinTools, toolLoading, isolate]
-      : [builtinTools, toolLoading, isolate, thinking],
-  );
+  const text = JSON.stringify([
+    builtinTools,
+    toolLoading,
+    isolate,
+    ...(thinking === "" ? [] : [thinking]),
+    ...(windows === undefined ? [] : [windows]),
+  ]);
 
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }

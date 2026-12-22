@@ -97,6 +97,41 @@ const host = new VibedevHost(root);
   );
 }
 
+// The windows its settings name, for a Claude that is started without any settings file.
+{
+  const own = new VibedevHost(join(tempDir("omc-vibedev-windows-"), "claude-code"));
+  const file = join(own.configDir, "settings.json");
+
+  assert.equal(await own.windows(), undefined, "no settings yet");
+  own.connect(nobody);
+  await own.ready();
+  assert.deepEqual(await own.windows(), { autoCompactWindow: FULL_WINDOW });
+
+  const perModel = {
+    "claude-opus-5-6": { autoCompactWindow: 300_000, effortLevel: "high" },
+    "claude-sonnet-5-6": { effortLevel: "low" },
+    "claude-haiku-5-5": { autoCompactWindow: "auto" },
+    "claude-fable-5-1": { autoCompactWindow: "big" },
+  };
+
+  writeFileSync(file, JSON.stringify({ theme: "dark", modelSettings: perModel }));
+  assert.deepEqual(
+    await own.windows(),
+    {
+      modelSettings: {
+        "claude-opus-5-6": { autoCompactWindow: 300_000 },
+        "claude-haiku-5-5": { autoCompactWindow: "auto" },
+      },
+    },
+    "the windows and nothing else",
+  );
+
+  for (const text of ['{"theme":"dark"}', '{"autoCompactWindow":"big"}', "[]", "{"]) {
+    writeFileSync(file, text);
+    assert.equal(await own.windows(), undefined, text);
+  }
+}
+
 {
   const NAMES = ["NO_PROXY", "no_proxy"];
   const direct = (base: NodeJS.ProcessEnv) => NAMES.map((name) => host.childEnv(base)[name]);

@@ -3145,6 +3145,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       subagent && !options.purpose ? limits.pluginsOff : [],
     );
 
+    // `isolate` leaves every settings file out, FK Claude's own among them, so the compaction
+    // windows kept there are handed over. Read at each turn: a changed one replaces the process.
+    const windows = engineConfig.isolate ? await this.vibedev?.windows() : undefined;
+
     const args = buildArgs({
       ...options,
       model,
@@ -3159,6 +3163,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       dshSystem,
       testGate,
       mcpAllow,
+      windows,
       untrusted,
     });
 
@@ -3183,7 +3188,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       spec.tools = toolSetDigest(mcpBridge.tools);
     }
 
-    const engine = engineDigest(engineConfig);
+    const engine = engineDigest(engineConfig, windows);
 
     if (engine !== undefined) {
       spec.engine = engine;

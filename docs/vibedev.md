@@ -22,7 +22,7 @@ What a project folder brings (`CLAUDE.md`, `.claude/`, `.mcp.json`) is read as u
 
 The version is pinned. Everyone runs the one the plugin was tested with, and a new one comes with a plugin release.
 
-Two settings differ from Claude Code's defaults. Both are ordinary entries in `config/settings.json`, written once and yours to change:
+Two settings differ from Claude Code's defaults. Both are ordinary entries in `config/settings.json`, written once and yours to change, and both hold in [engine mode](panel.md#claude-as-dshs-engine) too, which reads nothing else from that file:
 
 - `autoCompactWindow: 1000000`. A model with a million-token window uses all of it, where Claude Code would compact at 400,000. A model with a smaller window compacts at its own. The panel's Tune tab changes it.
 - `skipWebFetchPreflight: true`. Before it reads a web page, Claude Code asks `api.anthropic.com` whether the site is on a blocklist, and reads nothing when it gets no answer, as from mainland China. FK Claude does not ask. You still approve each page.

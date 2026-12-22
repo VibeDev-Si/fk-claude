@@ -13,6 +13,7 @@ import type { stopHookSettings } from "../test-gate.js";
 import { CHILD_ENV, shq, sshArgs, userTurnLine } from "../process.js";
 import { probeRawToolRows } from "../rows-probe.js";
 import type { RowsSupport } from "../rows-probe.js";
+import type { CompactWindows } from "../vibedev/host.js";
 import type { Config } from "./config.js";
 import { textOf } from "./prompt.js";
 import type { LooseMessage } from "./prompt.js";
@@ -427,6 +428,7 @@ export function buildArgs({
   dshSystem,
   testGate,
   mcpAllow,
+  windows,
   untrusted = false,
 }: Pick<GenerateOptions<string>, "reasoningEffort" | "system" | "purpose"> & {
   /** The run's folder is not trusted (`folderTrust`): its project settings are left out. */
@@ -452,6 +454,9 @@ export function buildArgs({
   /** Settings → Lighter subagents' MCP and plugin settings (`mcpAllowSettings`) for a subagent's own
    *  process. Merged into --settings; a side call never gets it. */
   mcpAllow?: McpAllowSettings | undefined;
+  /** The compaction windows of FK Claude's own settings (`VibedevHost.windows`), for a process
+   *  that reads no settings file. Merged into --settings, for a side call too. */
+  windows?: CompactWindows | undefined;
 }) {
   const args = ["-p"];
 
@@ -505,6 +510,10 @@ export function buildArgs({
 
   if (mcpAllow && !purpose) {
     Object.assign(settings, mcpAllow);
+  }
+
+  if (windows) {
+    Object.assign(settings, windows);
   }
 
   // The CLI can ask the model for a session title on the first turn (an extra request with

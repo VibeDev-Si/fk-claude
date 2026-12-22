@@ -3,8 +3,10 @@
 // Nothing here writes to `~/.claude`.
 import { randomUUID } from "node:crypto";
 import { constants, existsSync } from "node:fs";
-import { copyFile, cp, mkdir, rename, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { isJsonValue, isRec, numberValue } from "../decode.js";
+import type { JsonValue } from "../dsh.js";
 import { CHILD_ENV, childEnv, SECURE_STORAGE_ENV } from "../process.js";
 import { CLAUDE_HOME, isTestRun, STATE_DIR } from "../state.js";
 import { claudeProgram } from "./cli-install.js";
@@ -24,6 +26,22 @@ export const FULL_WINDOW = 1_000_000;
  *  page, Claude Code asks `api.anthropic.com` itself whether the site is on a blocklist, and reads
  *  nothing when that cannot be reached, as from mainland China; so it does not ask. */
 const FIRST_SETTINGS = { autoCompactWindow: FULL_WINDOW, skipWebFetchPreflight: true };
+
+/** The compaction windows a settings file names: one for every model, and one for a model, which
+ *  outranks it. `auto` is the window Claude Code picks for the model. */
+export interface CompactWindows {
+  autoCompactWindow?: CompactWindow;
+  modelSettings?: Record<string, { autoCompactWindow: CompactWindow }>;
+}
+
+type CompactWindow = number | "auto";
+
+/** The window an entry of a settings file names, or undefined for one that names none. */
+function windowIn(entry: JsonValue): CompactWindow | undefined {
+  const window = isRec(entry) ? entry.autoCompactWindow : undefined;
+
+  return window === "auto" ? window : numberValue(window);
+}
 
 /** A variable that belongs to the person's own Claude Code: a login, an address, a model. */
 const THEIR_CLAUDE = /^(?:ANTHROPIC|CLAUDE)/i;
@@ -124,6 +142,40 @@ export class VibedevHost {
     this.relay = await startRelay(join(this.root, "relay.json"), this.upstream);
 
     return this.relay;
+  }
+
+  /**
+   * The compaction windows this folder's settings name, for a Claude that is started without any
+   * settings file (`isolate`, which engine mode sets): this file is left out with the rest, and it
+   * would compact at 400,000 again. Undefined when they name none.
+   */
+  async windows(): Promise<CompactWindows | undefined> {
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(await readFile(join(this.configDir, "settings.json"), "utf8"));
+    } catch {
+      return undefined; // no file yet, or one that Claude Code cannot read either
+    }
+
+    const settings = isJsonValue(parsed) ? parsed : null;
+    const found: CompactWindows = {};
+    const every = windowIn(settings);
+    const models = isRec(settings) && isRec(settings.modelSettings) ? settings.modelSettings : {};
+
+    if (every !== undefined) {
+      found.autoCompactWindow = every;
+    }
+
+    for (const [model, entry] of Object.entries(models)) {
+      const own = windowIn(entry);
+
+      if (own !== undefined) {
+        found.modelSettings = { ...found.modelSettings, [model]: { autoCompactWindow: own } };
+      }
+    }
+
+    return Object.keys(found).length === 0 ? undefined : found;
   }
 
   /**

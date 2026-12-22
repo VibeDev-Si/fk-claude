@@ -28,6 +28,17 @@ assert.ok(isolated.includes("--strict-mcp-config"));
 
 const settings = JSON.parse(valueOf(isolated, "--settings") ?? "{}");
 
+// FK Claude's own settings file is left out with the rest, so the windows it names ride here.
+{
+  const windows = { autoCompactWindow: 1_000_000 };
+  const args = buildArgs({ model: "m", config: new Config({ isolate: true }), windows });
+  const sent = JSON.parse(valueOf(args, "--settings") ?? "{}");
+
+  assert.equal(sent.autoCompactWindow, 1_000_000);
+  assert.equal(sent.autoMemoryEnabled, false, "beside isolate's own");
+  assert.equal(settings.autoCompactWindow, undefined, "none named, none sent");
+}
+
 // A side call under isolate keeps isolate's settings and adds the title switch to their env.
 const sideIsolated = JSON.parse(
   valueOf(
@@ -91,6 +102,16 @@ assert.ok(a);
 assert.notEqual(engineDigest(new Config({ isolate: true, builtinTools: ["ToolSearch"] })), a);
 
 assert.notEqual(engineDigest(new Config({ toolLoading: "dsh" })), undefined);
+
+// They are fixed at spawn, so a changed window is another process, and no window is the old key.
+{
+  const key = (windows?: { autoCompactWindow: number }) =>
+    engineDigest(new Config({ isolate: true }), windows);
+
+  assert.equal(key(), a);
+  assert.notEqual(key({ autoCompactWindow: 1_000_000 }), a);
+  assert.notEqual(key({ autoCompactWindow: 300_000 }), key({ autoCompactWindow: 1_000_000 }));
+}
 
 // Local spawns only: a turn on a box builds its command line with isolate off, since the box CLI
 // keeps its own settings and CLAUDE.md; a local turn keeps it, and a config without it is untouched.

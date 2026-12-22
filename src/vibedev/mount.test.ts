@@ -1,7 +1,7 @@
 // The adapter on the VibeDev account: what it lists, where its Claude Code goes, and what it says
 // while nobody is signed in or its Claude Code is not installed yet. No Claude Code runs here.
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { Config } from "../adapter/config.js";
@@ -172,6 +172,39 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
   assert.equal(await adapter["sizedWindow"]("claude-opus-5-6", cwd), undefined);
   writeFileSync(settings, JSON.stringify({ autoCompactWindow: 300_000 }));
   assert.equal(await adapter["sizedWindow"]("claude-opus-5-6", cwd), undefined);
+}
+
+// Engine mode starts Claude Code without any settings file, FK Claude's own among them. The window
+// kept there is handed over all the same, and changing it replaces the process on the next turn.
+{
+  const settings = join(host.configDir, "settings.json");
+
+  mkdirSync(dirname(host.program.path), { recursive: true });
+  writeFileSync(host.program.path, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+
+  const engine = new ClaudeCodeAdapter(ctx, Config({ isolate: true }), host);
+
+  const prepared = async (window: number) => {
+    writeFileSync(settings, JSON.stringify({ autoCompactWindow: window }));
+
+    const { args, spec } = await engine.prepare({
+      provider: "claude-code",
+      model: "claude-opus-5-6",
+      messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
+    });
+
+    assert.equal(args[args.indexOf("--setting-sources") + 1], "", "no settings file is read");
+
+    return { settings: args[args.indexOf("--settings") + 1] ?? "", key: spec.engine };
+  };
+
+  const full = await prepared(FULL_WINDOW);
+  const less = await prepared(300_000);
+
+  assert.equal(JSON.parse(full.settings).autoCompactWindow, FULL_WINDOW);
+  assert.equal(JSON.parse(less.settings).autoCompactWindow, 300_000);
+  assert.notEqual(full.key, less.key);
+  rmSync(host.program.path);
 }
 
 // Signed out, the provider and its list say which login is missing, and it is not Claude's.
