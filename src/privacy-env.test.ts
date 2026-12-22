@@ -75,11 +75,11 @@ assert.deepEqual(forwardedEnv(PRIVATE), [
   );
   assert.equal(env?.HOME, undefined, "still no dsh env leak");
   // An override of the empty string removes the name, as childEnv does (`isolate` clears names
-  // the CLI reads for their presence that way).
+  // the CLI reads for their presence that way): the seam takes an undefined value as "remove".
   spawn("claude", ["-p"], "/w", { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "", KEPT: "1" });
-  assert.equal(
-    env !== undefined && "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC" in env,
-    false,
+  assert.deepEqual(
+    Object.entries(env ?? {}).filter(([k]) => k === "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"),
+    [["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", undefined]],
     "an empty override removes the name",
   );
   assert.equal(env?.KEPT, "1");

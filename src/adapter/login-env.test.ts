@@ -94,6 +94,8 @@ seamSpawner(seam, { DROP: "x" })("claude", [], "/w", { DROP: "", [SECURE_STORAGE
 
 assert.equal(seamEnv.DROP, undefined, "the seam drops an emptied name");
 
+assert.ok("DROP" in seamEnv, "and is told so: it would pass on dsh's own value of a name left out");
+
 assert.equal(seamEnv[SECURE_STORAGE_ENV], "", "and keeps the secure-storage dir's empty value");
 
 console.log("login env ok");

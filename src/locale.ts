@@ -65,6 +65,12 @@ const EN = {
   relayLoginRefused:
     "The VibeDev gateway refused your sign-in. Sign out of VibeDev, sign in again, then send again.",
   relayUnreachable: "The VibeDev gateway cannot be reached ({code}). Check the network and try again.",
+  cliInstallNetwork: "The download did not finish ({code}). Check the network and try again.",
+  cliInstallChecksum:
+    "The downloaded file is not the official one ({code}), so it was thrown away. Try again.",
+  cliInstallDisk:
+    "Claude Code could not be saved in {dir} ({code}). Make sure there is 600 MB free, then try again.",
+  cliInstallUnsupported: "There is no official Claude Code for this computer ({platform}).",
   notInstalled: "Claude Code not found",
   cliBroken: "Claude Code cannot start",
   cliBrokenError:
@@ -291,6 +297,10 @@ const ZH = {
   relayKeyRefused: "VibeDev 网关拒绝了你保存的 Key。请在“设置 → FK Claude”里更换或清除它。",
   relayLoginRefused: "VibeDev 网关拒绝了当前的登录。请退出 VibeDev，重新登录后再发送。",
   relayUnreachable: "连不上 VibeDev 网关（{code}），请检查网络后再试。",
+  cliInstallNetwork: "下载没有完成（{code}）。请检查网络后重试。",
+  cliInstallChecksum: "下载到的文件和官方文件不一致（{code}），已经丢弃。请重试。",
+  cliInstallDisk: "没能把 Claude Code 保存到 {dir}（{code}）。请确认有 600 MB 可用空间后重试。",
+  cliInstallUnsupported: "官方没有适用于这台电脑（{platform}）的 Claude Code。",
   notInstalled: "未找到 Claude Code",
   cliBroken: "Claude Code 无法启动",
   cliBrokenError:

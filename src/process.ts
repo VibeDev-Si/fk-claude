@@ -689,7 +689,9 @@ export const seamSpawner =
       argv: [command, ...args],
       cwd,
       // An override of the empty string removes the name, as in childEnv: `isolate` clears
-      // CLAUDE_CODE_SIMPLE that way, and an empty value is not an absent one to the CLI.
+      // CLAUDE_CODE_SIMPLE that way, and an empty value is not an absent one to the CLI. To the
+      // seam an undefined value is what removes a name: one left out here still comes through from
+      // dsh's own environment.
       env: Object.fromEntries(
         Object.entries({
           ...credentialEnv(base),
@@ -697,7 +699,7 @@ export const seamSpawner =
           ...Object.fromEntries(forwardedEnv(base)),
           ...CHILD_ENV,
           ...envOverride,
-        }).filter(([k]) => !removesName(envOverride, k)),
+        }).map(([k, v]) => [k, removesName(envOverride, k) ? undefined : v]),
       ),
       graceMs: 5000,
       stdio: { stdin: "pipe", stdout: "pipe", stderr: "pipe" },
