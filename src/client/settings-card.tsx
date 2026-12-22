@@ -18,6 +18,7 @@ import {
   claudeProviderOf,
   activeClaudeProvider,
   openSessionId,
+  useActiveClaude,
   numberOr,
   guard,
   nested,
@@ -299,6 +300,8 @@ function watchStaleModel(ctx: ClientCtx, sessionId: string): (() => void) | unde
  * writing it into the composer without sending it, so it can be edited first. The card also saves the
  * current draft as the opener, and forgets it again. It hides the moment the session has a message or
  * the composer has text, so it never sits between the user and a prompt they are already writing.
+ * Only while a Claude model is picked: on another model the composer stays as the app draws it, for
+ * people who have this plugin with the app and never use Claude.
  */
 export function StarterCard({
   sessionId,
@@ -312,6 +315,7 @@ export function StarterCard({
   setDraft: (text: string) => void;
 }) {
   useLocale();
+  const claude = useActiveClaude(ctx, sessionId);
   const [starter, setStarter] = useState<StarterReply | null>(null);
   const [note, setNote] = useState("");
 
@@ -408,7 +412,7 @@ export function StarterCard({
   // tab opens) still counts as blank.
   const blank = ctx.sessions.list.getSnapshot()?.byId[sessionId]?.blank !== false;
 
-  if (!blank || starter === null) {
+  if (!claude || !blank || starter === null) {
     return null;
   }
 

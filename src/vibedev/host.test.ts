@@ -41,7 +41,10 @@ const host = new VibedevHost(root);
 
   const settings = join(host.configDir, "settings.json");
 
-  assert.deepEqual(JSON.parse(readFileSync(settings, "utf8")), { autoCompactWindow: FULL_WINDOW });
+  assert.deepEqual(JSON.parse(readFileSync(settings, "utf8")), {
+    autoCompactWindow: FULL_WINDOW,
+    skipWebFetchPreflight: true,
+  });
 
   if (process.platform !== "win32") {
     assert.equal(statSync(root).mode & 0o777, 0o700, "the conversations are this user's alone");
@@ -85,6 +88,8 @@ const host = new VibedevHost(root);
       [SECURE_STORAGE_ENV]: host.configDir,
       CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST: "1",
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+      DISABLE_DOCTOR_COMMAND: "1",
+      DISABLE_INSTALLATION_CHECKS: "1",
       DISABLE_TELEMETRY: "1",
       DISABLE_UPDATES: "1",
     },

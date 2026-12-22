@@ -20,8 +20,10 @@ import type { RelayAddress, RelayUpstream } from "./relay.js";
  */
 export const FULL_WINDOW = 1_000_000;
 
-/** What FK Claude's `settings.json` holds before anyone changes a setting. */
-const FIRST_SETTINGS = { autoCompactWindow: FULL_WINDOW };
+/** What FK Claude's `settings.json` holds before anyone changes a setting. Before it reads a web
+ *  page, Claude Code asks `api.anthropic.com` itself whether the site is on a blocklist, and reads
+ *  nothing when that cannot be reached, as from mainland China; so it does not ask. */
+const FIRST_SETTINGS = { autoCompactWindow: FULL_WINDOW, skipWebFetchPreflight: true };
 
 /** A variable that belongs to the person's own Claude Code: a login, an address, a model. */
 const THEIR_CLAUDE = /^(?:ANTHROPIC|CLAUDE)/i;
@@ -181,6 +183,10 @@ export class VibedevHost {
     env.DISABLE_UPDATES = "1";
     env.DISABLE_TELEMETRY = "1";
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+    // Its checkup takes the person's own Claude Code for a leftover of this one, and its advice is
+    // to uninstall that; the `/doctor` command would offer to do it.
+    env.DISABLE_INSTALLATION_CHECKS = "1";
+    env.DISABLE_DOCTOR_COMMAND = "1";
 
     return env;
   }

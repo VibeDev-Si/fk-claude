@@ -967,37 +967,40 @@ export function DiagnosticsBody({
             )}
           </div>
 
-          {/* Doctor button */}
-          <div style={{ padding: "6px 0", marginTop: 8, borderTop: `1px solid ${T.border}` }}>
-            <button
-              type="button"
-              style={doctorOutput ? btn : btnPrimary}
-              onClick={() => void runDoctor()}
-              disabled={doctorBusy}
-            >
-              {doctorBusy ? t("panel.diag.running") : t("panel.diag.runDoctor")}
-            </button>
-            {doctorError && (
-              <div style={{ color: T.err, fontSize: 12, marginTop: 4 }}>{doctorError}</div>
-            )}
-            {doctorOutput && (
-              <pre
-                style={{
-                  marginTop: 6,
-                  padding: 8,
-                  fontSize: 11,
-                  lineHeight: "1.4",
-                  background: T.field,
-                  border: `1px solid ${T.border}`,
-                  borderRadius: 4,
-                  overflow: "auto",
-                  maxHeight: 200,
-                }}
+          {/* Doctor button. Not for FK Claude's own copy: the checkup advises on the person's own
+              Claude Code there, and to uninstall it. */}
+          {!data.runtime.vibedev && (
+            <div style={{ padding: "6px 0", marginTop: 8, borderTop: `1px solid ${T.border}` }}>
+              <button
+                type="button"
+                style={doctorOutput ? btn : btnPrimary}
+                onClick={() => void runDoctor()}
+                disabled={doctorBusy}
               >
-                {doctorOutput}
-              </pre>
-            )}
-          </div>
+                {doctorBusy ? t("panel.diag.running") : t("panel.diag.runDoctor")}
+              </button>
+              {doctorError && (
+                <div style={{ color: T.err, fontSize: 12, marginTop: 4 }}>{doctorError}</div>
+              )}
+              {doctorOutput && (
+                <pre
+                  style={{
+                    marginTop: 6,
+                    padding: 8,
+                    fontSize: 11,
+                    lineHeight: "1.4",
+                    background: T.field,
+                    border: `1px solid ${T.border}`,
+                    borderRadius: 4,
+                    overflow: "auto",
+                    maxHeight: 200,
+                  }}
+                >
+                  {doctorOutput}
+                </pre>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>
