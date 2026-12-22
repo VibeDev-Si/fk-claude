@@ -33,6 +33,9 @@ const ABANDONED_MS = 24 * 60 * 60 * 1000;
  *  program open for a moment, and it cannot be moved until it lets go. */
 const MOVE = { tries: 20, waitMs: 500 };
 
+/** What a move is refused with while a scanner holds the program, or while a folder is in the way. */
+const IN_THE_WAY = new Set(["EPERM", "EACCES", "EBUSY", "ENOTEMPTY", "EEXIST"]);
+
 /** Where an installation stands, as the client shows it. */
 export interface CliStatus {
   state: "missing" | "installing" | "ready" | "failed" | "unsupported";
@@ -213,23 +216,27 @@ async function unpack(archive: string, into: string): Promise<void> {
   );
 }
 
-/** Move the finished folder to its place, waiting out a virus scanner. A folder already there is
- *  another dsh's finished copy of the same files. */
-async function settle(from: string, to: string): Promise<void> {
+/** Move the finished folder to where `program` belongs, waiting out a virus scanner. A program
+ *  already there is another dsh's finished copy of the same files; a folder without it is what a
+ *  scanner left of an earlier copy, and makes room. */
+async function settle(from: string, program: string): Promise<void> {
+  const to = dirname(program);
+
   for (let i = 1; ; i += 1) {
     try {
       await rename(from, to);
 
       return;
     } catch (error) {
-      if (existsSync(to)) {
+      if (existsSync(program)) {
         return;
       }
 
-      if (i === MOVE.tries || !["EPERM", "EACCES", "EBUSY"].includes(codeOf(error))) {
+      if (i === MOVE.tries || !IN_THE_WAY.has(codeOf(error))) {
         throw error;
       }
 
+      await rm(to, { recursive: true, force: true }).catch(() => {});
       await sleep(MOVE.waitMs);
     }
   }
@@ -342,7 +349,7 @@ export class ClaudeProgram {
       await this.fetchPackage(archive, wanted);
       await mkdir(unpacked);
       await unpack(archive, unpacked);
-      await settle(unpacked, dirname(this.path));
+      await settle(unpacked, this.path);
     } finally {
       await rm(work, { recursive: true, force: true }).catch(() => {});
     }

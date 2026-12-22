@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  utimesSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -169,6 +177,19 @@ const listing = (root: string) => readdirSync(root).toSorted();
   }
 
   serve = (_url, res) => res.end(good);
+}
+
+{
+  // A virus scanner took the program and left the rest of its folder: it is put back.
+  const program = programIn(tempDir("omc-cli-"));
+
+  await program.install();
+  rmSync(program.path);
+  assert.equal(program.status().state, "missing");
+
+  await program.install();
+  assert.equal(program.status().state, "ready");
+  assert.deepEqual(readFileSync(program.path), PROGRAM);
 }
 
 {
