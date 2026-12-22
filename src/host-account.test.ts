@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { ClaudeCodeAdapter, Config } from "./adapter.js";
 import { fakePluginContext } from "./test-context.js";
+import { clearVibedevApiKey, setVibedevApiKey } from "./vibedev-key.js";
 
 const oldBase = process.env.ANTHROPIC_BASE_URL;
 const oldToken = process.env.ANTHROPIC_AUTH_TOKEN;
@@ -164,6 +165,39 @@ try {
       "a signed-out VibeDev account does not leave a usable model list on view",
     );
     assert.notEqual(noLogin.providerInfo(noLogin.providerId).name, noLogin.displayName);
+  }
+
+  {
+    await setVibedevApiKey("sk-manual-gateway-key");
+
+    try {
+      const manual = new ClaudeCodeAdapter(
+        originCtx,
+        Config({ providerId: "claude-code-host-manual-key-test" }),
+      );
+
+      const manualEnv = await manual["claudeEnv"]();
+
+      assert.equal(
+        manualEnv.ANTHROPIC_AUTH_TOKEN,
+        "sk-manual-gateway-key",
+        "a key saved in Settings overrides the VibeDev account credential",
+      );
+      assert.equal(
+        (await manual["gatewayCatalogSource"]())?.headers.Authorization,
+        "Bearer sk-manual-gateway-key",
+      );
+
+      await clearVibedevApiKey();
+
+      assert.equal(
+        (await manual["claudeEnv"]()).ANTHROPIC_AUTH_TOKEN,
+        "vibedev-token",
+        "clearing the saved key goes back to the VibeDev account chain",
+      );
+    } finally {
+      await clearVibedevApiKey();
+    }
   }
 } finally {
   if (oldBase === undefined) {

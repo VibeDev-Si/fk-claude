@@ -211,6 +211,7 @@ import {
 } from "../hold.js";
 import type { HoldRecord } from "../hold.js";
 import { dropHold, isCliHome, loadHolds, saveHold, secureStorageDir } from "../state.js";
+import { readVibedevApiKey } from "../vibedev-key.js";
 import { knownRefusal } from "../session-repair.js";
 import { healLog, rawLogPath } from "../session-heal.js";
 import type { HealHost } from "../session-heal.js";
@@ -1286,6 +1287,12 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   private async hostAccountGatewayCredential(
     baseUrl: string,
   ): Promise<{ token: string; reject: () => Promise<void> } | undefined> {
+    const manual = await this.manualVibedevGatewayCredential(baseUrl);
+
+    if (manual !== undefined) {
+      return manual;
+    }
+
     const vibedev = await this.vibedevGatewayCredential(baseUrl);
 
     if (vibedev !== undefined) {
@@ -1313,6 +1320,31 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     } catch {
       return undefined;
     }
+  }
+
+  /** The API key saved in Settings, used only for the VibeDev gateway origin. It overrides the
+   *  signed-in account so a particular VibeDev key/channel can be tested. There is nothing to
+   *  refresh: a 401 leaves it saved and the user replaces or clears it in Settings. */
+  private async manualVibedevGatewayCredential(
+    baseUrl: string,
+  ): Promise<{ token: string; reject: () => Promise<void> } | undefined> {
+    const key = await readVibedevApiKey();
+
+    if (key === undefined) {
+      return undefined;
+    }
+
+    try {
+      const origin = this.vibedevGatewayOrigin();
+
+      if (origin === undefined || new URL(baseUrl).origin !== new URL(origin).origin) {
+        return undefined;
+      }
+    } catch {
+      return undefined;
+    }
+
+    return { token: key, reject: () => Promise.resolve() };
   }
 
   /**

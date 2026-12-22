@@ -46,6 +46,7 @@ import { Boxes, Card, useBoxList } from "./boxes.js";
 import { Accounts } from "./accounts.js";
 import { Sessions } from "./sessions-tab.js";
 import { CostLine } from "./cost.js";
+import { VibedevKeyField } from "./vibedev-key-field.js";
 import {
   ClaudeUpdateSwitch,
   CompactNudgeSwitch,
@@ -276,6 +277,7 @@ export function apply(ctx: ClientCtx) {
         <LimitWarningsSwitch />
         <WorkspaceModelSwitch />
         <NewSessionDefaultRow />
+        <VibedevKeyField />
         <ModelsBlock />
         <ToolRowsSwitch />
         <SuggestionSwitch />

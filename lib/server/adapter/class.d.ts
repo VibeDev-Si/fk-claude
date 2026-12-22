@@ -259,6 +259,10 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     private vibedevGatewayCredential;
     /** The account credential for a gateway URL: VibeDev's chain first, then deepseekAccount. */
     private hostAccountGatewayCredential;
+    /** The API key saved in Settings, used only for the VibeDev gateway origin. It overrides the
+     *  signed-in account so a particular VibeDev key/channel can be tested. There is nothing to
+     *  refresh: a 401 leaves it saved and the user replaces or clears it in Settings. */
+    private manualVibedevGatewayCredential;
     /**
      * The Models API the configured gateway offers, when this mount does not talk to Anthropic
      * directly. The same `claudeEnv` the CLI sees decides it: `ANTHROPIC_BASE_URL` is the gateway and
