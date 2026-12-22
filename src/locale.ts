@@ -57,6 +57,11 @@ const EN = {
   loggedOutError: "not logged in on {host}. Log in under Settings, FK Claude, Boxes",
   vibedevLoggedOut:
     "not logged in to VibeDev. Sign in to your VibeDev account; FK Claude loads its models after sign-in.",
+  vibedevNotLoggedIn: "not logged in to VibeDev",
+  vibedevLoginHere:
+    "FK Claude on this computer runs on your VibeDev account, so there is no Claude login here to make or end.",
+  noPlanUsage: "FK Claude runs on your VibeDev account, which has no Claude plan usage to show.",
+  gatewayRefused: "The VibeDev gateway answered with an error ({status}): {detail}",
   relayNoAccount: "The VibeDev account plugin is not ready yet. Try again in a moment.",
   relaySignedOut:
     "You are signed out of VibeDev. Sign in to your VibeDev account, then send again.",
@@ -296,6 +301,11 @@ const ZH = {
     "Claude Code 在 {host} 上未登录。请点击输入框上方的登录，或在那台主机的终端里运行 `claude auth login`，然后重新发送消息。（{detail}）",
   loggedOutError: "在 {host} 上未登录。请在 设置 → FK Claude → 主机 中登录",
   vibedevLoggedOut: "还未登录 VibeDev。请先登录 VibeDev 账号；登录后 FK Claude 会自动加载模型。",
+  vibedevNotLoggedIn: "未登录 VibeDev",
+  vibedevLoginHere:
+    "这台电脑上的 FK Claude 用的是你的 VibeDev 账号，这里没有单独的 Claude 登录，也就不需要登录或退出。",
+  noPlanUsage: "FK Claude 用的是你的 VibeDev 账号，没有 Claude 套餐用量可显示。",
+  gatewayRefused: "VibeDev 网关返回了错误（{status}）：{detail}",
   relayNoAccount: "VibeDev 账号组件还没有准备好，请稍后再试。",
   relaySignedOut: "还没有登录 VibeDev。请先登录 VibeDev 账号，再重新发送。",
   relayNoToken: "VibeDev 登录暂时没能续期，请检查网络后再试。",

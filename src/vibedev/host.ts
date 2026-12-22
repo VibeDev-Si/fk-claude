@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { constants, existsSync } from "node:fs";
 import { copyFile, cp, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CHILD_ENV, SECURE_STORAGE_ENV } from "../process.js";
+import { CHILD_ENV, childEnv, SECURE_STORAGE_ENV } from "../process.js";
 import { CLAUDE_HOME, isTestRun, STATE_DIR } from "../state.js";
 import { claudeProgram } from "./cli-install.js";
 import type { ClaudeProgram } from "./cli-install.js";
@@ -58,6 +58,14 @@ function noProxy(env: NodeJS.ProcessEnv): string | undefined {
   return [...new Set([...listed.filter(Boolean), ...LOOPBACK])].join(",");
 }
 
+/** Every host of this process by its config folder; a mount made again takes its folder over. */
+const hosts = new Map<string, VibedevHost>();
+
+/** The host whose config folder `dir` is, or undefined for a Claude Code of the person's own. What
+ *  works from a config folder alone (a settings route, a short `claude` call) asks this. */
+export const vibedevHostAt = (dir: string | undefined): VibedevHost | undefined =>
+  dir === undefined ? undefined : hosts.get(dir);
+
 /** The program, the folders, the relay and the environment of the mount that runs on the VibeDev
  *  account. */
 export class VibedevHost {
@@ -75,6 +83,7 @@ export class VibedevHost {
     this.root = root;
     this.configDir = join(root, "config");
     this.program = claudeProgram(root);
+    hosts.set(this.configDir, this);
   }
 
   /** Give the relay its account and start it, without waiting: a Claude process kept alive across
@@ -126,6 +135,24 @@ export class VibedevHost {
       throw new Error("FK Claude's relay is not running yet");
     }
 
+    return { ...this.isolation(base), ...this.address() };
+  }
+
+  /** The whole environment of a short `claude` call on this folder: a plugin installed, an MCP
+   *  server added. It asks no model, so it does not wait for the relay. */
+  cliEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+    return childEnv(base, { ...this.isolation(base), ...this.address() });
+  }
+
+  /** Where Claude Code sends its requests and what it shows there; nothing before the relay is up. */
+  private address(): Record<string, string> {
+    return this.relay === undefined
+      ? {}
+      : { ANTHROPIC_BASE_URL: this.relay.baseUrl, ANTHROPIC_AUTH_TOKEN: this.relay.key };
+  }
+
+  /** What keeps the person's own Claude Code out of a process, and the process on this folder. */
+  private isolation(base: NodeJS.ProcessEnv): Record<string, string> {
     const env: Record<string, string> = {};
 
     for (const name of Object.keys(base)) {
@@ -147,8 +174,6 @@ export class VibedevHost {
     }
 
     env.CLAUDE_CONFIG_DIR = this.configDir;
-    env.ANTHROPIC_BASE_URL = this.relay.baseUrl;
-    env.ANTHROPIC_AUTH_TOKEN = this.relay.key;
     // The address and the login come from the program that started Claude Code, and no settings
     // file, a workspace's own among them, may name others.
     env.CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST = "1";

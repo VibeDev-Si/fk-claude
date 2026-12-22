@@ -154,6 +154,9 @@ import { loadRoutes } from "./routes/load.js";
 import type { LoadSource } from "./adapter/load.js";
 import { notifyRoutes, PUSH_SW_PATH, servePushSw } from "./routes/notify.js";
 import { secondOpinionRoutes } from "./routes/second-opinion.js";
+import { claudeInstallRoutes } from "./routes/claude-install.js";
+import { vibedevHostAt } from "./vibedev/host.js";
+import type { CliStatus } from "./vibedev/cli-install.js";
 
 const ROUTE_PREFIX = "/dsh-oh-my-claude";
 
@@ -865,6 +868,9 @@ export interface RuntimeStatus {
   loggedIn: boolean;
   /** The VibeDev account plugin has a signed-in gateway credential (the CLI login stays false). */
   gatewayLoggedIn?: boolean;
+  /** This mount runs on the VibeDev account with a Claude Code of its own: there is no Claude login
+   *  to make or end here, and nothing to update. */
+  vibedev?: true;
   authMethod: string | null;
   email?: string | null;
   projectsDirectory?: string | null;
@@ -1193,7 +1199,8 @@ export async function accountIdentity(
 }
 
 /**
- * The environment for a `claude` call on this box. `CLAUDE_CONFIG_DIR` is exported only when the
+ * The environment for a `claude` call on this box. For FK Claude's own folder it is the one its
+ * sessions run in (`VibedevHost.cliEnv`). Else `CLAUDE_CONFIG_DIR` is exported only when the
  * instance's dir is not the CLI's own default: with the variable set, the CLI keeps its
  * `.claude.json` (local and user MCP servers, project trust) inside that dir instead of at
  * `~/.claude.json`, so an MCP server added from the panel with the default dir landed in a shadow
@@ -1201,6 +1208,12 @@ export async function accountIdentity(
  * follows the same rule, so the routes and the process see one config.
  */
 export function cliEnvFor(dir?: string): NodeJS.ProcessEnv {
+  const host = vibedevHostAt(dir);
+
+  if (host) {
+    return host.cliEnv();
+  }
+
   return dir && !isCliHome(dir) ? { ...process.env, CLAUDE_CONFIG_DIR: dir } : process.env;
 }
 
@@ -1263,6 +1276,7 @@ export async function probeRuntime(
   command: string,
   sshHost: string,
 ): Promise<RuntimeStatus> {
+  const vibedev = !sshHost && vibedevHostAt(configDir) !== undefined;
   let which: ProbeOutput;
   let version: ProbeOutput;
   let status: ProbeOutput;
@@ -1302,8 +1316,11 @@ export async function probeRuntime(
           ),
       run(command, ["--version"]),
       // The mount's own dir: without it every local mount reported the default login (2026-11-20,
-      // an empty account dir read back as logged in with This box's email).
-      run(command, ["auth", "status"], cliEnvFor(configDir)),
+      // an empty account dir read back as logged in with This box's email). On the VibeDev account
+      // there is no Claude login to ask about.
+      vibedev
+        ? Promise.resolve<ProbeOutput>({ out: "" })
+        : run(command, ["auth", "status"], cliEnvFor(configDir)),
     ]);
   }
 
@@ -1315,6 +1332,10 @@ export async function probeRuntime(
     configDir: sshHost ? "(remote ~/.claude)" : configDir,
     ...authFromStatus(status.out),
   };
+
+  if (vibedev) {
+    out.vibedev = true;
+  }
 
   if (version.error) {
     out.error = version.error;
@@ -2080,6 +2101,8 @@ export interface RouteCtx {
   updaterFor: (host: string, label: string) => ClaudeUpdater;
   updaters: Map<string, ClaudeUpdater>;
   updatesOff: () => Promise<boolean>;
+  /** Whether this box's own mount runs on the VibeDev account. */
+  onVibedev: boolean;
   userSettingsPathOf: (box: MountBox) => Promise<string | undefined>;
   validCwd: typeof validCwd;
   validDshId: typeof validDshId;
@@ -2706,6 +2729,12 @@ export interface SessionRouteOptions {
   contextUsage?: (sessionId: string) => Promise<ContextUsageReply>;
   /** The CLI's own skill report (`/skill-doctor`) for a session, run as a throwaway one-shot. */
   skillDoctor?: (sessionId: string) => Promise<SkillDoctorReply>;
+  /** FK Claude's own Claude Code on this box: whether its turns wait for it, how far its
+   *  installation is, and starting one. */
+  claudeInstall?: {
+    status: () => { needed: boolean } & Partial<CliStatus>;
+    start: () => void;
+  };
   /** The dock card's Trust action for a session whose folder ran untrusted (`routes/trust.ts`). */
   trustFolder?: (sessionId: string) => Promise<{ ok: boolean; error?: string }>;
   /** The session's trust state when the dock opens it, before any turn (`routes/trust.ts`). */
@@ -2965,6 +2994,7 @@ export function registerSessionRoutes(
     rewind,
     contextUsage,
     skillDoctor,
+    claudeInstall,
     trustFolder,
     checkTrust,
     mountIds,
@@ -3018,10 +3048,15 @@ export function registerSessionRoutes(
   /** This box's `claude` as it stands at the moment of the call (`commandNow`), else as loaded. */
   const commandOf = (): string | undefined => commandNow?.() ?? commandAtLoad;
 
+  /** Whether this box's own mount runs on the VibeDev account. */
+  const onVibedev = vibedevHostAt(configDir) !== undefined;
+
   // Claude Code updaters, one per box, on globalThis so a second registration in one process reuses
   // them rather than a stale closure (the WATCH_SWEEP pattern in adapter.ts). A headless claude never
   // updates itself; the tick below is the plugin standing in for the CLI's own terminal updater.
   // The two symbol keys are this plugin's own, declared in dsh.ts; nothing else writes them.
+  // On the VibeDev account this box has none: its Claude Code comes with the plugin, and the one the
+  // person installed is theirs to update.
   const g: typeof globalThis & {
     [CLAUDE_UPDATERS]?: Map<string, ClaudeUpdater>;
     [CLAUDE_UPDATE_TICK]?: { timer: ReturnType<typeof setInterval>; tick: () => Promise<void> };
@@ -3088,8 +3123,12 @@ export function registerSessionRoutes(
     }
 
     const boxes = sshBoxesPath ? await readSshBoxes(sshBoxesPath) : [];
-    const keep = new Set([""]);
-    updaterFor("", hostname());
+    const keep = new Set<string>();
+
+    if (!onVibedev) {
+      keep.add("");
+      updaterFor("", hostname());
+    }
 
     for (const b of boxes) {
       keep.add(b.host);
@@ -3650,6 +3689,7 @@ export function registerSessionRoutes(
       updaterFor,
       updaters,
       updatesOff,
+      onVibedev,
       userSettingsPathOf,
       validCwd,
       validDshId,
@@ -3673,6 +3713,7 @@ export function registerSessionRoutes(
       acceptProgramRoutes({ ROUTE_PREFIX, json, readBody, acceptProgram }),
       memoryRoutes({ ROUTE_PREFIX, json }),
       trustRoutes({ ROUTE_PREFIX, json, readBody, trustFolder, checkTrust }),
+      claudeInstallRoutes({ ROUTE_PREFIX, json, claudeInstall }),
       secondOpinionRoutes(routeCtx),
       subagentLimitsRoutes({
         ROUTE_PREFIX,
@@ -3683,6 +3724,7 @@ export function registerSessionRoutes(
             .map(headerOf)
             .flatMap((h) => (h.cwd ? [h.cwd] : [])),
         extraHomes: () => accounts?.localMounts().map((m) => m.home) ?? [],
+        ownHome: onVibedev ? configDir : undefined,
       }),
     ];
 
@@ -4327,6 +4369,10 @@ export function registerSessionRoutes(
                 return json(res, 400, { error: "unknown box" });
               }
 
+              if (loginHost === THIS_BOX && onVibedev) {
+                return json(res, 409, { error: serverText("vibedevLoginHere") });
+              }
+
               // The box runs its own claude by the configured name; this box's resolved absolute
               // path means nothing there (a login on lilly ran /home/<me>/.local/bin/claude).
               return json(
@@ -4398,6 +4444,11 @@ export function registerSessionRoutes(
 
               if (logoutHost !== THIS_BOX && !logoutBoxes.some((b) => b.host === logoutHost)) {
                 return json(res, 400, { error: "unknown box" });
+              }
+
+              // The login this would end is the one of the person's own Claude Code.
+              if (logoutHost === THIS_BOX && onVibedev) {
+                return json(res, 409, { error: serverText("vibedevLoginHere") });
               }
 
               deleteSshToken(dirname(sshBoxesPath), logoutHost);

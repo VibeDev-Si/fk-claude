@@ -7,6 +7,8 @@ import { execFile } from "node:child_process";
 import { authHeaders, authHeadersFrom, STATE_DIR, writeJson } from "./state.js";
 import { errorText, shqCommand, sshArgs } from "./process.js";
 import { cliEnvFor } from "./sessions.js";
+import { serverText } from "./locale.js";
+import { vibedevHostAt } from "./vibedev/host.js";
 import type { PluginContext } from "./dsh.js";
 import z from "@deepseek-ai/schemastery";
 import { readFile } from "node:fs/promises";
@@ -115,6 +117,8 @@ export type UsageReply =
       email?: string | null;
       /** Set only on a 429: ms to wait before the endpoint is worth touching again. */
       retryAfterMs?: number;
+      /** The mount runs on the VibeDev account, which has no Claude plan to show. */
+      vibedev?: true;
     };
 
 /** One driver of the plan-limit usage: the CLI's own name and its percent of the window. */
@@ -990,6 +994,11 @@ export function registerUsageRoute(
 
               const box: { home: string; sshHost?: string; realHome?: string; command?: string } =
                 (provider && boxFor?.(provider)) || { home: defaultHome ?? "" };
+
+              // Neither the person's own login nor the plan behind it is this mount's.
+              if (vibedevHostAt(box.home)) {
+                return send(200, { ok: false, vibedev: true, error: serverText("noPlanUsage") });
+              }
 
               // The real config dir, not the transcript mirror: the mirror links its login back
               // here, and only the real dir can be matched to the macOS Keychain login.

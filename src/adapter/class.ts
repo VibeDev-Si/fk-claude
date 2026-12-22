@@ -1136,6 +1136,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
     if (this.vibedev && !this.needsInstall()) {
       forgetCliProbe("");
+      forgetIdentity();
       await this.relistCliModels();
       this.modelsUpdated();
     }
@@ -1169,11 +1170,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       id: provider,
       name: this.loggedOut
         ? `${this.displayName} (${serverText(
-            this.cliProblem?.kind === "missing"
-              ? "notInstalled"
-              : this.cliProblem?.kind === "broken"
-                ? "cliBroken"
-                : "notLoggedIn",
+            this.vibedev
+              ? "vibedevNotLoggedIn"
+              : this.cliProblem?.kind === "missing"
+                ? "notInstalled"
+                : this.cliProblem?.kind === "broken"
+                  ? "cliBroken"
+                  : "notLoggedIn",
           )})`
         : this.displayName,
     };
@@ -1844,8 +1847,12 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   override async listModels(provider: string) {
     if (this.vibedev) {
       if ((await this.gatewayCatalogSource()) === undefined) {
+        this.setLoggedIn((await this.vibedevMediaAccount())?.signedIn !== false);
+
         throw new Error(await this.gatewayMissing());
       }
+
+      this.setLoggedIn(true);
 
       return this.listedModels(provider);
     }
@@ -5538,6 +5545,11 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   async skillDoctor(sessionId: string): Promise<SkillDoctorReply> {
     const cwd = this.sessionCwd(sessionId) ?? process.cwd();
     const host = boxFor(this.config.sshHost, remoteWorkspaceFor(cwd)?.host);
+
+    if (host === undefined && this.needsInstall()) {
+      return { ok: false, error: serverText("cliInstallNeeded") };
+    }
+
     const cli = await probeCli(execFile, this.commandFor(host), host);
 
     if (!cli.flags) {
@@ -9622,6 +9634,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       }
     };
 
+    const hostLabel = this.hostLabelFor(options.sessionId);
+    const vibedev = this.vibedev !== undefined && hostLabel === undefined;
+
     const tr = new Translator({
       toolActivity: this.config.toolActivity,
       continueAfterLimit: this.config.continueAfterLimit,
@@ -9632,12 +9647,18 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       dshIds: proc.dshIds,
       dshCalls: proc.dshCalls,
       relayed: proc.relayed,
-      hostLabel: this.hostLabelFor(options.sessionId),
+      hostLabel,
       routerOnly,
       settingsKey: prep.settingsKey,
       via: prep.via,
-      // A 5xx or 529 asks the status page once a minute; the note lands on the next retry line.
+      vibedev,
+      // A 5xx or 529 asks the status page once a minute; the note lands on the next retry line. On
+      // the VibeDev account the gateway answered, which Anthropic's page knows nothing of.
       statusNote: () => {
+        if (vibedev) {
+          return "";
+        }
+
         const known = peekStatus();
 
         if (known === undefined) {

@@ -18,6 +18,7 @@ import type {
 } from "../dsh.js";
 import { asToolCallId } from "../dsh.js";
 import { serverText } from "../locale.js";
+import { vibedevFailure } from "../vibedev/failure.js";
 import { errorText } from "../process.js";
 import { isRec, stringOf, isImageRef } from "../decode.js";
 import type {
@@ -205,7 +206,9 @@ const isModelRefusal = (result: ResultFrame): boolean =>
  * names the endpoint that refused it and says logging in will not help, where the login text
  * would send the reader to do exactly that. `via` is the router or gateway the turn went to
  * (`TurnRecord.via`): an error status it answers with is its own, often in its own words and
- * language, and reads as Claude failing unless the failure says who is speaking.
+ * language, and reads as Claude failing unless the failure says who is speaking. `vibedev` is a
+ * turn on the VibeDev account, whose answers are the VibeDev gateway's: no Claude login and no
+ * status page of Anthropic's has to do with them.
  */
 export function finishReason(
   result: ResultFrame,
@@ -213,9 +216,16 @@ export function finishReason(
   routerOnly?: string,
   settingsKey?: SettingsKey,
   via?: string,
+  vibedev = false,
 ): FinishReason {
   if (result.is_error) {
     let message = resultMessage(result);
+
+    if (vibedev) {
+      message = withAcceptProgram(vibedevFailure(message), hostLabel ?? hostname());
+
+      return { kind: "error", failure: { message, code: "PROVIDER_ERROR" } };
+    }
 
     if (routerOnly !== undefined && isModelRefusal(result)) {
       message = serverText("modelNeedsRouter", { model: routerOnly });

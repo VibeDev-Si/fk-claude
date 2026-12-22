@@ -120,6 +120,7 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
 
       if (
         !box.sshHost &&
+        !status.vibedev &&
         (provider === null || provider === DEFAULT_PROVIDER) &&
         sshBoxesPath &&
         readSshToken(dirname(sshBoxesPath), THIS_BOX)

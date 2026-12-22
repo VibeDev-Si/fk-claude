@@ -17,6 +17,7 @@ import { pluginErrorsOf } from "./plugins.js";
 import type { PluginLoadError } from "./plugins.js";
 import { serverIsChinese, serverText } from "./locale.js";
 import type { ServerKey } from "./locale.js";
+import { reportsApiError } from "./vibedev/failure.js";
 import { gateNoteOf } from "./test-gate.js";
 
 // ---------------------------------------------------------------------------
@@ -806,6 +807,8 @@ export class Translator {
   settingsKey: SettingsKey | undefined;
   /** The router this turn goes to, so its refusals are named as the router's: see `finishReason`. */
   via: string | undefined;
+  /** Whether this turn runs on the VibeDev account: see `finishReason`. */
+  vibedev: boolean;
   /** The suffix for a 5xx retry line, from the adapter's cache of Anthropic's status page. */
   statusNote: ((httpStatus: number) => string) | undefined;
   relay: boolean; // dsh tool calls are relayed to dsh's own loop: hide Claude's view of them
@@ -965,6 +968,7 @@ export class Translator {
     routerOnly,
     settingsKey,
     via,
+    vibedev = false,
     statusNote,
   }: {
     toolActivity?: boolean;
@@ -1001,6 +1005,8 @@ export class Translator {
     settingsKey?: SettingsKey;
     /** The router or gateway this turn goes to, when it is not Anthropic. */
     via?: string;
+    /** This turn runs on the VibeDev account, on this box. */
+    vibedev?: boolean;
     /** What to append to a 5xx retry line from the Anthropic status page cache. */
     statusNote?: (httpStatus: number) => string;
   } = {}) {
@@ -1019,6 +1025,7 @@ export class Translator {
     this.routerOnly = routerOnly;
     this.settingsKey = settingsKey;
     this.via = via;
+    this.vibedev = vibedev;
     this.statusNote = statusNote;
     this.relay = relay; // dsh tool calls are relayed to dsh's own loop: hide Claude's view of them
     this.dshIds = dshIds ?? new Set(); // tool_use ids of dsh tools called over the MCP bridge
@@ -1730,6 +1737,16 @@ export class Translator {
           }
         }
 
+        // Claude Code's own report of the error answer that ends this turn: the failure says it in
+        // the words a VibeDev user needs, and would only repeat it.
+        if (
+          this.vibedev &&
+          !event.parent_tool_use_id &&
+          event.message?.content?.some((b) => b.type === "text" && reportsApiError(b.text ?? ""))
+        ) {
+          return [];
+        }
+
         return this.assistant(
           event.message?.content ?? [],
           event.parent_tool_use_id,
@@ -1917,7 +1934,14 @@ export class Translator {
               ? { kind: "error", failure: limit }
               : refused
                 ? { kind: "error", failure: refused }
-                : finishReason(event, this.hostLabel, this.routerOnly, this.settingsKey, this.via),
+                : finishReason(
+                    event,
+                    this.hostLabel,
+                    this.routerOnly,
+                    this.settingsKey,
+                    this.via,
+                    this.vibedev,
+                  ),
         });
 
         return events;

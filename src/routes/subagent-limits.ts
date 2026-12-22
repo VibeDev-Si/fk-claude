@@ -99,14 +99,16 @@ export function pluginsAcross(homes: ReadonlyArray<string>): Array<InstalledPlug
  *  else. Reads this box only; a remote box's subagents get the same hints but are not listed.
  *  `cwds` names the folders dsh has sessions in, whose project servers are offered too.
  *  `extraHomes` names the config dirs of the box's other local mounts (accounts), whose plugins are
- *  listed beside the default home's. */
+ *  listed beside this box's own. `ownHome` is that one when it is a folder of FK Claude's rather
+ *  than the CLI's default. */
 export function subagentLimitsRoutes(
   c: Pick<RouteCtx, "ROUTE_PREFIX" | "json" | "spawnMode"> & {
     cwds: () => Promise<Array<string>>;
     extraHomes?: () => Array<string>;
+    ownHome?: string;
   },
 ): RouteHandler {
-  const { ROUTE_PREFIX, json, spawnMode, cwds } = c;
+  const { ROUTE_PREFIX, json, spawnMode, cwds, ownHome } = c;
 
   return async (req, res, url) => {
     if (req.method !== "GET" || url.pathname !== `${ROUTE_PREFIX}/subagent-limits`) {
@@ -117,15 +119,18 @@ export function subagentLimitsRoutes(
 
     // Where the CLI keeps .claude.json: inside an exported config dir, else beside the home's
     // .claude, the rule the MCP tab's configured list follows.
-    const claudeJson = process.env.CLAUDE_CONFIG_DIR
-      ? join(CLAUDE_HOME, ".claude.json")
-      : join(homedir(), ".claude.json");
+    const home = ownHome ?? CLAUDE_HOME;
+
+    const claudeJson =
+      ownHome !== undefined || process.env.CLAUDE_CONFIG_DIR
+        ? join(home, ".claude.json")
+        : join(homedir(), ".claude.json");
 
     const mode = spawnMode?.info();
 
     const info: SubagentLimitsInfo = {
       servers: await serversFor(folders.slice(0, WORKSPACES_MAX), claudeJson),
-      plugins: pluginsAcross([CLAUDE_HOME, ...(c.extraHomes?.() ?? [])]),
+      plugins: pluginsAcross([home, ...(c.extraHomes?.() ?? [])]),
       // A `spawn: node` or `spawn: dsh` config runs no keeper, so no scope for the slice to hold.
       slices: slicesWork(
         process.platform,

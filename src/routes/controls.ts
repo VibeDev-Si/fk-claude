@@ -89,6 +89,7 @@ export function controlsRoutes(ctx: RouteCtx): RouteHandler {
       terminalSync,
       thinking,
       toolMode,
+      onVibedev,
       updateBoxOf,
       updateHints,
       updaterFor,
@@ -249,7 +250,7 @@ export function controlsRoutes(ctx: RouteCtx): RouteHandler {
           ? { host: hostParam, label: saved?.name ?? hostname() }
           : updateBoxOf(url, sid);
 
-      if (!box) {
+      if (box.host === "" && onVibedev) {
         return json(res, 404, { error: "no updater" });
       }
 

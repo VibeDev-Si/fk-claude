@@ -598,6 +598,13 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
       },
       contextUsage: (sessionId: string) => adapter.ownerFor(sessionId).contextUsage(sessionId),
       skillDoctor: (sessionId: string) => adapter.ownerFor(sessionId).skillDoctor(sessionId),
+      claudeInstall: {
+        status: () => ({ needed: adapter.needsInstall(), ...adapter.vibedev?.program.status() }),
+        start: () =>
+          void adapter
+            .installProgram()
+            .catch((cause: unknown) => adapter.log("warn", `claude install: ${errorText(cause)}`)),
+      },
       trustFolder: (sessionId: string) => adapter.ownerFor(sessionId).trustFolder(sessionId),
       checkTrust: (sessionId: string) => adapter.ownerFor(sessionId).checkTrust(sessionId),
       mountIds: () => [...(g[ADAPTER_CURRENT]?.keys() ?? [])],
