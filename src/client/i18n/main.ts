@@ -594,7 +594,7 @@ export const en = {
   "main.settingsUi.spendAria": "Warn per session at dollars",
   "main.settingsUi.vibedevKeyTitle": "VibeDev API key",
   "main.settingsUi.vibedevKeyDesc":
-    "Optional. When set, FK Claude uses this VibeDev gateway API key (sk-…) instead of the signed-in VibeDev account, so you can test a specific key or channel. Applies to the next Claude process.",
+    "Optional. When set, FK Claude uses this VibeDev gateway API key (sk-…) instead of the signed-in VibeDev account, so you can test a specific key or channel. Applies from your next message.",
   "main.settingsUi.vibedevKeyPlaceholder": "Paste a VibeDev API key (sk-…)",
   "main.settingsUi.vibedevKeyAria": "VibeDev API key",
   "main.settingsUi.vibedevKeySave": "Save key",
@@ -1302,7 +1302,7 @@ export const zh = {
   "main.settingsUi.spendAria": "为每个会话设置美元警告阈值",
   "main.settingsUi.vibedevKeyTitle": "VibeDev API Key",
   "main.settingsUi.vibedevKeyDesc":
-    "可选。填写后 FK Claude 使用这个 VibeDev 网关 API Key（sk-…），不再用当前登录的 VibeDev 账号，方便测试指定的 Key 或渠道。下次启动 Claude 进程时生效。",
+    "可选。填写后 FK Claude 使用这个 VibeDev 网关 API Key（sk-…），不再用当前登录的 VibeDev 账号，方便测试指定的 Key 或渠道。从下一条消息起生效。",
   "main.settingsUi.vibedevKeyPlaceholder": "粘贴 VibeDev API Key（sk-…）",
   "main.settingsUi.vibedevKeyAria": "VibeDev API Key",
   "main.settingsUi.vibedevKeySave": "保存 Key",

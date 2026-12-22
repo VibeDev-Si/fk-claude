@@ -75,7 +75,7 @@ Coming from dsh-oh-my-claude? Remove it first, because the two register the same
 
 It loads without a restart. Reload the page and "FK Claude" appears in the model picker. The first time you pick one of its models, a window offers to install Claude Code for it, about 160 MB to download. Press **Install**, then chat.
 
-**From a terminal**, then restart dsh however you run it (stop `dsh web` and start it again, or quit and reopen the app):
+**From a terminal**, for `dsh web`, which you then stop and start again:
 
 ```sh
 dsh plugin --profile web add @vibedev-si/dsh-cc
