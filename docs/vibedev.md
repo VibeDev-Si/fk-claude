@@ -14,7 +14,11 @@ Everything is in one folder, `~/.vibedev-app/claude-code` in VibeDev (`claude-co
 | `config/` | Its config dir: `settings.json`, transcripts, memory, skills, plugins, MCP servers |
 | `relay.json` | The local address described below, readable only by you |
 
-A Claude Code you installed yourself is neither used nor changed: not the program, not its login, not `~/.claude`, not the `ANTHROPIC_*` and `CLAUDE_*` variables of your shell. One thing is read there, and only if you used dsh-oh-my-claude before: [your old sessions](#coming-from-dsh-oh-my-claude). So your own global memory, skills, MCP servers and settings are not in FK Claude either; add what you want there from the panel. What a project folder brings (`CLAUDE.md`, `.claude/`, `.mcp.json`) is read as usual, but no settings file can name another address or login.
+A Claude Code you installed yourself is neither used nor changed: not the program, not its login, not `~/.claude`, not the `ANTHROPIC_*` and `CLAUDE_*` variables of your shell. So your own global memory, skills, MCP servers and settings are not in FK Claude either; add what you want there from the panel.
+
+The one thing FK Claude reads in `~/.claude` is its conversations. The Restore tab lists them beside its own, and going on with one here copies it into FK Claude's folder first, so yours stays as it was.
+
+What a project folder brings (`CLAUDE.md`, `.claude/`, `.mcp.json`) is read as usual, but no settings file can name another address or login.
 
 The version is pinned. Everyone runs the one the plugin was tested with, and a new one comes with a plugin release.
 

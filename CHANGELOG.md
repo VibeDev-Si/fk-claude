@@ -19,7 +19,7 @@ dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. T
 
 ### Changed
 
-- FK Claude's program, settings, transcripts, memory, skills, plugins and MCP servers are in a folder of their own, `~/.vibedev-app/claude-code`. The Claude Code you installed yourself, its login and `~/.claude` are left alone. The first turn of a session you began with dsh-oh-my-claude copies its transcript over.
+- FK Claude's program, settings, transcripts, memory, skills, plugins and MCP servers are in a folder of their own, `~/.vibedev-app/claude-code`. The Claude Code you installed yourself, its login and `~/.claude` are not changed. The Restore tab still lists the conversations there, and the first turn here of one of them, a session you began with dsh-oh-my-claude included, copies its transcript over.
 - A model with a million-token context uses all of it before the conversation is compacted. Claude Code would compact at 400,000.
 - Claude reads a web page without asking `api.anthropic.com` first whether the site is blocked. That question could not be answered from mainland China, and the page was then not read.
 - The package is `@vibedev-si/dsh-cc` and its row in the profile is `dsh-cc`. It registers the same provider as dsh-oh-my-claude, so only one of the two can be installed.

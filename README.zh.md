@@ -110,7 +110,7 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 
 ## 你能得到什么
 
-其中有些只针对 Claude 登录或你自己装的 Claude Code，用 VibeDev 账号时不会显示：套餐用量（第 8、30、39 条）、Claude Code 更新（第 17 条，新版本随插件一起更新）、第 13 条里的第二个 Claude 登录、第 1 条里的跟随路由，以及第 29 条的 API key 提示。会话保存在 FK Claude 自己的文件夹里，所以不会像第 2、9 条说的那样与终端里的 `claude` 共用。改用[你自己的 Claude Code](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#your-own-claude-code-instead)后，这些全都会恢复。
+其中有些只针对 Claude 登录或你自己装的 Claude Code，用 VibeDev 账号时不会显示：套餐用量（第 8、30、39 条）、Claude Code 更新（第 17 条，新版本随插件一起更新）、第 13 条里的第二个 Claude 登录、第 1 条里的跟随路由，以及第 29 条的 API key 提示。会话保存在 FK Claude 自己的文件夹里，所以终端里的 `claude` 找不到它们（第 2 条）；反过来，你在终端里的会话仍会列出来（第 9 条）。改用[你自己的 Claude Code](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#your-own-claude-code-instead)后，这些全都会恢复。
 
 1. 在 dsh 自己的选择器里使用你的账号可用的全部 Claude 模型。用设置里的开关或插件配置的 `hiddenModels` 隐藏不用的模型。在同一处设置里或用 `customModels` 添加列表里没有的模型，例如本地路由转发到其他模型的名称。菜单会跟随路由：打开 CC Switch 这类路由后列出路由提供的模型，关闭后恢复为 Claude 的模型，无需刷新。SSH 机器跟随它自己的路由，而不是这台电脑的。[Models](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md#models)
 2. 每个 dsh 会话都会续接它的 Claude Code 会话（包括工具历史），在终端里用 `claude --resume <id>` 打开的也是同一个会话。[Sessions](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md#sessions)
@@ -196,7 +196,7 @@ DSH Web 和 DSH Desktop 使用各自的 dsh profile，因此只会重新接上�
 使用 VibeDev 账号时：
 
 - **运行** 它自己的一份官方 Claude Code，在你点击安装时装好；你通过 SSH 添加的主机上的 `claude`；开启测试门禁时，还会运行你保存的测试命令。
-- **读取** 你的 VibeDev 登录信息（通过 VibeDev 插件），并加到发往 VibeDev 网关的每个请求上。它不会去别的地方，连 Claude Code 也拿不到。你自己的 `~/.claude` 不会被动，只有一个例外：在 dsh-oh-my-claude 里开始的会话，会从那里复制一次对话记录。
+- **读取** 你的 VibeDev 登录信息（通过 VibeDev 插件），并加到发往 VibeDev 网关的每个请求上。它不会去别的地方，连 Claude Code 也拿不到。你自己的 `~/.claude` 里，它只读取对话记录，用来显示在恢复标签里，不会改动任何内容：在这里接着聊其中一个会话时，会先复制一份。
 - **写入** `~/.vibedev-app/claude-code/`（程序本身，以及 FK Claude 专用的 Claude Code 设置、对话记录、记忆、技能和 MCP 服务器），并把自己的状态写到 `~/.local/state/dsh-oh-my-claude/`；SSH 主机的登录令牌保存为只有你能读取的文件。它还会修复 dsh 无法再加载的会话日志，同时保留原文件。CLAUDE.md、settings.json、技能和 MCP 服务器只在你从面板编辑时才会改动。
 - **监听** 127.0.0.1 上的一个端口，接收 Claude Code 的请求，只回应带有它事先给出的随机密钥的请求；另外监听一个 Unix socket，供在 dsh 重启期间托管 Claude 的 keeper 使用。插件的 HTTP 路由都在 dsh 自己的服务器里。桌面应用的 Web 服务器对非自身窗口的请求一律返回 403，因此把 dsh 工具交给 Claude 的桥接也在 127.0.0.1 上监听，同样由密钥保护。
 - **访问** VibeDev 网关、`registry.npmmirror.com` 和 `registry.npmjs.org`（下载 Claude Code、检查插件更新）。它不会联系任何 Anthropic 的地址。SSH 只连接你添加的主机。Claude 读取的网页、你添加的插件市场和你配置的 MCP 服务器会直接访问。开启手机通知时，还会发送到你浏览器的推送服务（Apple、Google、Mozilla 或 Microsoft）以及你设置的 webhook 地址。开启第二意见时，一轮改动的文件和提示词会经由 dsh 发给你选择的模型。
