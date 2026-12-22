@@ -55,7 +55,7 @@ pluginsPageOpener()?.();
 
 assert.deepEqual(opened, [PACKAGE_NAME], "opens this plugin's own page");
 
-assert.equal(PACKAGE_NAME, "dsh-oh-my-claude");
+assert.equal(PACKAGE_NAME, "@vibedev-si/dsh-cc");
 
 dispose?.();
 

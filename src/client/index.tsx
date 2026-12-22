@@ -107,7 +107,7 @@ export { glyphOf } from "./tool-folds.js";
 export { stopTurnLine } from "./turn-status.js";
 
 /** The client bundle's name, exported so dsh can identify this plugin. */
-export const name = "dsh-oh-my-claude-client";
+export const name = "dsh-cc-client";
 
 /** Services injected into the client plugin by dsh. */
 export const inject = ["slots", "sessions", "workspaces", "modelDirectories"];
@@ -450,7 +450,7 @@ export function apply(ctx: ClientCtx) {
     );
     // Offers FK Claude's own Claude Code to a session that cannot answer without it.
     ctx.slots.register(
-      { name: "conversation.input.dock", id: "claude-install", order: 40 },
+      { name: "conversation.input.dock", id: "claude-install", order: 50 },
       (props) =>
         props.sessionId ? (
           <ClaudeInstallPrompt key={props.sessionId} sessionId={props.sessionId} ctx={ctx} />

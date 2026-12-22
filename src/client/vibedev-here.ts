@@ -11,8 +11,9 @@ export type InstallReply = { needed: boolean } & Partial<CliStatus>;
 
 /** The last answer, and what happened in this tab since. */
 export type InstallView = InstallReply & {
-  /** The person chose to do it later: a line above the composer takes the window's place. */
-  later: boolean;
+  /** The window is called for: an FK Claude model was picked in this tab, and the window was not put
+   *  away since. Without that a line above the composer says what is missing. */
+  offered: boolean;
   /** The installation this tab followed ended well a moment ago. */
   justDone: boolean;
 };
@@ -24,13 +25,14 @@ const FOLLOW_MS = 700;
 const DONE_MS = 8000;
 
 let view: InstallView | undefined;
+let offered = false; // apart from `view`: a model can be picked before the first answer is in
 let asking: Promise<void> | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const watchers = new Set<() => void>();
 
 /** Replace what the tab shows and tell everything that shows it. */
-function show(next: InstallView): void {
-  view = next;
+function show(next: Omit<InstallView, "offered">): void {
+  view = { ...next, offered };
 
   for (const tell of watchers) {
     tell();
@@ -41,13 +43,13 @@ function show(next: InstallView): void {
 function take(reply: InstallReply): void {
   const justDone = view?.state === "installing" && reply.state === "ready";
 
-  show({ ...reply, later: view?.later ?? false, justDone });
+  show({ ...reply, justDone });
   clearTimeout(timer);
 
   if (reply.state === "installing") {
     timer = setTimeout(() => void askInstall(), FOLLOW_MS);
   } else if (justDone) {
-    timer = setTimeout(() => show({ ...reply, later: false, justDone: false }), DONE_MS);
+    timer = setTimeout(() => show({ ...reply, justDone: false }), DONE_MS);
   }
 }
 
@@ -79,7 +81,6 @@ export async function startInstall(): Promise<void> {
     needed: true,
     state: "installing",
     received: 0,
-    later: view?.later ?? false,
     justDone: false,
   });
 
@@ -90,20 +91,20 @@ export async function startInstall(): Promise<void> {
   }
 }
 
-/** Put the window away until an FK Claude model is picked again (`offerInstall`). A running
- *  installation goes on. */
-export function putInstallOff(): void {
+/** Call for the window or put it away; a running installation goes on either way. */
+function offer(next: boolean): void {
+  offered = next;
+
   if (view) {
-    show({ ...view, later: true });
+    show(view);
   }
 }
 
-/** Offer the installation in its window again. */
-export function offerInstall(): void {
-  if (view?.later) {
-    show({ ...view, later: false });
-  }
-}
+/** Offer the installation in its window, for a person who just picked an FK Claude model. */
+export const offerInstall = (): void => offer(true);
+
+/** Put the window away until an FK Claude model is picked again. */
+export const putInstallOff = (): void => offer(false);
 
 /** Ask once for this tab; the disposer stops following. */
 export function watchInstall(): () => void {

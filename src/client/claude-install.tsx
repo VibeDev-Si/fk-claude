@@ -1,11 +1,15 @@
 // The installation of FK Claude's own Claude Code, where a person meets it: a window when an FK
-// Claude model is picked, a line above the composer once that window was put away, and a notice at
-// the top of Settings → FK Claude.
+// Claude model is picked, a line above the composer the rest of the time, and a notice at the top
+// of Settings → FK Claude.
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import { Button, Modal } from "@deepseek-ai/dsh-client-ui-primitives";
 import { THIS_BOX_PROVIDER } from "./box-colours.js";
+import { isElement, isHTMLElement } from "./dom-guards.js";
 import { t, useLocale } from "./i18n.js";
+import { focusComposer } from "./history-search.js";
 import { LiveNote } from "./live-note.js";
+import { touchScreen } from "./selection-actions.js";
 import { Spark } from "./spark.js";
 import {
   ACCENT,
@@ -39,15 +43,39 @@ const progressText = (install: InstallView): string =>
         : t("vibedev.downloading", { received: mb(install.received), total: mb(install.bytes) })
       : (install.problem ?? "");
 
-/** How much of the download has arrived; full while the program is unpacked. */
+/** How much of the download has arrived; full while the program is unpacked. The native element is
+ *  there to be read out and stays invisible: on a light page the browser draws its empty part black
+ *  beside the accent. */
 function ProgressBar({ install }: { install: InstallView }) {
+  const value = install.received ?? 0;
+  const max = Math.max(1, install.bytes ?? 0);
+
   return (
-    <progress
-      aria-label={t("vibedev.installProgress")}
-      value={install.received ?? 0}
-      max={Math.max(1, install.bytes ?? 0)}
-      style={{ width: "100%", height: 6, accentColor: ACCENT }}
-    />
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: 6,
+        borderRadius: 3,
+        overflow: "hidden",
+        background: T.border,
+      }}
+    >
+      <progress
+        aria-label={t("vibedev.installProgress")}
+        value={value}
+        max={max}
+        style={{ position: "absolute", inset: 0, width: "100%", opacity: 0 }}
+      />
+      <div
+        style={{
+          width: `${Math.min(100, (value / max) * 100)}%`,
+          height: "100%",
+          borderRadius: 3,
+          background: ACCENT,
+        }}
+      />
+    </div>
   );
 }
 
@@ -82,10 +110,47 @@ function InstallText({ install }: { install: InstallView }) {
   );
 }
 
-/** The window. Closing it in any way puts it off; the download it shows goes on. */
+/** Keeps the keyboard in the window `body` is part of, and hands it to the composer at the end. dsh's
+ *  model menu gives the focus back to its own button once a choice went through, which is after this
+ *  window opened: Enter would then open the menu again, behind the window. */
+function useKeptFocus(body: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const back = (event: FocusEvent) => {
+      const window = body.current?.closest('[role="dialog"]');
+
+      // Another dialog or menu that opened since has the keyboard by right.
+      if (!isElement(event.target) || event.target.closest('[role="dialog"], [role="menu"]')) {
+        return;
+      }
+
+      const first = window?.querySelector("[data-modal-autofocus]") ?? window;
+
+      if (isHTMLElement(first)) {
+        first.focus();
+      }
+    };
+
+    document.addEventListener("focusin", back);
+
+    return () => {
+      document.removeEventListener("focusin", back);
+
+      // The menu row the focus came from is gone, so dsh has nothing to give it back to. On a touch
+      // screen it would only bring the keyboard up.
+      if (document.activeElement === document.body && !touchScreen()) {
+        focusComposer();
+      }
+    };
+  }, [body]);
+}
+
+/** The window. Closing it in any way puts it away; the download it shows goes on. */
 function InstallWindow({ install }: { install: InstallView }) {
+  const body = useRef<HTMLDivElement>(null);
   const busy = install.state === "installing";
   const possible = !busy && install.state !== "unsupported";
+
+  useKeptFocus(body);
 
   return (
     <Modal
@@ -111,7 +176,7 @@ function InstallWindow({ install }: { install: InstallView }) {
         </>
       }
     >
-      <div data-omc-install-window="" style={{ display: "grid", gap: 10 }}>
+      <div ref={body} data-omc-install-window="" style={{ display: "grid", gap: 10 }}>
         <InstallText install={install} />
         {busy && <div style={{ color: T.faint, fontSize: 12 }}>{t("vibedev.keepsGoing")}</div>}
       </div>
@@ -119,7 +184,7 @@ function InstallWindow({ install }: { install: InstallView }) {
   );
 }
 
-/** The line above the composer while the window is put away, and for a moment once it is done. */
+/** The line above the composer while there is no window, and for a moment once it is done. */
 function InstallLine({ install }: { install: InstallView }) {
   const text = progressText(install) || t("vibedev.lineMissing");
   const possible = install.state === "missing" || install.state === "failed";
@@ -173,9 +238,9 @@ const modelOf = (ctx: ClientCtx, sessionId: string): string | undefined => {
 };
 
 /**
- * Offers the installation to the open session when it runs on FK Claude: in the window first, and
- * in a line above the composer once the person put the window off. Picking a model brings the window
- * back; a session that merely opens on FK Claude does not. Mount one per session (`key`).
+ * Offers the installation to the open session when it runs on FK Claude: in the window when the
+ * person just picked the model, in a line above the composer when the session merely opens on it or
+ * the window was put away. Mount one per session (`key`).
  */
 export function ClaudeInstallPrompt({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx }) {
   useLocale();
@@ -193,7 +258,9 @@ export function ClaudeInstallPrompt({ sessionId, ctx }: { sessionId: string; ctx
 
   useEffect(() => {
     // From nothing to a model is dsh loading the session, not a choice.
-    if (before.current !== undefined && model !== undefined && before.current !== model) {
+    const chosen = before.current !== undefined && before.current !== model;
+
+    if (chosen && model?.startsWith(`${THIS_BOX_PROVIDER}\n`)) {
       offerInstall();
     }
 
@@ -204,7 +271,7 @@ export function ClaudeInstallPrompt({ sessionId, ctx }: { sessionId: string; ctx
     return null;
   }
 
-  if (install.needed && !install.later) {
+  if (install.needed && install.offered) {
     return <InstallWindow install={install} />;
   }
 

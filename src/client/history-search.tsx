@@ -101,7 +101,8 @@ export const isOpenKey = (e: KeyboardEvent): boolean =>
   e.target.closest("[data-composer-input]") !== null;
 
 /** Puts the keyboard back in dsh's composer once the card closes. */
-const focusComposer = () => document.querySelector<HTMLElement>("[data-composer-input]")?.focus();
+export const focusComposer = () =>
+  document.querySelector<HTMLElement>("[data-composer-input]")?.focus();
 
 /** The window event that opens the history card for the session named in its `detail`: the
  *  Rewind tab's touch-only button, since a phone has no Ctrl+R. */

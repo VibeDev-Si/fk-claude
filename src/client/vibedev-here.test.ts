@@ -1,5 +1,5 @@
 // The tab's one copy of the installation: what it says before the server has, how it follows a
-// running installation to its end, and what putting the window off does and does not change.
+// running installation to its end, and when the window is called for.
 import assert from "node:assert/strict";
 import { scopeLabel } from "./settings.js";
 import {
@@ -79,7 +79,7 @@ assert.deepEqual(calls, ["GET"]);
 
 assert.equal(vibedevHere(), true);
 
-assert.equal(installNow()?.later, false);
+assert.equal(installNow()?.offered, false, "a session that opens on FK Claude calls for no window");
 
 assert.equal(scopeLabel("user", "claude-code"), "FK Claude's settings.json");
 
@@ -91,15 +91,15 @@ assert.equal(
 
 assert.equal(scopeLabel("local", "claude-code"), "settings.local.json");
 
-putInstallOff();
-
-assert.equal(installNow()?.later, true);
-
 offerInstall();
 
-assert.equal(installNow()?.later, false);
+assert.equal(installNow()?.offered, true);
 
-// Started here, put off while it runs, followed to its end.
+await askInstall();
+
+assert.equal(installNow()?.offered, true, "an answer leaves the window as it is");
+
+// Started from the window, which is put away while it runs, and followed to its end.
 answer = { needed: true, state: "installing", bytes: 160, received: 0 };
 
 calls.length = 0;
@@ -120,7 +120,7 @@ await elapse();
 
 assert.equal(installNow()?.received, 80);
 
-assert.equal(installNow()?.later, true, "progress does not bring the window back");
+assert.equal(installNow()?.offered, false, "progress does not bring the window back");
 
 answer = new Error("dsh is restarting");
 

@@ -80,7 +80,7 @@ const EN = {
     "Claude Code could not be saved in {dir} ({code}). Make sure there is 600 MB free, then try again.",
   cliInstallUnsupported: "There is no official Claude Code for this computer ({platform}).",
   cliInstallNeeded:
-    "FK Claude needs its own copy of Claude Code, which is not installed yet. Press Install in the window that opens when you pick an FK Claude model, or under Settings → FK Claude, then send again.",
+    "FK Claude's own Claude Code is not installed yet. Press Install above the composer, or under Settings → FK Claude, then send again.",
   notInstalled: "Claude Code not found",
   cliBroken: "Claude Code cannot start",
   cliBrokenError:
@@ -317,7 +317,7 @@ const ZH = {
   cliInstallDisk: "没能把 Claude Code 保存到 {dir}（{code}）。请确认有 600 MB 可用空间后重试。",
   cliInstallUnsupported: "官方没有适用于这台电脑（{platform}）的 Claude Code。",
   cliInstallNeeded:
-    "FK Claude 还没有装好它自己的 Claude Code。选择 FK Claude 模型时会弹出安装窗口，点“安装”即可；也可以在“设置 → FK Claude”里安装。装好后再重新发送。",
+    "FK Claude 自己的 Claude Code 还没有安装。请点输入框上方的“安装”，或在“设置 → FK Claude”里安装，装好后再重新发送。",
   notInstalled: "未找到 Claude Code",
   cliBroken: "Claude Code 无法启动",
   cliBrokenError:

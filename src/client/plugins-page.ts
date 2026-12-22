@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { ClientCtx } from "./shared.js";
 
 /** The npm name dsh lists this plugin under, which is what `openBundle` looks it up by. */
-export const PACKAGE_NAME = "dsh-oh-my-claude";
+export const PACKAGE_NAME = "@vibedev-si/dsh-cc";
 
 /** Opens this plugin's page in dsh's Plugins panel, or undefined while dsh offers no navigation. */
 type Opener = (() => void) | undefined;
