@@ -58,19 +58,24 @@ const EN = {
   vibedevLoggedOut:
     "not logged in to VibeDev. Sign in to your VibeDev account; FK Claude loads its models after sign-in.",
   relayNoAccount: "The VibeDev account plugin is not ready yet. Try again in a moment.",
-  relaySignedOut: "You are signed out of VibeDev. Sign in to your VibeDev account, then send again.",
-  relayNoToken: "Your VibeDev sign-in could not be renewed just now. Check the network and try again.",
+  relaySignedOut:
+    "You are signed out of VibeDev. Sign in to your VibeDev account, then send again.",
+  relayNoToken:
+    "Your VibeDev sign-in could not be renewed just now. Check the network and try again.",
   relayKeyRefused:
     "The VibeDev gateway refused the key you saved. Replace or clear it under Settings → FK Claude.",
   relayLoginRefused:
     "The VibeDev gateway refused your sign-in. Sign out of VibeDev, sign in again, then send again.",
-  relayUnreachable: "The VibeDev gateway cannot be reached ({code}). Check the network and try again.",
+  relayUnreachable:
+    "The VibeDev gateway cannot be reached ({code}). Check the network and try again.",
   cliInstallNetwork: "The download did not finish ({code}). Check the network and try again.",
   cliInstallChecksum:
     "The downloaded file is not the official one ({code}), so it was thrown away. Try again.",
   cliInstallDisk:
     "Claude Code could not be saved in {dir} ({code}). Make sure there is 600 MB free, then try again.",
   cliInstallUnsupported: "There is no official Claude Code for this computer ({platform}).",
+  cliInstallNeeded:
+    "FK Claude needs its own copy of Claude Code, which is not installed yet. Press Install in the window that opens when you pick an FK Claude model, or under Settings → FK Claude, then send again.",
   notInstalled: "Claude Code not found",
   cliBroken: "Claude Code cannot start",
   cliBrokenError:
@@ -301,6 +306,8 @@ const ZH = {
   cliInstallChecksum: "下载到的文件和官方文件不一致（{code}），已经丢弃。请重试。",
   cliInstallDisk: "没能把 Claude Code 保存到 {dir}（{code}）。请确认有 600 MB 可用空间后重试。",
   cliInstallUnsupported: "官方没有适用于这台电脑（{platform}）的 Claude Code。",
+  cliInstallNeeded:
+    "FK Claude 还没有装好它自己的 Claude Code。选择 FK Claude 模型时会弹出安装窗口，点“安装”即可；也可以在“设置 → FK Claude”里安装。装好后再重新发送。",
   notInstalled: "未找到 Claude Code",
   cliBroken: "Claude Code 无法启动",
   cliBrokenError:

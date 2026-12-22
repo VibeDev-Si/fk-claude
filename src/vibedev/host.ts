@@ -7,6 +7,8 @@ import { copyFile, cp, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CHILD_ENV, SECURE_STORAGE_ENV } from "../process.js";
 import { CLAUDE_HOME, isTestRun, STATE_DIR } from "../state.js";
+import { claudeProgram } from "./cli-install.js";
+import type { ClaudeProgram } from "./cli-install.js";
 import { startRelay } from "./relay.js";
 import type { RelayAddress, RelayUpstream } from "./relay.js";
 
@@ -56,10 +58,13 @@ function noProxy(env: NodeJS.ProcessEnv): string | undefined {
   return [...new Set([...listed.filter(Boolean), ...LOOPBACK])].join(",");
 }
 
-/** The folders, the relay and the environment of the mount that runs on the VibeDev account. */
+/** The program, the folders, the relay and the environment of the mount that runs on the VibeDev
+ *  account. */
 export class VibedevHost {
   /** Claude Code's config dir here: settings, transcripts, plugins and skills of FK Claude alone. */
   readonly configDir: string;
+  /** FK Claude's own copy of Claude Code, whether or not it is installed yet. */
+  readonly program: ClaudeProgram;
   private readonly root: string;
   private upstream: RelayUpstream | undefined;
   private opening: Promise<RelayAddress> | undefined;
@@ -69,6 +74,7 @@ export class VibedevHost {
   constructor(root: string) {
     this.root = root;
     this.configDir = join(root, "config");
+    this.program = claudeProgram(root);
   }
 
   /** Give the relay its account and start it, without waiting: a Claude process kept alive across

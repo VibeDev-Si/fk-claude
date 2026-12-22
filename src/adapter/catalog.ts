@@ -384,14 +384,17 @@ export function gatewayModelsUrl(baseUrl: string): string {
   return root.endsWith("/v1") ? `${root}/models` : `${root}/v1/models`;
 }
 
-/** Cache of one gateway Models API read, per base URL and auth headers. */
-const gatewayCatalogs = new Map<string, { at: number; models: Array<ReturnType<typeof M>> }>();
+/** Gateway Models API reads, per base URL and auth headers, each good until its time is up. */
+const gatewayCatalogs = new Map<string, { until: number; models: Array<ReturnType<typeof M>> }>();
 const gatewayCatalogReads = new Map<string, Promise<boolean>>();
 
+/** How long a failed or empty read is kept: a bad gateway does not cost every listing a five-second
+ *  timeout, and one that was gone for a moment is asked again soon. */
+const GATEWAY_RETRY_MS = 60_000;
+
 /**
- * Read a gateway's `/v1/models` and make its Claude rows the catalog for resolveModelInfo. A
- * failed or empty read is cached for the TTL too, so a bad gateway does not cost every listing a
- * five-second timeout. The returned boolean says whether `catalog` now holds gateway rows.
+ * Read a gateway's `/v1/models` and make its Claude rows the catalog for resolveModelInfo. The
+ * returned boolean says whether `catalog` now holds this gateway's rows.
  */
 async function refreshGatewayCatalog(
   fetchImpl: typeof fetch,
@@ -400,7 +403,7 @@ async function refreshGatewayCatalog(
   const key = `${source.baseUrl}\n${JSON.stringify(source.headers)}`;
   const cached = gatewayCatalogs.get(key);
 
-  if (cached !== undefined) {
+  if (cached !== undefined && Date.now() < cached.until) {
     if (cached.models.length > 0) {
       catalog = { at: Date.now(), models: cached.models };
 
@@ -479,7 +482,7 @@ async function refreshGatewayCatalog(
         return false;
       }
 
-      gatewayCatalogs.set(key, { at: Date.now(), models });
+      gatewayCatalogs.set(key, { until: Date.now() + CATALOG_TTL_MS, models });
       catalog = { at: Date.now(), models };
 
       return true;
@@ -494,7 +497,7 @@ async function refreshGatewayCatalog(
   const ok = await read;
 
   if (!ok) {
-    gatewayCatalogs.set(key, { at: Date.now(), models: [] });
+    gatewayCatalogs.set(key, { until: Date.now() + GATEWAY_RETRY_MS, models: [] });
   }
 
   return ok;
@@ -1086,18 +1089,27 @@ export async function catalogNow(
   return mergeCatalog(cli, catalog.models, picker, route);
 }
 
-/** Serves the model catalog from cache, fetching Anthropic's API when the cache is stale, and
- *  keeps the last good catalog on any failure so the picker never goes empty. */
+/**
+ * Serves the model catalog from cache, fetching Anthropic's API when the cache is stale, and
+ * keeps the last good catalog on any failure so the picker never goes empty. `gatewayOnly` is a
+ * mount whose models only a gateway can name: Anthropic is then never asked, since its API answers
+ * for another login (the person's own Claude Code's), and while the gateway does not answer the
+ * last catalog stands whole. The lineup of the CLI would drop the models it calls old from it, and
+ * the client moves an idle session off a model that left the list.
+ */
 export async function getCatalog(
   fetchImpl = fetch,
   cli: Array<CliModel> = [],
   picker?: PickerSettings,
   route?: RouteFilter,
   source?: GatewayCatalogSource,
+  gatewayOnly = false,
 ) {
   await Promise.all([seedFromDisk(), seedLiveWindows()]);
 
-  if (source !== undefined && (await refreshGatewayCatalog(fetchImpl, source))) {
+  const read = source !== undefined && (await refreshGatewayCatalog(fetchImpl, source));
+
+  if (read || gatewayOnly) {
     return mergeCatalog(cli, catalog.models, picker, route, true);
   }
 

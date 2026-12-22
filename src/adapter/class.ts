@@ -24,12 +24,14 @@ import {
 import type {
   ContentBlock,
   GenerateOptions,
+  LlmModelInfo,
   LlmResolvedModelInfo,
   StreamChunk,
   MessageSource,
 } from "@deepseek-ai/dsh-llm";
 import { repairStoredTurns } from "../turn-repair.js";
 import { firstPartyKnown, firstPartyMode, wantsFirstParty } from "../first-party.js";
+import type { FirstPartyProbe } from "../first-party.js";
 import { readCompactSummary } from "../compact-summary.js";
 import { CONTEXT_SIZE_KEYS, contextDrops } from "../context-sources.js";
 import type { ContextSizes, ContextSource } from "../context-sources.js";
@@ -42,7 +44,7 @@ import {
   readPickerSettings,
   settingsEnvAt,
 } from "../sessions.js";
-import type { PickerRow } from "../sessions.js";
+import type { PickerRow, PickerSettings } from "../sessions.js";
 import { hub } from "../events.js";
 import type { OmcEvent } from "../events.js";
 import { gateHookFor } from "./test-gate.js";
@@ -211,6 +213,8 @@ import {
 } from "../hold.js";
 import type { HoldRecord } from "../hold.js";
 import { dropHold, isCliHome, loadHolds, saveHold, secureStorageDir } from "../state.js";
+import { FULL_WINDOW } from "../vibedev/host.js";
+import type { VibedevHost } from "../vibedev/host.js";
 import { readVibedevApiKey } from "../vibedev-key.js";
 import { knownRefusal } from "../session-repair.js";
 import { healLog, rawLogPath } from "../session-heal.js";
@@ -390,6 +394,7 @@ import {
   modeForAccess,
   permissionModeFor,
   defaultModesFor,
+  forgetCliProbe,
   probeCli,
   renameTitle,
   rowsSupported,
@@ -652,6 +657,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   configuredCommand: string;
   providerId: string;
   displayName: string;
+  /** Set on the mount that runs on the VibeDev account: its own Claude Code program and config folder,
+   *  and the relay that puts the account's login on each request. */
+  readonly vibedev: VibedevHost | undefined;
   /** The host account credential the current gateway env uses, so a 401 can release it. */
   private hostGatewayCredential: { token: string; reject: () => Promise<void> } | undefined;
   /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
@@ -664,10 +672,11 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
    *  prepare takes the subagent slice from here (`keeperSlice`). Empty, so no slice, before then. */
   boxHintsSeen: Record<string, boolean | number> = {};
-  /** Attach the mounted context and config, then load every persisted store (permission modes, tool modes, terminal sync, turn records, asides, starters and limit waits) so a resumed adapter reads as it left off. */
-  constructor(ctx: PluginContext, config: Schemastery.TypeT<typeof Config>) {
+  /** Attach the mounted context and config, then load every persisted store (permission modes, tool modes, terminal sync, turn records, asides, starters and limit waits) so a resumed adapter reads as it left off. With `vibedev` the mount runs on the VibeDev account instead of a Claude login. */
+  constructor(ctx: PluginContext, config: Schemastery.TypeT<typeof Config>, vibedev?: VibedevHost) {
     super();
     this.mountedCtx = ctx;
+    this.vibedev = vibedev;
     // The probe answers `ok: false` with a reason rather than throwing, and the catch keeps the
     // inline fallback on any dsh where that stops being true.
     restoreQuietly(async () => {
@@ -680,6 +689,12 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     // `?.`: the suite's fake contexts have no `get`; dsh always provides one.
     this.keeperOwner = keeperOwner(ctx.get?.("profileContext"));
     config = localConfig(config);
+
+    // A program someone names is used; the default is FK Claude's own copy, whatever is on PATH.
+    if (vibedev && this.configuredCommand === "claude") {
+      config.command = vibedev.program.path;
+    }
+
     this.config = config;
     this.providerId = config.providerId;
 
@@ -690,7 +705,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       );
     }
 
-    this.realClaudeHome = resolveClaudeHome(config.configDir);
+    this.realClaudeHome = vibedev?.configDir ?? resolveClaudeHome(config.configDir);
     this.claudeHome = this.realClaudeHome;
     this.redact = config.redactSecrets ? buildRedactor(process.env) : undefined;
     this.displayName =
@@ -701,6 +716,12 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     this.settingsNs = `llm-${this.providerId}`;
     this.stateDir = stateDir(this.providerId);
     this.cliSeed = this.seedCliModels();
+    vibedev?.connect({
+      origin: () => this.vibedevGatewayOrigin(),
+      credential: (origin) => this.hostAccountGatewayCredential(origin),
+      signedIn: async () => (await this.vibedevMediaAccount())?.signedIn === true,
+      log: (level, msg) => this.log(level, msg),
+    });
 
     if (this.providerId === "claude-code") {
       void this.carryHides();
@@ -709,8 +730,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     // With the switch on the CLI runs against the mirror, so `claudeHome`, the path every read in
     // this plugin resolves against, is the mirror too: its settings and login are the real files,
     // read through their links, and only `projects/` is the plugin's own. It needs `stateDir`,
-    // which is why it lands here rather than beside `realClaudeHome`.
-    if (config.ownTranscripts) {
+    // which is why it lands here rather than beside `realClaudeHome`. A mount on the VibeDev
+    // account has a folder of its own already.
+    if (config.ownTranscripts && !vibedev) {
       this.claudeHome = buildMirror(
         this.realClaudeHome,
         join(this.stateDir, "claude-home"),
@@ -1097,6 +1119,28 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     return host ? this.configuredCommand : this.config.command;
   }
 
+  /** Whether this mount's turns wait for FK Claude's own Claude Code to be installed. Never with a
+   *  `command` someone named: that program is theirs to put there. */
+  needsInstall(): boolean {
+    return (
+      this.vibedev !== undefined &&
+      this.config.command === this.vibedev.program.path &&
+      this.vibedev.program.status().state !== "ready"
+    );
+  }
+
+  /** Put FK Claude's own Claude Code in place, then list the models again with what it knows of
+   *  them. Settles when the installation has ended, however it ended: `program.status()` says. */
+  async installProgram(): Promise<void> {
+    await this.vibedev?.program.install();
+
+    if (this.vibedev && !this.needsInstall()) {
+      forgetCliProbe("");
+      await this.relistCliModels();
+      this.modelsUpdated();
+    }
+  }
+
   /** "(not logged in)" after the provider name while the box's claude has no login: dsh copies the
    *  name at registration, so the route is registered again under the new one. Fed by the mount-time
    *  probe and by every login probe the panel runs, so the picker names a dead box at a glance.
@@ -1147,10 +1191,18 @@ export class ClaudeCodeAdapter extends LlmAdapter {
    * the user's, so a session can be pointed somewhere other than the box says (owner,
    * 2026-11-10: a proxy's address in the home folder's `settings.local.json` kept every
    * session opened there off the router that `settings.json` named).
+   * On the VibeDev account it is the relay and nothing else: no file and no exported variable has a
+   * say over where that Claude Code goes (`VibedevHost.childEnv`).
    */
   private async claudeEnv(cwd?: string): Promise<Record<string, string | undefined>> {
     if (this.config.sshHost) {
       return {};
+    }
+
+    if (this.vibedev) {
+      const relay = await this.vibedev.ready();
+
+      return { ANTHROPIC_BASE_URL: relay.baseUrl, ANTHROPIC_AUTH_TOKEN: relay.key };
     }
 
     const env = { ...process.env, ...(await this.settingsEnv(cwd)).env };
@@ -1360,8 +1412,25 @@ export class ClaudeCodeAdapter extends LlmAdapter {
    * The Models API the configured gateway offers, when this mount does not talk to Anthropic
    * directly. The same `claudeEnv` the CLI sees decides it: `ANTHROPIC_BASE_URL` is the gateway and
    * the token is the account's. `proxyBaseUrl` returns undefined for api.anthropic.com itself.
+   * On the VibeDev account the gateway is asked itself: the relay serves Claude's requests only.
+   * Undefined there means that it cannot be asked just now (`gatewayMissing`).
    */
   private async gatewayCatalogSource(): Promise<GatewayCatalogSource | undefined> {
+    if (this.vibedev) {
+      const origin = this.vibedevGatewayOrigin();
+
+      const account =
+        origin === undefined ? undefined : await this.hostAccountGatewayCredential(origin);
+
+      return origin === undefined || account === undefined
+        ? undefined
+        : {
+            baseUrl: origin,
+            headers: { Authorization: `Bearer ${account.token}` },
+            reject: account.reject,
+          };
+    }
+
     const env = await this.claudeEnv();
 
     if (routeEnvIn(env).cloud) {
@@ -1397,6 +1466,42 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     return apiKey ? { baseUrl, headers: { "x-api-key": apiKey } } : undefined;
   }
 
+  /** Why the VibeDev gateway cannot be asked just now, for a person: the account plugin is not
+   *  mounted yet, nobody is signed in, or the login could not be renewed this moment. */
+  private async gatewayMissing(): Promise<string> {
+    if (this.vibedevGatewayOrigin() === undefined) {
+      return serverText("relayNoAccount");
+    }
+
+    return (await this.vibedevMediaAccount())?.signedIn === true
+      ? serverText("relayNoToken")
+      : serverText("vibedevLoggedOut");
+  }
+
+  /** `getCatalog` for this mount: its CLI's lineup, and the gateway it lists from, if any. On the
+   *  VibeDev account no other service is asked in the gateway's place. */
+  private async catalogOf(picker?: PickerSettings, route?: RouteFilter) {
+    const source = await this.gatewayCatalogSource();
+
+    return getCatalog(undefined, this.cliModels, picker, route, source, this.vibedev !== undefined);
+  }
+
+  /** `detectFirstParty` for this mount's address. The relay is not asked: what it passes on goes to
+   *  Claude, and it answers nobody but Claude Code. */
+  private async reachesAnthropic(baseUrl: string | undefined): Promise<FirstPartyProbe> {
+    return this.vibedev ? true : detectFirstParty(baseUrl);
+  }
+
+  /** Whether Claude Code is told that its address is Anthropic's (`FIRST_PARTY_FLAG`). On the VibeDev
+   *  account it always is, or it would treat a model with a million tokens as one with 200,000;
+   *  the Settings switch is about a proxy of the person's own. */
+  private assumesFirstParty(
+    hints: Record<string, boolean | number>,
+    forwards: FirstPartyProbe,
+  ): boolean {
+    return this.vibedev !== undefined || wantsFirstParty(hints, forwards);
+  }
+
   /** The settings files' `env` for this mount, or for a session in `cwd`, with the scope that
    *  set each variable (`settingsEnvAt`). Nothing for an ssh box. */
   private async settingsEnv(cwd?: string): ReturnType<typeof settingsEnvAt> {
@@ -1416,6 +1521,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
    * files, which is how a router's key ends up at somebody else's endpoint.
    */
   private async settingsKey(cwd?: string): Promise<SettingsKey | undefined> {
+    if (this.vibedev) {
+      return undefined;
+    }
+
     const { env, from } = await this.settingsEnv(cwd);
     const keyFrom = from.ANTHROPIC_AUTH_TOKEN ?? from.ANTHROPIC_API_KEY;
 
@@ -1505,9 +1614,14 @@ export class ClaudeCodeAdapter extends LlmAdapter {
    * Where this mount's traffic goes right now. Never waits on the endpoint: it answers from what
    * is kept and, when that is missing or old, asks behind the caller and lists again if the
    * answer moved (`routeChanged`). Also arms the watch on the settings files, here rather than
-   * in the constructor because dsh builds adapters it never lists from.
+   * in the constructor because dsh builds adapters it never lists from. The VibeDev account always
+   * reaches Claude, and no file can change that, so there is nothing to ask or watch.
    */
   async route(): Promise<Route> {
+    if (this.vibedev) {
+      return { state: "direct" };
+    }
+
     // An ssh box answers for itself (`box-route.ts`), and is `unknown` until it has: its files
     // cannot be watched from here, so its answer is asked again as it ages instead.
     if (this.config.sshHost) {
@@ -1574,10 +1688,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     const settings = await this.settingsEnv(cwd);
-    const env = { ...process.env, ...settings.env };
+    // On the VibeDev account the exported variables do not reach Claude Code, and the window its
+    // own settings start with is nobody's choice.
+    const env = this.vibedev ? settings.env : { ...process.env, ...settings.env };
+    const untouched = this.vibedev !== undefined && settings.autoCompactWindow === FULL_WINDOW;
 
     if (
-      settings.autoCompactWindow !== undefined ||
+      (settings.autoCompactWindow !== undefined && !untouched) ||
       env.CLAUDE_CODE_AUTO_COMPACT_WINDOW !== undefined ||
       env.CLAUDE_CODE_MAX_CONTEXT_TOKENS !== undefined
     ) {
@@ -1721,8 +1838,18 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
   /** A box without a login lists nothing: dsh's catalog drops a provider whose listing throws into
    *  its "could not load" row with a Retry, which is the honest picker for a box no turn can use.
-   *  The row names the fix; Retry after the login brings the models back. */
+   *  The row names the fix; Retry after the login brings the models back. On the VibeDev account
+   *  the login is VibeDev's, and a Claude Code that is not installed yet hides nothing: picking a
+   *  model is what offers to install it. */
   override async listModels(provider: string) {
+    if (this.vibedev) {
+      if ((await this.gatewayCatalogSource()) === undefined) {
+        throw new Error(await this.gatewayMissing());
+      }
+
+      return this.listedModels(provider);
+    }
+
     // A box named logged out asks its CLI again before refusing: a login made in a terminal there
     // would otherwise stay hidden until Settings was opened or dsh restarted, and the picker's
     // Retry would keep answering from a stale flag. One `claude auth status` per open while out.
@@ -1777,16 +1904,14 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       );
     }
 
+    return this.listedModels(provider);
+  }
+
+  /** The rows a mount with a login lists. */
+  private async listedModels(provider: string): Promise<Array<LlmModelInfo>> {
     await this.cliSeed;
     await this.probeCliModels();
-
-    const models = await getCatalog(
-      undefined,
-      this.cliModels,
-      await this.pickerSettings(),
-      await this.routeFilter(),
-      await this.gatewayCatalogSource(),
-    );
+    const models = await this.catalogOf(await this.pickerSettings(), await this.routeFilter());
 
     return withoutHiddenModels(models, await this.hiddenModelIds()).map((m) =>
       modelInfo(provider, m),
@@ -1861,13 +1986,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   async pickerModels(): Promise<Array<PickerRow>> {
     await this.cliSeed;
     const picker = await this.pickerSettings();
-    const source = await this.gatewayCatalogSource();
-    const models = await getCatalog(undefined, this.cliModels, picker, undefined, source);
+    const models = await this.catalogOf(picker);
 
     const routed = new Set(
-      (await getCatalog(undefined, this.cliModels, picker, await this.routeFilter(), source)).map(
-        (m) => m.id,
-      ),
+      (await this.catalogOf(picker, await this.routeFilter())).map((m) => m.id),
     );
 
     const shown = new Set(
@@ -1953,7 +2075,8 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       this.rejectGatewayCredential();
     }
 
-    if (!isLoginFailure(result)) {
+    // On the VibeDev account no turn ends for want of a Claude login, and the card offers one.
+    if (this.vibedev || !isLoginFailure(result)) {
       if (!result.is_error) {
         this.loginNeeded.delete(sessionId);
         this.acceptNeeded.delete(sessionId);
@@ -2349,14 +2472,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     // the allowlist excludes keeps resolving it, as the terminal does.
     const rows = picker && { ...picker, availableModels: undefined, replaceBuiltInOptions: false };
     // No route either: a session on a model the route filter leaves out keeps resolving it.
-
-    const models = await getCatalog(
-      undefined,
-      this.cliModels,
-      rows,
-      undefined,
-      await this.gatewayCatalogSource(),
-    );
+    const models = await this.catalogOf(rows);
 
     const cap = picker?.modelEffortCaps?.[model] ?? picker?.maxEffortLevel;
 
@@ -2380,15 +2496,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     const picker = await mount.pickerSettings();
     const rows = picker && { ...picker, availableModels: undefined, replaceBuiltInOptions: false };
 
-    return (
-      await getCatalog(
-        undefined,
-        mount.cliModels,
-        rows,
-        undefined,
-        await mount.gatewayCatalogSource(),
-      )
-    ).map((m) => ({ id: m.id, name: m.name }));
+    return (await mount.catalogOf(rows)).map((m) => ({ id: m.id, name: m.name }));
   }
 
   /** Get the effective permission mode for a session, checking for an override first. */
@@ -2546,6 +2654,17 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     return out;
   }
 
+  /** On the VibeDev account, bring a session's Claude transcript over from `~/.claude`, where FK
+   *  Claude kept it before it had a folder of its own, or where a terminal wrote the session that
+   *  was opened here. A copy that fails is logged, and the session goes on from dsh's own log. */
+  private async importTranscripts(cwd: string, sessionId: string): Promise<void> {
+    for (const id of this.vibedev ? [sessionId, claudeSessionId(sessionId)] : []) {
+      await this.vibedev
+        ?.importTranscript(projectDirName(cwd), id)
+        .catch((cause: unknown) => this.log("warn", `transcript import: ${errorText(cause)}`));
+    }
+  }
+
   /** A dsh fork of a Claude session becomes a Claude fork: the parent's transcript is copied under
    *  the new id, cut at the forked turn. True when a copy was made. */
   async forkTranscript(
@@ -2568,6 +2687,8 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     const parentCwd = this.sessionCwd(parentId) ?? cwd;
+
+    await this.importTranscripts(parentCwd, parentId);
 
     const parentClaude = (await claudeSessionExists(this.claudeHome, parentCwd, parentId))
       ? parentId
@@ -2739,6 +2860,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       });
     }
 
+    if (targetHost === undefined && this.needsInstall()) {
+      throw LlmError.fromFailure({
+        message: serverText("cliInstallNeeded"),
+        code: "PROVIDER_ERROR",
+      });
+    }
+
     const cli = await probeCli(execFile, this.commandFor(targetHost), targetHost);
 
     if (!this.loggedVersion) {
@@ -2768,6 +2896,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     if (!options.purpose && this.config.resume && options.sessionId && !temporary) {
+      if (targetHost === undefined && !refused) {
+        await this.importTranscripts(cwd, options.sessionId);
+      }
+
       // A dsh session opened from a Claude Code transcript carries the Claude id itself.
       const own = await claudeSessionExists(this.claudeHome, cwd, options.sessionId);
       const id = own ? options.sessionId : claudeSessionId(options.sessionId);
@@ -2833,8 +2965,8 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
     const settingsAt = untrusted ? undefined : here;
     const inForce = routeEnvIn(await this.claudeEnv(settingsAt)).baseUrl;
-    const forwards = await detectFirstParty(inForce);
-    this.proxyFirstParty = wantsFirstParty(hints, forwards);
+    const forwards = await this.reachesAnthropic(inForce);
+    this.proxyFirstParty = this.assumesFirstParty(hints, forwards);
     const settingsKey = here === undefined ? undefined : await this.settingsKey(settingsAt);
     // Answered by something that is not Anthropic: the turn is tagged, so its record is kept
     // apart from Claude's in everything that adds up money (`TurnRecord.via`). Only when the
@@ -3147,8 +3279,11 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   readonly bridged = new Map<string, () => void>();
   /** Whether this box's Claude Code is proven to talk to a router right now, for a spawn that has
    *  no prepared turn to read it from (the lineup probe, the skill doctor, a one-shot). False when
-   *  the route cannot be read, which is the same as before the panel login was ever withheld. */
+   *  the route cannot be read, which is the same as before the panel login was ever withheld. On
+   *  the VibeDev account it waits for the relay, whose address such a spawn is given. */
   private async boxRouted(): Promise<boolean> {
+    await this.vibedev?.ready();
+
     return (await this.route().catch((): Route => ({ state: "unknown" }))).state === "routed";
   }
 
@@ -4483,9 +4618,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
    * through `refreshCliModels`, so it is decoded, cached and written to disk like a session's.
    * Never on an ssh box, whose first session process is asked as before. Waits at most
    * `LINEUP_PROBE_WAIT_MS`; a CLI that is missing, logged out or slow leaves the listing as it was.
+   * FK Claude's own program is not asked for before it is installed; that asks it (`installed`).
    */
   async probeCliModels(): Promise<void> {
-    if (this.cliModels.length > 0 || this.config.sshHost) {
+    if (this.cliModels.length > 0 || this.config.sshHost || this.needsInstall()) {
       return;
     }
 
@@ -4511,9 +4647,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       // without, and `proxyFirstParty` is otherwise only as fresh as the last turn (false at
       // boot). Without this the menu would change shape each time the probe ran.
       const hints = await readHints(join(this.stateDir, "hints.json"));
-      this.proxyFirstParty = wantsFirstParty(
+      this.proxyFirstParty = this.assumesFirstParty(
         hints,
-        await detectFirstParty(routeEnvIn(await this.claudeEnv()).baseUrl),
+        await this.reachesAnthropic(routeEnvIn(await this.claudeEnv()).baseUrl),
       );
       proc = new ClaudeProcess({
         args: LINEUP_PROBE_ARGS,
@@ -4584,15 +4720,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
   /** Get the current model catalog for advisor selection. */
   async getAdvisorModels(): Promise<Array<{ id: string; name: string }>> {
-    const models = await getCatalog(
-      fetch,
-      this.cliModels,
-      undefined,
-      undefined,
-      await this.gatewayCatalogSource(),
-    );
-
-    return models.map((m) => ({ id: m.id, name: m.name }));
+    return (await this.catalogOf()).map((m) => ({ id: m.id, name: m.name }));
   }
 
   /** The MCP servers of a session's live process (`mcp_status`). */
@@ -5714,7 +5842,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       // here, not from `proxyFirstParty`, which only refreshes when some session starts a turn.
       const hints = await readHints(join(this.stateDir, "hints.json"));
 
-      if (wantsFirstParty(hints, await detectFirstParty(inForce))) {
+      if (this.assumesFirstParty(hints, await this.reachesAnthropic(inForce))) {
         usage.followsNext = true;
       }
     }
@@ -6465,7 +6593,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
   /**
    * What this instance adds to a local Claude's environment: its config dir when it has one, and
    * this box's panel login as CLAUDE_CODE_OAUTH_TOKEN for the default instance. A second instance
-   * keeps its own login, which is what a second instance is for.
+   * keeps its own login, which is what a second instance is for. On the VibeDev account it is the
+   * whole of `VibedevHost.childEnv` instead, and no Claude login. Throws there before the relay is
+   * up; every spawn has waited for it (`claudeEnv`, `boxRouted`).
    */
   localEnvOverride(
     firstParty = this.proxyFirstParty,
@@ -6473,13 +6603,17 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     routed = false,
     isolate = this.config.isolate,
   ): Record<string, string> | undefined {
-    const over: Record<string, string> = {};
+    const over: Record<string, string> = { ...this.vibedev?.childEnv() };
 
     // Only a dir the CLI would not pick by itself (cliEnvFor's rule). Handed even `~/.claude`, the
     // CLI looks for its macOS Keychain login under `Claude Code-credentials-<hash>`, misses the
     // plain entry `claude auth login` wrote, and every turn ends "Not logged in" while Boxes,
     // reading the plain entry, shows the box logged in (#328).
-    if ((this.config.configDir || this.config.ownTranscripts) && !isCliHome(this.claudeHome)) {
+    if (
+      !this.vibedev &&
+      (this.config.configDir || this.config.ownTranscripts) &&
+      !isCliHome(this.claudeHome)
+    ) {
       over.CLAUDE_CONFIG_DIR = this.claudeHome;
 
       // The mirror links the real dir's files, but a Keychain login has no file to link: point
@@ -6490,7 +6624,10 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       }
     }
 
-    const token = this.providerId === "claude-code" ? readSshToken(STATE_DIR, THIS_BOX) : undefined;
+    const token =
+      this.providerId === "claude-code" && !this.vibedev
+        ? readSshToken(STATE_DIR, THIS_BOX)
+        : undefined;
 
     // Not to a router: the token is the Claude account's, and an endpoint that is not Anthropic
     // has no business holding it. The CLI falls back to whatever the router's settings give it.
@@ -10499,8 +10636,12 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       return;
     }
 
-    const reply = await probe(fetch, this.config.configDir ? this.claudeHome : undefined);
-    const until = stillLimitedUntil(reply);
+    // Not on the VibeDev account: the plan asked about is that of a Claude login.
+    const reply = this.vibedev
+      ? undefined
+      : await probe(fetch, this.config.configDir ? this.claudeHome : undefined);
+
+    const until = reply && stillLimitedUntil(reply);
 
     if (until !== undefined) {
       await trace(log, `limit wait ${sessionId}: still at the cap, re-armed`);

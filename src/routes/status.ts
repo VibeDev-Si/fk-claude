@@ -135,7 +135,11 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
       const box = boxOf(url);
       const provider = url.searchParams.get("provider");
       const status = await boxStatus(box, provider);
-      onLoginStatus?.(provider, status.loggedIn || status.gatewayLoggedIn === true, statusProblem(status));
+      onLoginStatus?.(
+        provider,
+        status.loggedIn || status.gatewayLoggedIn === true,
+        statusProblem(status),
+      );
 
       return json(res, 200, status);
     }

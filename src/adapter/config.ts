@@ -70,6 +70,7 @@ export function remoteWorkspaceFor(cwd: string): RemoteWorkspace | undefined {
 /** Configuration shape produced by the Config schema with defaults applied. */
 export type Config = {
   command: string;
+  account: "vibedev" | "claude";
   /** Unset unless the plugin config names one; the Settings switch decides then (spawn-mode.ts). */
   spawn?: "keeper" | "node" | "dsh";
   sshHost: string;
@@ -142,6 +143,12 @@ export const Config = z.object({
     .string()
     .default("claude")
     .description("Claude Code binary: a name on PATH or an absolute path"),
+  account: z
+    .union(["vibedev", "claude"])
+    .default("vibedev")
+    .description(
+      "Whose login the default provider runs on. 'vibedev': the VibeDev account signed in to the app, with a Claude Code program and a config folder of FK Claude's own, so a Claude Code you installed yourself, its login and ~/.claude are neither read nor changed (configDir and ownTranscripts do not apply; a command other than 'claude' is still used). 'claude': the Claude Code on this computer, with its own login, settings and config folder. An SSH box and any other provider id always keep the login they were set up with",
+    ),
   // No default on purpose: unset (or keeper) means the Settings switch decides; node or dsh wins.
   spawn: z
     .union(["keeper", "node", "dsh"])

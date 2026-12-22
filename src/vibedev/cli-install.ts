@@ -411,3 +411,16 @@ export class ClaudeProgram {
     }
   }
 }
+
+/** The programs of this process by their folder. */
+const programs = new Map<string, ClaudeProgram>();
+
+/** The program under `root`. One per folder, so a mount made again shows the installation the one
+ *  before it started. */
+export function claudeProgram(root: string): ClaudeProgram {
+  const program = programs.get(root) ?? new ClaudeProgram(root);
+
+  programs.set(root, program);
+
+  return program;
+}

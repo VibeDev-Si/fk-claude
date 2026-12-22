@@ -186,6 +186,7 @@ import type { AccountMount } from "./adapter/accounts.js";
 import { readAccounts } from "./routes/accounts.js";
 import { ClaudeCodeAdapter } from "./adapter/class.js";
 import { opinions } from "./adapter/second-opinion.js";
+import { claudeRoot, VibedevHost } from "./vibedev/host.js";
 
 // The entry keeps its export list while the split runs.
 export { ClaudeCodeAdapter } from "./adapter/class.js";
@@ -207,7 +208,18 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
     describe: (options) => ctx.get("settings")?.describe?.(options) ?? [],
   });
   void loadClientLocale(STATE_DIR);
-  const adapter = new ClaudeCodeAdapter(ctx, config);
+
+  // The default provider on this computer runs on the VibeDev account. An SSH box and every other
+  // mount keep the Claude login they were set up with.
+  const onVibedev =
+    config.account === "vibedev" && config.providerId === "claude-code" && !config.sshHost;
+
+  const adapter = new ClaudeCodeAdapter(
+    ctx,
+    config,
+    onVibedev ? new VibedevHost(claudeRoot(ctx.get?.("profileContext"))) : undefined,
+  );
+
   const claudeHome = adapter.claudeHome;
   ctx.llm.registerConfigurableProviders([
     {
@@ -256,6 +268,8 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
   ctx.inject?.(["credentials"], (host) => {
     host.on?.("credentials/record-updated", () => adapter.modelsUpdated());
   });
+  // The account plugin can be mounted after this one: what was listed without it is listed again.
+  ctx.inject?.(["vibedevMedia"], () => adapter.modelsUpdated());
 
   // One timer per dsh process, never tied to this cordis scope: dsh re-instantiates the plugin
   // when settings apply at boot, and a scope-bound timer was disposed before it fired.
@@ -485,21 +499,23 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
             .then((r) => r.state === "routed"),
       },
     );
+
+    // With the transcript switch on, `claudeHome` is the plugin's own mirror: its `projects/` is
+    // where dsh-started sessions land, and the real `~/.claude/projects` is read alongside it so
+    // a session started from a terminal is still listed and still opens. The same goes for FK
+    // Claude's own folder on the VibeDev account.
+    const transcriptHomes = [
+      ...new Set([claudeHome, adapter.realClaudeHome, ...(adapter.vibedev ? [CLAUDE_HOME] : [])]),
+    ];
+
     registerSessionRoutes(ctx, {
       log: (level: string, msg: string) => adapter.log(level, msg),
       onHeal: (heal) => {
         adapter.heal = heal;
       },
-      // With the transcript switch on, `claudeHome` is the plugin's own mirror: its `projects/` is
-      // where dsh-started sessions land, and the real `~/.claude/projects` is read alongside it so
-      // a session started from a terminal is still listed and still opens.
       projectDir: (cwd: string) =>
-        [...new Set([claudeHome, adapter.realClaudeHome])].map((home) =>
-          join(home, "projects", projectDirName(cwd)),
-        ),
-      projectsDir: [...new Set([claudeHome, adapter.realClaudeHome])].map((home) =>
-        join(home, "projects"),
-      ),
+        transcriptHomes.map((home) => join(home, "projects", projectDirName(cwd))),
+      projectsDir: transcriptHomes.map((home) => join(home, "projects")),
       startedIds: loadStarted,
       claudeIdOf: claudeSessionId,
       settingsPath: join(claudeHome, "settings.json"),
