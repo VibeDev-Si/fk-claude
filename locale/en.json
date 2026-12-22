@@ -1,8 +1,8 @@
 {
   "title": "FK Claude",
-  "description": "Runs the Claude Code CLI you are already logged into as a model provider: its models, sessions, skills, MCP servers and approvals, inside dsh.",
+  "description": "The official Claude Code as a model provider, on your VibeDev account: its models, sessions, skills, MCP servers and approvals, inside VibeDev. It runs apart from a Claude Code you installed yourself.",
   "meta": {
     "title": "FK Claude",
-    "description": "Runs the Claude Code CLI you are already logged into as a model provider: its models, sessions, skills, MCP servers and approvals, inside dsh."
+    "description": "The official Claude Code as a model provider, on your VibeDev account: its models, sessions, skills, MCP servers and approvals, inside VibeDev. It runs apart from a Claude Code you installed yourself."
   }
 }

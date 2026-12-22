@@ -1,10 +1,11 @@
 {
-  "name": "dsh-oh-my-claude",
-  "version": "1.8.1",
+  "name": "@vibedev-si/dsh-cc",
+  "version": "0.1.0",
   "type": "module",
-  "description": "FK Claude — Claude Code for dsh (DeepSeek Harness): a VibeDev fork of dsh-oh-my-claude, running the official Claude Code CLI as a model provider.",
+  "description": "FK Claude: the official Claude Code as a model provider in VibeDev, on your VibeDev account. A fork of dsh-oh-my-claude.",
   "icon": "icon.svg",
   "keywords": [
+    "vibedev",
     "dsh",
     "dsh-plugin",
     "deepseek",
@@ -13,7 +14,6 @@
     "claude",
     "claude-code",
     "claude-code-cli",
-    "claude-subscription",
     "dsh-claude",
     "dsh-provider",
     "anthropic",
@@ -51,7 +51,7 @@
     "format": "oxfmt src/ tools/ oxlint.config.ts",
     "deadcode": "fallow dead-code",
     "build:server": "rm -rf lib/server && tsc -p tsconfig.build.json",
-    "build:client": "NODE_ENV=production bun build src/client/index.tsx --format=cjs --target=browser --minify --production --outfile=lib/client.js --external react --external react/jsx-runtime --external react-dom --external '@deepseek-ai/dsh-client-*' --banner='window.__ModuleLoader__.load({ id: \"dsh-oh-my-claude\", factory: (require) => { var module = { exports: {} }; var exports = module.exports;' --footer='return module.exports; } });'",
+    "build:client": "NODE_ENV=production bun build src/client/index.tsx --format=cjs --target=browser --minify --production --outfile=lib/client.js --external react --external react/jsx-runtime --external react-dom --external '@deepseek-ai/dsh-client-*' --banner='window.__ModuleLoader__.load({ id: \"@vibedev-si/dsh-cc\", factory: (require) => { var module = { exports: {} }; var exports = module.exports;' --footer='return module.exports; } });'",
     "build": "bun run build:server && bun run build:client",
     "validate": "bun tools/validate.ts"
   },

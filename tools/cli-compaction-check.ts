@@ -179,10 +179,11 @@ function linkProfile(home: string, env: NodeJS.ProcessEnv, bundles: Array<string
     throw new TypeError(`${manifestPath} has no dsh.profile.bundles list`);
   }
 
-  listed.push(...bundles, "dsh-oh-my-claude");
+  listed.push(...bundles, "@vibedev-si/dsh-cc");
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   mkdirSync(join(profile, "node_modules"), { recursive: true });
-  symlinkSync(REPO, join(profile, "node_modules", "dsh-oh-my-claude"));
+  mkdirSync(join(profile, "node_modules", "@vibedev-si"), { recursive: true });
+  symlinkSync(REPO, join(profile, "node_modules", "@vibedev-si", "dsh-cc"));
 
   if (bundles.length === 0) {
     return;
@@ -240,7 +241,7 @@ function patchFile(
   ];
 
   if (disallow.length > 0 || isolate) {
-    out.push("- id: oh-my-claude", "  config:");
+    out.push("- id: dsh-cc", "  config:");
   }
 
   if (disallow.length > 0) {

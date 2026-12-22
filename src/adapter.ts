@@ -192,7 +192,7 @@ import { claudeRoot, VibedevHost } from "./vibedev/host.js";
 export { ClaudeCodeAdapter } from "./adapter/class.js";
 
 /** Plugin name identifier. */
-export const name = "dsh-oh-my-claude";
+export const name = "dsh-cc";
 
 /** Services injected into the plugin by the dsh runtime. */
 export const inject = ["llm", "sessions", "attachments", "agents", "approval", "userQuestions"];
@@ -263,7 +263,7 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
       })();
 
       return () => controller.abort();
-    }, "dsh-oh-my-claude: VibeDev account model refresh");
+    }, "dsh-cc: VibeDev account model refresh");
   });
   ctx.inject?.(["credentials"], (host) => {
     host.on?.("credentials/record-updated", () => adapter.modelsUpdated());
