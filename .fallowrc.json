@@ -34,6 +34,17 @@
   // oxlint loads `tsrs` by name to run the type-aware rules; nothing imports it.
   "ignoreDependencies": ["tsrs"],
 
+  // Programs of the system, or of the person whose computer it is; no npm package brings them.
+  "ignoreBinaries": ["claude", "systemd-run", "vm_stat", "zstd"],
+
+  // FK Claude took the star line, the Changelog card and the Report a problem block off the screen.
+  // Their code stays as dsh-oh-my-claude has it, so that merging a new release of it does not trip
+  // over files deleted here.
+  "ignoreExports": [{ "file": "src/client/settings-card.tsx", "exports": ["StarLine"] }],
+  "overrides": [
+    { "files": ["src/client/changelog.tsx", "src/client/report.tsx"], "rules": { "unused-files": "off" } }
+  ],
+
   "rules": {
     // `@oxlint/plugins` is imported ONLY by the anti-slop rules under `tools/oxlint/`,
     // which never ship: the published artifact is `lib/` plus `src/`, and a plugin

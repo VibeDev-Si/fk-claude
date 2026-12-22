@@ -2,9 +2,33 @@
 
 Notable changes to FK Claude. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each new dsh line the plugin moves to is a minor version, even when it drops the line before, and a fix on the same line is a patch; the dsh a release is for is named under its heading.
 
-Versions from 1.0.0 up are on npm. Everything below 1.0.0 was released from the repository while the plugin was still private, and those sections are reconstructed from the commits.
+FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections from 1.8.1 down are those of [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude), which it was forked from: the npm package, tags and issue numbers they name are that project's.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. The first release under this name; it lists what changed since dsh-oh-my-claude 1.8.1.
+
+### Added
+
+- FK Claude runs on the VibeDev account you are signed in to, with no Claude login and no API key. Claude Code sends its requests to a local address of the plugin, which puts the current login on each one, renews it when it runs out, and signs the request so that the gateway can tell it from any other. A login that is renewed every hour therefore never stops a running turn, and an error says what to do about it. See [On your VibeDev account](docs/vibedev.md).
+- It brings its own copy of the official Claude Code, pinned to 2.1.355. A window offers to install it the first time you pick an FK Claude model, and a line above the composer and a notice in Settings keep the offer. The download comes from npm's mirror in China, or from npm when the mirror fails, and has to match a checksum the plugin ships.
+- A VibeDev key can be saved under Settings → FK Claude and is then used instead of the account.
+- `account: claude` in the plugin's config runs the Claude Code you installed yourself, on its own login, as dsh-oh-my-claude does.
+
+### Changed
+
+- FK Claude's program, settings, transcripts, memory, skills, plugins and MCP servers are in a folder of their own, `~/.vibedev-app/claude-code`. The Claude Code you installed yourself, its login and `~/.claude` are left alone. The first turn of a session you began with dsh-oh-my-claude copies its transcript over.
+- A model with a million-token context uses all of it before the conversation is compacted. Claude Code would compact at 400,000.
+- Claude reads a web page without asking `api.anthropic.com` first whether the site is blocked. That question could not be answered from mainland China, and the page was then not read.
+- The package is `@vibedev-si/dsh-cc` and its row in the profile is `dsh-cc`. It registers the same provider as dsh-oh-my-claude, so only one of the two can be installed.
+- Claude Code sends its own User-Agent. The terminal's `/resume` picker therefore no longer lists sessions begun here; `claude --resume <session id>` opens them.
+- The prompt starter line of a new session shows only while a Claude model is picked.
+
+### Removed
+
+- On the VibeDev account, what acts on a Claude login or on a Claude Code of your own is not shown: Log in, Log out, Add account, plan usage and its notices, Claude Code updates, `claude doctor`, and the switches for a first-party proxy and the terminal mirror.
 
 ### Fixed
 

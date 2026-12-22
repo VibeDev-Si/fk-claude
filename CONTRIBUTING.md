@@ -4,4 +4,4 @@ Thanks for looking. The plugin is strict TypeScript with a lint contract that fa
 
 Contributions from AI coding agents are welcome on the same terms as anyone else's. Point the agent at that page too.
 
-Found a bug? Open an issue at [github.com/VibeDev-Si/fk-claude/issues](https://github.com/VibeDev-Si/fk-claude/issues) with the dsh and Claude Code versions (`dsh --version`, `claude --version`) and what you expected to see. Settings → FK Claude → Report a problem writes that report for you.
+Found a bug? Open an issue at [github.com/VibeDev-Si/fk-claude/issues](https://github.com/VibeDev-Si/fk-claude/issues) with the versions of VibeDev or dsh and of this plugin, and what you expected to see.

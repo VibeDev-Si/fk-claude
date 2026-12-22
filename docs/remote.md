@@ -4,6 +4,8 @@ How to run more than one login, reach more than one machine, and drive a `claude
 
 ## Several accounts
 
+This section is for your own Claude Code and its logins (`account: claude`, [here](vibedev.md#your-own-claude-code-instead)). On the VibeDev account there is one login, the VibeDev one, and Add account is not shown.
+
 Add a second Claude Code login on this box from Settings → FK Claude → Boxes. Add account, under This box, takes a name and a config dir; an empty dir means `~/.claude-<name>`, the name lower-cased with dashes for spaces (Work Team gives `~/.claude-work-team`). The account mounts at once as `claude-code-<name>`, with no dsh restart and no config edit. It shows in the model picker under its name, and its row in Boxes has Log in, Log out and Remove.
 
 Log in runs `claude auth login` with `CLAUDE_CONFIG_DIR` set to the account's dir, so the login lands in that dir, or on macOS in a Keychain entry Claude Code names after that dir. This box's login is not touched. Log out logs only that account out and stops only its sessions. Remove stops its sessions and takes it out of the picker; it deletes nothing, so the dir with its login and the plugin's state for it stay, and adding the same name back picks up where it was.
@@ -14,15 +16,15 @@ A mount written by hand in the profile's `cordis.patch.yml` still loads, and Box
 
 ```yaml
 - insert:
-    - id: oh-my-claude-work
-      name: dsh-oh-my-claude
+    - id: dsh-cc-work
+      name: '@vibedev-si/dsh-cc'
       config:
         providerId: claude-code-work
         providerName: Work
         configDir: ~/.claude-work
 ```
 
-Move a hand-written mount into Settings before you update the plugin from dsh's Plugins page. Update removes the old version first, then reloads the profile. The hand-written row still names `dsh-oh-my-claude`, which is not installed at that moment, so dsh reports "Could not remove" with the old version's number, stops there, and leaves the plugin uninstalled. This was seen on dsh 0.2.2-rc.5. An account added from Settings has no row in the patch, and the same update goes through. If an update already failed this way, install `dsh-oh-my-claude` again from Add plugin and choose Enable now. The hand-written mount, its login and its sessions come back with it.
+Move a hand-written mount into Settings before you update the plugin from dsh's Plugins page. Update removes the old version first, then reloads the profile. The hand-written row still names `@vibedev-si/dsh-cc`, which is not installed at that moment, so dsh reports "Could not remove" with the old version's number, stops there, and leaves the plugin uninstalled. This was seen on dsh 0.2.2-rc.5. An account added from Settings has no row in the patch, and the same update goes through. If an update already failed this way, install `@vibedev-si/dsh-cc` again from Add plugin and choose Enable now. The hand-written mount, its login and its sessions come back with it.
 
 Each box tints its Claude model names in its own colour: a shade of the accent until you pick one from the swatch beside its name in Boxes or under Settings → Customize → Box colours.
 
@@ -57,7 +59,7 @@ A box on a tailnet or behind WireGuard is the same box: `sshHost` takes the Magi
 By hand, mount an instance the way [Several accounts](#several-accounts) does, give it a `providerId` starting `claude-code-`, and set `sshHost` to the host:
 
 ```yaml
-- name: dsh-oh-my-claude
+- name: '@vibedev-si/dsh-cc'
   id: claude-nova
   config:
     providerId: claude-code-nova
