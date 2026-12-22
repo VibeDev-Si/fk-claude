@@ -206,6 +206,23 @@ export function statusRoutes(c: RouteCtx): RouteHandler {
       );
 
       const runtime = await boxStatus(box, url.searchParams.get("provider"));
+
+      // Diagnostics is the FK Claude tab, not an arbitrary provider's login probe: its provider
+      // query is `claude-code`, which boxStatus leaves out of the VibeDev sign-in branch. The
+      // gateway credential is what FK Claude runs on, so name that instead of the CLI's auth
+      // status (which cannot see the token in the child env and answers "not logged in").
+      if (!runtime.loggedIn) {
+        try {
+          const account = await c.ctx.get?.("vibedevMedia")?.account();
+
+          if (account?.signedIn === true) {
+            runtime.gatewayLoggedIn = true;
+          }
+        } catch {
+          // A diagnostics probe stays a report when the account plugin is absent or throws.
+        }
+      }
+
       const configFiles: Array<DiagnosticFile> = [];
       const userPath = await userSettingsPathOf(box);
 

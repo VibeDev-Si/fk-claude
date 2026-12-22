@@ -45,6 +45,8 @@ interface DiagnosticsReply {
     binary: string | null;
     version: string | null;
     loggedIn: boolean;
+    /** Signed in to the VibeDev account whose gateway credential FK Claude runs on. */
+    gatewayLoggedIn?: boolean;
     email: string | null;
     configDir: string;
     plugin: string;
@@ -727,6 +729,10 @@ export function DiagnosticsBody({
                 <span style={{ color: T.ok }}>
                   {maskEmail(data.runtime.email || t("panel.diag.loggedInFallback"))} ·{" "}
                   {data.runtime.host}
+                </span>
+              ) : data.runtime.gatewayLoggedIn === true ? (
+                <span style={{ color: T.ok }}>
+                  {t("main.boxes.loggedIn")} · {t("main.boxes.vibedevAccount")}
                 </span>
               ) : (
                 <span style={{ color: T.err }}>{t("panel.diag.notLoggedIn")}</span>
