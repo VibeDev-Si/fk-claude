@@ -29,6 +29,7 @@ import {
 import type { ClientCtx } from "./shared.js";
 import type { BoxData } from "./boxes.js";
 import { SkeletonRows } from "./boxes.js";
+import { useVibedevHere } from "./vibedev-here.js";
 
 /** Deep link another box's panel sends us to: `#claude-session=<id>&cwd=<path>`. */
 const HASH_KEY = "claude-session";
@@ -203,6 +204,7 @@ export function pageSessions(
  */
 export function Sessions({ ctx, boxes, close }: SessionsProps) {
   useLocale();
+  const vibedev = useVibedevHere() === true;
   const [local, setLocal] = useState<{ host?: string; sessions?: Array<SessionData> } | null>(null);
   const [remote, setRemote] = useState<Array<RemoteSessionData>>([]);
   const [ssh, setSsh] = useState<Array<SshSessionData>>([]);
@@ -948,7 +950,10 @@ export function Sessions({ ctx, boxes, close }: SessionsProps) {
                   items={[
                     { id: "jsonl", label: t("main.sessions.downloadJsonl") },
                     { id: "md", label: t("main.sessions.exportMarkdown") },
-                    { id: "resume", label: t("main.sessions.copyResume") },
+                    // A terminal's `claude` cannot see the sessions FK Claude keeps for itself.
+                    ...(isLocal && vibedev
+                      ? []
+                      : [{ id: "resume", label: t("main.sessions.copyResume") }]),
                   ]}
                   onSelect={(id) => void rowAction(r, id)}
                   side="top"

@@ -32,6 +32,7 @@ import { ConfirmButton } from "../tune.js";
 import { SearchField } from "../search-field.js";
 import type { PluginRoster, PluginLoadError } from "../../plugins.js";
 import { FOLD_BODY, FOLD_HEAD } from "./shared.js";
+import { useVibedevHere } from "../vibedev-here.js";
 
 /** The panel's small row button (a skill's or plugin's on/off, Remove), at least 24 px tall: the
  *  WCAG 2.2 target size (2.5.8). They were 17 px. */
@@ -383,6 +384,7 @@ export function SkillsBody({ sessionId, ctx }: { sessionId: string; ctx: ClientC
   const [newName, setNewName] = useState("");
   const [newScope, setNewScope] = useState("user");
   const [newDesc, setNewDesc] = useState("");
+  const vibedev = useVibedevHere() === true;
   const provider = claudeProviderOf(ctx, sessionId);
   const onBox = provider === undefined ? "" : `provider=${encodeURIComponent(provider)}`;
 
@@ -1010,117 +1012,122 @@ export function SkillsBody({ sessionId, ctx }: { sessionId: string; ctx: ClientC
           )}
         </div>
       </details>
-      <details
-        data-omc-usage-drivers=""
-        onToggle={(e) => {
-          if (e.currentTarget.open && drivers === null) {
-            loadDrivers();
-          }
-        }}
-      >
-        <summary style={FOLD_HEAD}>{t("panel.skills.driversHead")}</summary>
-        <div style={FOLD_BODY}>
-          <div
-            data-omc-usage-drivers-note=""
-            style={{ ...meta, display: "block", whiteSpace: "normal" }}
-          >
-            {t("panel.skills.driversNote")}
-          </div>
-          {drivers === null && (
-            <>
-              <div data-omc-skeleton="" style={{ height: 12, width: "45%", margin: "6px 0" }} />
-              <div data-omc-skeleton="" style={{ height: 12, width: "80%", margin: "6px 0" }} />
-              <div data-omc-skeleton="" style={{ height: 12, width: "62%", margin: "6px 0" }} />
-            </>
-          )}
-          {drivers !== null && !drivers.ok && (
-            <div style={{ ...meta, color: T.faint }}>{drivers.error}</div>
-          )}
-          {drivers !== null && drivers.ok && (
-            <>
-              {(() => {
-                const win =
-                  drivers.windows.find((w) => w.label === "Last 7d") ?? drivers.windows[0];
+      {/* The plan of a Claude login: nothing to break down on the VibeDev account. */}
+      {!vibedev && (
+        <details
+          data-omc-usage-drivers=""
+          onToggle={(e) => {
+            if (e.currentTarget.open && drivers === null) {
+              loadDrivers();
+            }
+          }}
+        >
+          <summary style={FOLD_HEAD}>{t("panel.skills.driversHead")}</summary>
+          <div style={FOLD_BODY}>
+            <div
+              data-omc-usage-drivers-note=""
+              style={{ ...meta, display: "block", whiteSpace: "normal" }}
+            >
+              {t("panel.skills.driversNote")}
+            </div>
+            {drivers === null && (
+              <>
+                <div data-omc-skeleton="" style={{ height: 12, width: "45%", margin: "6px 0" }} />
+                <div data-omc-skeleton="" style={{ height: 12, width: "80%", margin: "6px 0" }} />
+                <div data-omc-skeleton="" style={{ height: 12, width: "62%", margin: "6px 0" }} />
+              </>
+            )}
+            {drivers !== null && !drivers.ok && (
+              <div style={{ ...meta, color: T.faint }}>{drivers.error}</div>
+            )}
+            {drivers !== null && drivers.ok && (
+              <>
+                {(() => {
+                  const win =
+                    drivers.windows.find((w) => w.label === "Last 7d") ?? drivers.windows[0];
 
-                if (!win) {
+                  if (!win) {
+                    return (
+                      <div style={{ ...meta, color: T.faint }}>{t("panel.skills.noActivity")}</div>
+                    );
+                  }
+
                   return (
-                    <div style={{ ...meta, color: T.faint }}>{t("panel.skills.noActivity")}</div>
-                  );
-                }
-
-                return (
-                  <>
-                    {/* `?? []` because this reply can come from a cache file written by an older
+                    <>
+                      {/* `?? []` because this reply can come from a cache file written by an older
                       build that had no such field; a bare `.map` threw and React unmounted the
                       whole fold. Seen on this box 2026-09-20 against a cache from an hour before. */}
-                    {(win.behaviours ?? []).map((b) => (
-                      <div
-                        key={b}
-                        data-omc-usage-behaviour=""
-                        style={{ ...meta, display: "block", whiteSpace: "normal", color: T.text }}
-                      >
-                        {behaviourText(b)}
-                      </div>
-                    ))}
-                    {win.groups
-                      .filter((g) => g.label !== "Skills")
-                      .map((g) => (
-                        <div key={g.label}>
-                          <div
-                            style={{
-                              ...meta,
-                              color: T.text,
-                              marginTop: 6,
-                              display: "block",
-                            }}
-                          >
-                            {(() => {
-                              const key = DRIVER_GROUP_KEYS.get(g.label);
-
-                              return key ? t(key) : g.label;
-                            })()}
-                          </div>
-                          {g.drivers.map((d) => (
-                            <div
-                              key={d.name}
-                              style={{
-                                display: "grid",
-                                gridTemplateColumns: "1fr auto",
-                                columnGap: 12,
-                                alignItems: "baseline",
-                              }}
-                            >
-                              <span>{d.name}</span>
-                              <span style={{ fontVariantNumeric: "tabular-nums", color: T.faint }}>
-                                {d.pct}%
-                              </span>
-                            </div>
-                          ))}
+                      {(win.behaviours ?? []).map((b) => (
+                        <div
+                          key={b}
+                          data-omc-usage-behaviour=""
+                          style={{ ...meta, display: "block", whiteSpace: "normal", color: T.text }}
+                        >
+                          {behaviourText(b)}
                         </div>
                       ))}
-                    <div data-omc-usage-drivers-window="" style={{ ...meta }}>
-                      {t("panel.skills.driversWindow", {
-                        requests: win.requests,
-                        sessions: win.sessions,
-                      })}
-                    </div>
-                  </>
-                );
-              })()}
-            </>
-          )}
-          <button
-            type="button"
-            data-omc-usage-drivers-refresh=""
-            aria-label={t("panel.skills.driversRefreshLabel")}
-            style={{ ...btn, marginTop: 8 }}
-            disabled={driversBusy}
-            onClick={() => loadDrivers(true)}
-          >
-            {driversBusy ? t("panel.skills.readingBusy") : t("panel.refresh")}
-          </button>
-        </div>
-      </details>
+                      {win.groups
+                        .filter((g) => g.label !== "Skills")
+                        .map((g) => (
+                          <div key={g.label}>
+                            <div
+                              style={{
+                                ...meta,
+                                color: T.text,
+                                marginTop: 6,
+                                display: "block",
+                              }}
+                            >
+                              {(() => {
+                                const key = DRIVER_GROUP_KEYS.get(g.label);
+
+                                return key ? t(key) : g.label;
+                              })()}
+                            </div>
+                            {g.drivers.map((d) => (
+                              <div
+                                key={d.name}
+                                style={{
+                                  display: "grid",
+                                  gridTemplateColumns: "1fr auto",
+                                  columnGap: 12,
+                                  alignItems: "baseline",
+                                }}
+                              >
+                                <span>{d.name}</span>
+                                <span
+                                  style={{ fontVariantNumeric: "tabular-nums", color: T.faint }}
+                                >
+                                  {d.pct}%
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      <div data-omc-usage-drivers-window="" style={{ ...meta }}>
+                        {t("panel.skills.driversWindow", {
+                          requests: win.requests,
+                          sessions: win.sessions,
+                        })}
+                      </div>
+                    </>
+                  );
+                })()}
+              </>
+            )}
+            <button
+              type="button"
+              data-omc-usage-drivers-refresh=""
+              aria-label={t("panel.skills.driversRefreshLabel")}
+              style={{ ...btn, marginTop: 8 }}
+              disabled={driversBusy}
+              onClick={() => loadDrivers(true)}
+            >
+              {driversBusy ? t("panel.skills.readingBusy") : t("panel.refresh")}
+            </button>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

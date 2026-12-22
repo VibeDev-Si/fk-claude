@@ -27,6 +27,8 @@ import { sparkNode } from "./spark.js";
 import { HINTS_EVENT, loadHints } from "./hints.js";
 import { onBodyMutation, changedElements } from "./dom.js";
 import { isElement, isHTMLElement } from "./dom-guards.js";
+import { THIS_BOX_PROVIDER } from "./box-colours.js";
+import { vibedevHere } from "./vibedev-here.js";
 
 /** The model a session has picked in dsh's selector, or undefined when dsh has not bound the
  *  session yet (its model directory throws until then). */
@@ -73,7 +75,15 @@ export type UsageReply =
       /** This login's ended windows per series; absent from a server older than the history. */
       history?: UsageHistory;
     }
-  | { ok: false; error: string; windows?: undefined; host?: string; email?: string | null };
+  | {
+      ok: false;
+      error: string;
+      windows?: undefined;
+      host?: string;
+      email?: string | null;
+      /** There is no plan to read: FK Claude here runs on the VibeDev account. */
+      vibedev?: true;
+    };
 
 /** "m*****@example.com on <host>" or whichever half is known; the usage is this box's login. */
 export const whose = (r: UsageReply): string => {
@@ -662,6 +672,16 @@ function hideNativeContext(host: HTMLElement, ours: HTMLElement) {
   }
 }
 
+/** Whether the open session's provider is FK Claude on the VibeDev account, which has no plan. */
+const planless = (provider: string | undefined): boolean =>
+  provider === THIS_BOX_PROVIDER && vibedevHere() === true;
+
+/** Take the block off the screen. Not out of the page: a host without it gets a new one. */
+const hideBlock = (block: HTMLElement): void => {
+  block.hidden = true;
+  block.style.display = "none";
+};
+
 /** Injects the plugin's usage block into a Claude row, re-hiding it when dsh puts its own back. */
 export function watchContextMeter(ctx: ClientCtx) {
   const MARK = "data-dsh-oh-my-claude-usage";
@@ -723,12 +743,34 @@ export function watchContextMeter(ctx: ClientCtx) {
     panel.prepend(block);
     const sid = activeClaudeSession(ctx);
     const provider = activeClaudeProvider(ctx);
+    // What the block has to show. With no plan it is the context breakdown alone, and with neither
+    // it is nothing: dsh's own readout says what there is to say.
+    const has = { plan: true, context: sid !== undefined };
+
+    /** Take the parts out that turned out to have nothing to show. */
+    const trim = () => {
+      if (!has.plan) {
+        for (const part of [title, caption, loginEnds, rows]) {
+          part.remove();
+        }
+
+        breakdown.style.marginTop = "0";
+        breakdown.style.paddingTop = "0";
+        breakdown.style.borderTop = "none";
+      }
+
+      if (!has.plan && !has.context) {
+        hideBlock(block);
+      }
+    };
 
     if (sid) {
       void (async () => {
         const reply = await loadContext(sid);
 
         renderContext(breakdown, reply);
+        has.context = reply.ok;
+        trim();
 
         // dsh's own readout of the same window sits below this block and measures a different
         // thing: its count of the session surface it holds, which has never seen the system prompt,
@@ -750,6 +792,13 @@ export function watchContextMeter(ctx: ClientCtx) {
       })();
     }
 
+    if (planless(provider)) {
+      has.plan = false;
+      trim();
+
+      return undefined;
+    }
+
     // Read once per open: the popover is rebuilt each time it opens, and while it is on screen
     // nothing else changes these figures or the history (a new reading lands on the next open).
     // Never rejects: a failed read is the rows' error line.
@@ -760,6 +809,13 @@ export function watchContextMeter(ctx: ClientCtx) {
         reply = await loadUsage(provider);
       } catch (error) {
         renderUsage(rows, { ok: false, error: errorText(error) });
+
+        return;
+      }
+
+      if (!reply.ok && reply.vibedev) {
+        has.plan = false;
+        trim();
 
         return;
       }
@@ -818,12 +874,35 @@ export function watchContextMeter(ctx: ClientCtx) {
     ctxLine.style.cssText = `color:${T.faint};margin-left:18px`;
     block.append(line, ctxLine);
     tip.prepend(block);
+    const provider = activeClaudeProvider(ctx);
+    // As in the dialog: no plan leaves the context line, and neither leaves dsh's own bubble.
+    const has = { plan: true, context: activeClaudeSession(ctx) !== undefined };
+
+    /** Take the lines out that turned out to have nothing to say. */
+    const trim = () => {
+      if (!has.plan) {
+        line.remove();
+        ctxLine.style.marginLeft = "0";
+      }
+
+      if (!has.plan && !has.context) {
+        hideBlock(block);
+      }
+    };
+
     // Never rejects: a failed read is the bubble's error line.
     void (async () => {
       let reply: Awaited<ReturnType<typeof loadUsage>>;
 
+      if (planless(provider)) {
+        has.plan = false;
+        trim();
+
+        return;
+      }
+
       try {
-        reply = await loadUsage(activeClaudeProvider(ctx));
+        reply = await loadUsage(provider);
       } catch (error) {
         text.textContent = t("main.usage.usageErr", { error: errorText(error) });
 
@@ -831,6 +910,13 @@ export function watchContextMeter(ctx: ClientCtx) {
       }
 
       const who = reply.host ? ` (${reply.host})` : "";
+
+      if (!reply.ok && reply.vibedev) {
+        has.plan = false;
+        trim();
+
+        return;
+      }
 
       if (!reply.ok) {
         text.textContent = t("main.usage.usageErr", { error: reply.error });
@@ -858,6 +944,8 @@ export function watchContextMeter(ctx: ClientCtx) {
 
         if (!reply.ok) {
           ctxLine.remove();
+          has.context = false;
+          trim();
 
           return;
         }

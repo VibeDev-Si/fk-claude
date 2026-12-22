@@ -23,7 +23,7 @@ import {
 import type { ClientCtx, Json, JsonObject } from "./shared.js";
 import { PERMISSION_KINDS, readPermissionRules, setPermissionRule } from "../permissions.js";
 import type { PermissionKind } from "../permissions.js";
-import { SCOPE_LABELS } from "./settings.js";
+import { SCOPE_LABELS, scopeLabel } from "./settings.js";
 import type { SettingsScopeInfo } from "./settings.js";
 import { t, useLocale } from "./i18n.js";
 import { SETTINGS_EVENT } from "./picker.js";
@@ -464,8 +464,8 @@ export function TuneBody({
       .then((b) => live && setExtraUsage(b.extraUsage === true))
       .catch((cause: unknown) => live && setCreditsError(errorText(cause)));
     fetch(`${ROUTE}/status${onBox(provider)}`)
-      .then((r) => readJson<{ gatewayLoggedIn?: boolean } | null>(r))
-      .then((b) => live && setGatewayLoggedIn(b?.gatewayLoggedIn === true))
+      .then((r) => readJson<{ gatewayLoggedIn?: boolean; vibedev?: boolean } | null>(r))
+      .then((b) => live && setGatewayLoggedIn(b?.gatewayLoggedIn === true || b?.vibedev === true))
       .catch(() => {});
     fetch(`${ROUTE}/thinking?session=${encodeURIComponent(sessionId)}`)
       .then((r) => readJson<{ tokens: number | null | undefined }>(r))
@@ -1216,7 +1216,7 @@ function PermissionsBlock({
     <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 16, paddingTop: 12 }}>
       <div style={{ ...sectionHead, paddingTop: 0 }}>{t("tune.permissions")}</div>
       <span style={{ ...meta, display: "block", padding: "0 0 8px", whiteSpace: "normal" }}>
-        {t("tune.permissionsIntro", { scope: SCOPE_LABELS.user })}
+        {t("tune.permissionsIntro", { scope: scopeLabel("user", provider) })}
       </span>
       {error ? <span style={{ ...errText, display: "block" }}>{error}</span> : null}
 

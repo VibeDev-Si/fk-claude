@@ -101,7 +101,7 @@ export const en = {
   "panel.skills.descPlaceholder": "One line: what it does and when to use it",
   "panel.skills.create": "Create",
   "panel.skills.empty":
-    "No skills: none under ~/.claude/skills, this project's .claude/skills, or an installed plugin.",
+    "No skills yet: none of your own, none in this project's .claude/skills, none from an installed plugin.",
   "panel.skills.searchPlaceholder": "Search {count} skills",
   "panel.skills.searchLabel": "Search skills",
   "panel.skills.noMatch": "No skill matches",
@@ -500,7 +500,7 @@ export const zh = {
   "panel.skills.descPlaceholder": "一句话：它做什么、何时使用",
   "panel.skills.create": "创建",
   "panel.skills.empty":
-    "没有技能：~/.claude/skills、本项目的 .claude/skills 或已安装的插件中都没有。",
+    "还没有技能：你自己的、本项目 .claude/skills 里的、已安装插件带的，都没有。",
   "panel.skills.searchPlaceholder": "搜索 {count} 个技能",
   "panel.skills.searchLabel": "搜索技能",
   "panel.skills.noMatch": "没有匹配的技能",

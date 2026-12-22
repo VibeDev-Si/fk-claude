@@ -16,6 +16,7 @@ import {
   ACCENT_TEXT,
   isClaudeSession,
   claudeProviderOf,
+  activeClaudeProvider,
   openSessionId,
   numberOr,
   guard,
@@ -44,7 +45,7 @@ import type { BoxRoute } from "./route-line.js";
 import { Switch } from "./switch.js";
 import type { ToolMode, ToolModeInfo } from "../rows-probe.js";
 import { RECAP_AWAY_MS, RECAP_AWAY_CHOICES, recapAwayIn } from "./notices.js";
-import { SETTINGS_SCOPES, SCOPE_LABELS } from "./settings.js";
+import { SETTINGS_SCOPES, scopeLabel } from "./settings.js";
 // Type only, so nothing from the server half reaches the bundle: the row renders what the route
 // answered, and the route is the only thing that knows how to work the answer out.
 import type { ClaudeMdState } from "../switches.js";
@@ -897,7 +898,7 @@ function useClaudeMd(ctx: ClientCtx): ClaudeMdState | null {
  *  the ones worth acting on, name the variable and where it was set. The key is named rather than
  *  linked on purpose: the settings editor below this card is mounted once per box, so a jump would
  *  have to guess which, and the name is greppable on a box this panel is not open on. */
-function claudeMdWhy(state: ClaudeMdState | null): string {
+function claudeMdWhy(state: ClaudeMdState | null, provider: string | undefined): string {
   const by = state?.disabledBy;
 
   if (by === undefined) {
@@ -908,7 +909,7 @@ function claudeMdWhy(state: ClaudeMdState | null): string {
 
   return scope === undefined
     ? t("main.settingsUi.claudeMdOffEnv")
-    : t("main.settingsUi.claudeMdOffScope", { scope: SCOPE_LABELS[scope] });
+    : t("main.settingsUi.claudeMdOffScope", { scope: scopeLabel(scope, provider) });
 }
 
 /** One measured size, beside the row it belongs to. Thousands are rounded to one decimal because
@@ -1105,7 +1106,7 @@ export function ContextSwitch({ ctx }: { ctx: ClientCtx }) {
             <ContextFixed
               source="claudemd"
               label={t("main.settingsUi.ctxClaudeMd")}
-              why={claudeMdWhy(claudeMd)}
+              why={claudeMdWhy(claudeMd, activeClaudeProvider(ctx))}
               chars={claudeMd?.chars}
               files={claudeMd?.files}
               checked={claudeMd?.disabledBy === undefined}

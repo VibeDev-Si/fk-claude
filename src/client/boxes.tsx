@@ -12,6 +12,7 @@ import { ConfirmButton } from "./tune.js";
 import { boxProviderId } from "../accounts.js";
 import { BoxColourSwatch, useBoxColours } from "./box-colour-swatch.js";
 import { THIS_BOX_PROVIDER } from "./box-colours.js";
+import { useVibedevHere } from "./vibedev-here.js";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -256,6 +257,8 @@ interface RuntimeStatus {
   running?: number;
   loggedIn?: boolean;
   gatewayLoggedIn?: boolean;
+  /** This box runs on the VibeDev account: no Claude login, and a Claude Code of its own. */
+  vibedev?: boolean;
   email?: string;
   authMethod?: string;
   host?: string;
@@ -314,6 +317,7 @@ function SettingsEditor({ open, onToggle, box, ctx }: SettingsEditorProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+  const vibedev = useVibedevHere() === true;
 
   // Directories a dsh session is open in; the server accepts no others, so offering more would
   // only produce a rejected save. Read every render: the snapshot fills in as sessions load, and
@@ -567,7 +571,9 @@ function SettingsEditor({ open, onToggle, box, ctx }: SettingsEditorProps) {
         {file?.path ?? "…"}
         {file && !file.exists ? t("main.settings.notCreatedDot") : ""}
       </div>
-      <p style={{ margin: "0 0 10px", color: T.muted, fontSize: 13 }}>{t("main.settings.desc")}</p>
+      <p style={{ margin: "0 0 10px", color: T.muted, fontSize: 13 }}>
+        {t(!isBox && vibedev ? "vibedev.settingsDesc" : "main.settings.desc")}
+      </p>
       {!box && (
         <>
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
@@ -1541,7 +1547,9 @@ export function Boxes({ ctx, boxes, setBoxes, loaded, open, onToggle, accounts }
           kind={me.host}
           tone={!me.binary || (!me.loggedIn && me.gatewayLoggedIn !== true) ? "err" : "ok"}
           facts={[
-            me.binary ? cliVersion(me.version) : bad(t("main.boxes.notOnPath")),
+            me.binary
+              ? cliVersion(me.version)
+              : bad(t(me.vibedev ? "vibedev.notInstalled" : "main.boxes.notOnPath")),
             // A token from the earlier setup-token flow is named, since it is the plugin's alone; a
             // login made here or in a terminal is the CLI's own and needs no label.
             <span
@@ -1552,11 +1560,11 @@ export function Boxes({ ctx, boxes, setBoxes, loaded, open, onToggle, accounts }
                 ? `${maskEmail(me.email ?? t("main.boxes.loggedIn"))}${me.authMethod === "panel token" ? t("main.boxes.panelToken") : ""}`
                 : me.gatewayLoggedIn === true
                   ? `${t("main.boxes.loggedIn")} · ${t("main.boxes.vibedevAccount")}`
-                  : bad(t("main.boxes.notLoggedIn"))}
+                  : bad(t(me.vibedev ? "vibedev.signedOut" : "main.boxes.notLoggedIn"))}
             </span>,
             // Logged out on disk, but processes started earlier still answer on the login they
             // read then; Log out makes the cut.
-            ...(!me.loggedIn && me.gatewayLoggedIn !== true && (me.running ?? 0) > 0
+            ...(!me.vibedev && !me.loggedIn && me.gatewayLoggedIn !== true && (me.running ?? 0) > 0
               ? [
                   <span key="running" data-omc-running={me.running}>
                     {t(
@@ -1570,48 +1578,56 @@ export function Boxes({ ctx, boxes, setBoxes, loaded, open, onToggle, accounts }
               : []),
           ]}
           note={
-            (!me.binary || me.problem?.kind === "broken") && (
-              <>
-                {me.problem?.kind === "broken"
-                  ? t("main.boxes.brokenNote", { detail: me.problem.detail ?? "" })
-                  : t("main.boxes.installNote")}{" "}
-                <CopyCommand command={installCommand(me.platform)} id="omc-install-command" />
-              </>
-            )
+            me.vibedev
+              ? // How to install it is said once, at the top of this section (ClaudeInstallNotice).
+                me.problem?.kind === "broken" &&
+                t("vibedev.brokenNote", { detail: me.problem.detail ?? "" })
+              : (!me.binary || me.problem?.kind === "broken") && (
+                  <>
+                    {me.problem?.kind === "broken"
+                      ? t("main.boxes.brokenNote", { detail: me.problem.detail ?? "" })
+                      : t("main.boxes.installNote")}{" "}
+                    <CopyCommand command={installCommand(me.platform)} id="omc-install-command" />
+                  </>
+                )
           }
           actions={
-            <>
-              {me.binary && !me.loggedIn && me.gatewayLoggedIn !== true && login?.host !== "" && (
-                <button
-                  type="button"
-                  style={btn}
-                  disabled={busy}
-                  data-testid="dsh-oh-my-claude-this-box-login"
-                  onClick={() => startLogin("")}
-                >
-                  {t("main.boxes.logIn")}
-                </button>
-              )}
-              {/* One Log out does everything: forgets a stored token, logs the box's Claude Code
+            // On the VibeDev account there is no login here to make or end, and the program moves
+            // with the plugin.
+            !me.vibedev && (
+              <>
+                {me.binary && !me.loggedIn && me.gatewayLoggedIn !== true && login?.host !== "" && (
+                  <button
+                    type="button"
+                    style={btn}
+                    disabled={busy}
+                    data-testid="dsh-oh-my-claude-this-box-login"
+                    onClick={() => startLogin("")}
+                  >
+                    {t("main.boxes.logIn")}
+                  </button>
+                )}
+                {/* One Log out does everything: forgets a stored token, logs the box's Claude Code
                   out, and kills its running sessions. */}
-              {(me.loggedIn || (me.running ?? 0) > 0) && (
-                <ConfirmButton
-                  label={t("main.boxes.logOut")}
-                  ariaLabel={t("main.boxes.logOutThisAria")}
-                  style={btn}
-                  disabled={busy}
-                  onAct={() => logout("")}
-                />
-              )}
-              {me.binary && (
-                <BoxUpdateButton
-                  host=""
-                  label={t("main.boxes.thisBoxLower")}
-                  disabled={busy}
-                  onDone={refresh}
-                />
-              )}
-            </>
+                {(me.loggedIn || (me.running ?? 0) > 0) && (
+                  <ConfirmButton
+                    label={t("main.boxes.logOut")}
+                    ariaLabel={t("main.boxes.logOutThisAria")}
+                    style={btn}
+                    disabled={busy}
+                    onAct={() => logout("")}
+                  />
+                )}
+                {me.binary && (
+                  <BoxUpdateButton
+                    host=""
+                    label={t("main.boxes.thisBoxLower")}
+                    disabled={busy}
+                    onDone={refresh}
+                  />
+                )}
+              </>
+            )
           }
         >
           {login?.host === "" && (

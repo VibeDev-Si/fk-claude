@@ -23,6 +23,7 @@ import {
 } from "./shared.js";
 import { ConfirmButton } from "./tune.js";
 import { BoxColourSwatch, useBoxColours } from "./box-colour-swatch.js";
+import { useVibedevHere } from "./vibedev-here.js";
 
 /** Where an account's login steps go: the accounts routes, naming the account by provider id. */
 export const ACCOUNT_LOGIN: LoginRoutes = { base: "accounts/login", field: "provider" };
@@ -68,6 +69,7 @@ const post = <T,>(path: string, body: AccountsBody): Promise<T> =>
 export function Accounts({ tick }: { tick: number }) {
   useLocale();
   const { colours } = useBoxColours();
+  const vibedev = useVibedevHere();
   const [rows, setRows] = useState<Array<AccountRow> | null>(null);
   const [status, setStatus] = useState<Record<string, AccountStatus | null>>({});
   const [busy, setBusy] = useState(false);
@@ -295,7 +297,8 @@ export function Accounts({ tick }: { tick: number }) {
             {suggested ? t("accounts.formHint", { dir: suggested }) : t("accounts.formHintNoName")}
           </p>
         </form>
-      ) : (
+      ) : vibedev !== false ? null : (
+        // Another Claude login is what this adds: not offered where FK Claude runs on VibeDev's.
         <div style={{ ...row, flexWrap: "wrap" }}>
           <p style={{ ...meta, whiteSpace: "normal", flex: "1 1 220px", margin: 0 }}>
             {t("accounts.addHint")}

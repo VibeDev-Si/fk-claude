@@ -993,15 +993,20 @@ export const activeClaudeSession = (ctx: ClientCtx): string | undefined => {
 };
 
 /**
- * `activeClaudeSession(ctx) === sessionId`, as a render that follows the model picker.
+ * What `read` says about a session, as a render that follows the model picker. `read` answers a
+ * plain value (text, a flag), since a new object on every read would render for ever.
  *
- * A component that reads `activeClaudeSession` during render only learns of a model switch when
+ * A component that reads a session's model during render only learns of a model switch when
  * something else re-renders the slot, which on a fresh session is the first keystroke in the
  * composer (owner, 2026-09-16: the ✻ button stayed away after picking a Claude model until typing
  * began). The picker writes the session's model directory store and dsh's list store, so the
  * render subscribes to both; either one changing re-reads the answer.
  */
-export function useActiveClaude(ctx: ClientCtx, sessionId: string): boolean {
+export function useSessionRead<T extends string | boolean | undefined>(
+  ctx: ClientCtx,
+  sessionId: string,
+  read: () => T,
+): T {
   const subscribe = useCallback(
     (fn: () => void) => {
       const offs: Array<() => void> = [];
@@ -1032,8 +1037,12 @@ export function useActiveClaude(ctx: ClientCtx, sessionId: string): boolean {
     [ctx, sessionId],
   );
 
-  return useSyncExternalStore(subscribe, () => activeClaudeSession(ctx) === sessionId);
+  return useSyncExternalStore(subscribe, read);
 }
+
+/** `activeClaudeSession(ctx) === sessionId`, as a render that follows the model picker. */
+export const useActiveClaude = (ctx: ClientCtx, sessionId: string): boolean =>
+  useSessionRead(ctx, sessionId, () => activeClaudeSession(ctx) === sessionId);
 
 /** The open Claude session's own provider id (e.g. `claude-code` or `claude-code-prod`), else undefined. */
 export const activeClaudeProvider = (ctx: ClientCtx): string | undefined => {

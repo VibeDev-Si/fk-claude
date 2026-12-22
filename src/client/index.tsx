@@ -47,6 +47,8 @@ import { Accounts } from "./accounts.js";
 import { Sessions } from "./sessions-tab.js";
 import { CostLine } from "./cost.js";
 import { VibedevKeyField } from "./vibedev-key-field.js";
+import { ClaudeInstallNotice, ClaudeInstallPrompt } from "./claude-install.js";
+import { useVibedevHere, watchInstall } from "./vibedev-here.js";
 import {
   ClaudeUpdateSwitch,
   CompactNudgeSwitch,
@@ -181,6 +183,7 @@ export function apply(ctx: ClientCtx) {
   whenContextGone(installLocale(ctx));
   // Then the server hears which language that is, for the text it builds.
   whenContextGone(reportLocale());
+  whenContextGone(watchInstall());
   // The composer gestures as rows in dsh's Keyboard shortcuts dialog, while this plugin is mounted.
   ctx.effect?.(() => mountShortcutRows(ctx));
   followDeepLink(ctx);
@@ -251,6 +254,9 @@ export function apply(ctx: ClientCtx) {
     const { boxes, setBoxes, error, loaded } = useBoxList();
     const [openBoxes, setOpenBoxes] = useState(true);
     const [openSessions, setOpenSessions] = useState(false);
+    // What only a Claude login of the person's own has: updates of their Claude Code, plan limits,
+    // a proxy in front of Anthropic, a terminal that shares the sessions. Nothing before it is known.
+    const ownClaude = useVibedevHere() === false;
 
     return (
       <div data-omc-settings="">
@@ -265,6 +271,7 @@ export function apply(ctx: ClientCtx) {
             <PluginUpdateBadge onOpen={props.close} />
           </span>
         </div>
+        <ClaudeInstallNotice />
         <ThemeSwitch />
         {/* Second, right under the look switch: the working line is part of the Claude look (its
             row group), so it reads as the next thing to decide about that look. */}
@@ -272,9 +279,9 @@ export function apply(ctx: ClientCtx) {
         <StarterSwitch />
         <SelectionSwitch />
         <UpdateNoticeSwitch />
-        <ClaudeUpdateSwitch />
+        {ownClaude && <ClaudeUpdateSwitch />}
         <CostSwitch />
-        <LimitWarningsSwitch />
+        {ownClaude && <LimitWarningsSwitch />}
         <WorkspaceModelSwitch />
         <NewSessionDefaultRow />
         <VibedevKeyField />
@@ -300,8 +307,8 @@ export function apply(ctx: ClientCtx) {
         <PhoneNoticesBlock />
         <SpendGuardField />
         <MemoryGateBlock />
-        <ProxyFirstPartySwitch />
-        <TerminalSyncSwitch />
+        {ownClaude && <ProxyFirstPartySwitch />}
+        {ownClaude && <TerminalSyncSwitch />}
         {error && <p style={{ color: T.err, fontSize: 13 }}>{error}</p>}
         {boxes !== null && (
           <Card
@@ -440,6 +447,14 @@ export function apply(ctx: ClientCtx) {
       { name: "conversation.input.dock", id: "claude-stale-model", order: 49 },
       (props) =>
         props.sessionId ? <StaleModelRepair sessionId={props.sessionId} ctx={ctx} /> : null,
+    );
+    // Offers FK Claude's own Claude Code to a session that cannot answer without it.
+    ctx.slots.register(
+      { name: "conversation.input.dock", id: "claude-install", order: 40 },
+      (props) =>
+        props.sessionId ? (
+          <ClaudeInstallPrompt key={props.sessionId} sessionId={props.sessionId} ctx={ctx} />
+        ) : null,
     );
 
     return null;

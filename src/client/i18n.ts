@@ -23,6 +23,7 @@ import { en as testGateEn, zh as testGateZh } from "./i18n/test-gate.js";
 import { en as secondOpinionEn, zh as secondOpinionZh } from "./i18n/second-opinion.js";
 import { en as subagentsEn, zh as subagentsZh } from "./i18n/subagents.js";
 import { en as memoryEn, zh as memoryZh } from "./i18n/memory.js";
+import { en as vibedevEn, zh as vibedevZh } from "./i18n/vibedev.js";
 
 /** The namespace this plugin registers under dsh's locale service. */
 export const LOCALE_NS = "oh-my-claude";
@@ -43,6 +44,7 @@ const OWN_EN = {
   ...secondOpinionEn,
   ...subagentsEn,
   ...memoryEn,
+  ...vibedevEn,
 } as const;
 
 /** Every English string `t()` can answer with: the plugin's own, plus the English fallback for the
@@ -69,6 +71,7 @@ export const ZH = {
   ...secondOpinionZh,
   ...subagentsZh,
   ...memoryZh,
+  ...vibedevZh,
 } satisfies Record<keyof typeof OWN_EN, string>;
 
 /** Values for `{name}` placeholders. */

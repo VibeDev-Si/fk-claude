@@ -1,7 +1,9 @@
 // The settings scopes the editor in index.tsx switches between, and the note it shows when a
 // higher-precedence file overrides what you are looking at. Pure: no fetch, no DOM.
+import { THIS_BOX_PROVIDER } from "./box-colours.js";
 import { t } from "./i18n.js";
 import { isJsonObject, parseJson } from "./shared.js";
+import { vibedevHere } from "./vibedev-here.js";
 
 /** The settings files the CLI merges, highest precedence first. */
 /**
@@ -44,6 +46,13 @@ export const SCOPE_LABELS = {
     return "~/.claude/settings.json";
   },
 } satisfies { [K in SettingsScope]: string };
+
+/** `SCOPE_LABELS` for the box `provider` runs on: FK Claude on the VibeDev account keeps its user
+ *  settings in a folder of its own, not in `~/.claude`. */
+export const scopeLabel = (scope: SettingsScope, provider: string | undefined): string =>
+  scope === "user" && (provider ?? THIS_BOX_PROVIDER) === THIS_BOX_PROVIDER && vibedevHere()
+    ? t("vibedev.settingsFile")
+    : SCOPE_LABELS[scope];
 
 /** The top-level keys of a settings document, or an empty array when the text is invalid JSON or
  *  not an object, so a hand-edited file contributes no keys instead of throwing. */

@@ -47,6 +47,8 @@ interface DiagnosticsReply {
     loggedIn: boolean;
     /** Signed in to the VibeDev account whose gateway credential FK Claude runs on. */
     gatewayLoggedIn?: boolean;
+    /** This box runs on the VibeDev account: no Claude login, and sessions of its own. */
+    vibedev?: boolean;
     email: string | null;
     configDir: string;
     plugin: string;
@@ -676,14 +678,17 @@ export function DiagnosticsBody({
                 >
                   {t("panel.diag.exportMd")}
                 </button>
-                <button
-                  type="button"
-                  style={btn}
-                  data-omc-copy-resume=""
-                  onClick={() => void copyResume()}
-                >
-                  {rowNote === "Copied" ? t("copied") : t("panel.diag.copyResume")}
-                </button>
+                {/* A terminal's `claude` cannot see the sessions FK Claude keeps for itself. */}
+                {!data.runtime.vibedev && (
+                  <button
+                    type="button"
+                    style={btn}
+                    data-omc-copy-resume=""
+                    onClick={() => void copyResume()}
+                  >
+                    {rowNote === "Copied" ? t("copied") : t("panel.diag.copyResume")}
+                  </button>
+                )}
                 {rowNote !== "" && rowNote !== "Copied" && <span style={errText}>{rowNote}</span>}
               </div>
             </>
@@ -735,7 +740,9 @@ export function DiagnosticsBody({
                   {t("main.boxes.loggedIn")} · {t("main.boxes.vibedevAccount")}
                 </span>
               ) : (
-                <span style={{ color: T.err }}>{t("panel.diag.notLoggedIn")}</span>
+                <span style={{ color: T.err }}>
+                  {t(data.runtime.vibedev ? "vibedev.signedOutHelp" : "panel.diag.notLoggedIn")}
+                </span>
               )}
             </div>
             <div>
