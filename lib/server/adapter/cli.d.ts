@@ -3,6 +3,7 @@ import type { JsonValue, ToolSchema } from "../dsh.js";
 import type { McpAllowSettings } from "./mcp-allow.js";
 import type { stopHookSettings } from "../test-gate.js";
 import type { RowsSupport } from "../rows-probe.js";
+import type { CompactWindows } from "../vibedev/host.js";
 import type { Config } from "./config.js";
 import type { LooseMessage } from "./prompt.js";
 /** Claude permission mode for a dsh access mode, or undefined for one this table does not know. */
@@ -83,7 +84,7 @@ export declare function dshToolsGuidance(tools?: ReadonlyArray<ToolSchema>, buil
  * of its own, and never carries a permission mode, allowed tools, budget or resume. Everything
  * after that early return applies only to a real conversation turn.
  */
-export declare function buildArgs({ model, reasoningEffort, system, purpose, config, session, accessMode, flags, promptText, mcp, temporary, permissionMode, dshSystem, testGate, mcpAllow, untrusted, }: Pick<GenerateOptions<string>, "reasoningEffort" | "system" | "purpose"> & {
+export declare function buildArgs({ model, reasoningEffort, system, purpose, config, session, accessMode, flags, promptText, mcp, temporary, permissionMode, dshSystem, testGate, mcpAllow, windows, untrusted, }: Pick<GenerateOptions<string>, "reasoningEffort" | "system" | "purpose"> & {
     /** The run's folder is not trusted (`folderTrust`): its project settings are left out. */
     untrusted?: boolean;
     /** dsh's own system prompt (`dshSystemPrompt`), passed only under `systemPrompt: dsh`. It
@@ -113,6 +114,9 @@ export declare function buildArgs({ model, reasoningEffort, system, purpose, con
     /** Settings → Lighter subagents' MCP and plugin settings (`mcpAllowSettings`) for a subagent's own
      *  process. Merged into --settings; a side call never gets it. */
     mcpAllow?: McpAllowSettings | undefined;
+    /** The compaction windows of FK Claude's own settings (`VibedevHost.windows`), for a process
+     *  that reads no settings file. Merged into --settings, for a side call too. */
+    windows?: CompactWindows | undefined;
 }): string[];
 /** One stream-json input line: the user turn with text and inline images. `uuid` goes on the line so a later `cancel_async_message` can name it. */
 export declare function buildInput(prompt: string, images: Array<{

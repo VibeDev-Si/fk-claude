@@ -7,6 +7,15 @@ import type { RelayAddress, RelayUpstream } from "./relay.js";
  * outranks this one.
  */
 export declare const FULL_WINDOW = 1000000;
+/** The compaction windows a settings file names: one for every model, and one for a model, which
+ *  outranks it. `auto` is the window Claude Code picks for the model. */
+export interface CompactWindows {
+    autoCompactWindow?: CompactWindow;
+    modelSettings?: Record<string, {
+        autoCompactWindow: CompactWindow;
+    }>;
+}
+type CompactWindow = number | "auto";
 /**
  * The folder all of this lives in, `claude-code` in the app's own data folder
  * (`~/.vibedev-app/claude-code`). `profile` is what the app tells its plugins about itself. Never
@@ -40,6 +49,12 @@ export declare class VibedevHost {
     /** Make the folders, the first settings and the relay. */
     private open;
     /**
+     * The compaction windows this folder's settings name, for a Claude that is started without any
+     * settings file (`isolate`, which engine mode sets): this file is left out with the rest, and it
+     * would compact at 400,000 again. Undefined when they name none.
+     */
+    windows(): Promise<CompactWindows | undefined>;
+    /**
      * What a Claude process gets on top of dsh's environment `base`; an empty value removes a name.
      * Everything the person set for their own Claude Code goes, so neither their login nor their
      * address nor their config folder can reach this process. Throws before the relay is up: a Claude
@@ -60,3 +75,4 @@ export declare class VibedevHost {
      */
     importTranscript(project: string, id: string, from?: string): Promise<void>;
 }
+export {};

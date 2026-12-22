@@ -1,6 +1,8 @@
+import type { CompactWindows } from "../vibedev/host.js";
 /**
  * Settings passed with `--settings` under `isolate`. With every setting source off, these are the
- * only settings the CLI reads. Each one turns off a feature that would keep a record or a channel
+ * only settings the CLI reads, beside the compaction windows of FK Claude's own file
+ * (`VibedevHost.windows`). Each one turns off a feature that would keep a record or a channel
  * of its own beside dsh's: notes the model saves for later sessions, a recap written for someone
  * coming back to a terminal, a co-author line or git guidance in commits, and the web-fetch domain
  * check that phones home before a fetch.
@@ -54,15 +56,16 @@ export declare const ISOLATED_ENV: {
 };
 /**
  * A short digest of the config that decides how Claude Code is started past what the process spec
- * already names: the built-in tools, the tool loading, the isolation and the thinking display. Undefined while all
- * are at their defaults, so a spec on a default config keys exactly as it did before they existed.
+ * already names: the built-in tools, the tool loading, the isolation, the thinking display, and the
+ * compaction windows handed over under `isolate`. Undefined while all are at their defaults, so a
+ * spec on a default config keys exactly as it did before they existed.
  */
 export declare function engineDigest(config: {
     builtinTools: ReadonlyArray<string>;
     toolLoading: string;
     isolate: boolean;
     thinkingDisplay?: string;
-}): string | undefined;
+}, windows?: CompactWindows): string | undefined;
 /** The config a turn's command line is built from. `isolate` covers local spawns only: its
  *  environment goes into the local child's env, so on a box its flags would switch the box CLI's
  *  settings off while that CLI still read its own CLAUDE.md, and dsh's copy would be kept too. */
