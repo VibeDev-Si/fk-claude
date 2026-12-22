@@ -25,6 +25,7 @@ import type { TurnsReply, LiveTurn } from "./adapter/turn.js";
 import type { EventHub, OmcEvent } from "./events.js";
 import type { AcceptReply } from "./adapter/accept-program.js";
 import type { LoadSource } from "./adapter/load.js";
+import type { CliStatus } from "./vibedev/cli-install.js";
 declare const ROUTE_PREFIX = "/dsh-oh-my-claude";
 /** Longest selected passage `POST /side-questions` passes on; matches QUOTE_MAX in client/selection.ts. */
 declare const SELECTION_QUOTE_MAX = 4000;
@@ -241,6 +242,9 @@ export interface RuntimeStatus {
     loggedIn: boolean;
     /** The VibeDev account plugin has a signed-in gateway credential (the CLI login stays false). */
     gatewayLoggedIn?: boolean;
+    /** This mount runs on the VibeDev account with a Claude Code of its own: there is no Claude login
+     *  to make or end here, and nothing to update. */
+    vibedev?: true;
     authMethod: string | null;
     email?: string | null;
     projectsDirectory?: string | null;
@@ -339,7 +343,8 @@ export declare function forgetIdentity(): void;
  *  minutes. */
 export declare function accountIdentity(command?: string, configDir?: string, sshHost?: string): Promise<AccountIdentity>;
 /**
- * The environment for a `claude` call on this box. `CLAUDE_CONFIG_DIR` is exported only when the
+ * The environment for a `claude` call on this box. For FK Claude's own folder it is the one its
+ * sessions run in (`VibedevHost.cliEnv`). Else `CLAUDE_CONFIG_DIR` is exported only when the
  * instance's dir is not the CLI's own default: with the variable set, the CLI keeps its
  * `.claude.json` (local and user MCP servers, project trust) inside that dir instead of at
  * `~/.claude.json`, so an MCP server added from the panel with the default dir landed in a shadow
@@ -702,6 +707,8 @@ export interface RouteCtx {
     updaterFor: (host: string, label: string) => ClaudeUpdater;
     updaters: Map<string, ClaudeUpdater>;
     updatesOff: () => Promise<boolean>;
+    /** Whether this box's own mount runs on the VibeDev account. */
+    onVibedev: boolean;
     userSettingsPathOf: (box: MountBox) => Promise<string | undefined>;
     validCwd: typeof validCwd;
     validDshId: typeof validDshId;
@@ -910,6 +917,14 @@ export interface SessionRouteOptions {
     contextUsage?: (sessionId: string) => Promise<ContextUsageReply>;
     /** The CLI's own skill report (`/skill-doctor`) for a session, run as a throwaway one-shot. */
     skillDoctor?: (sessionId: string) => Promise<SkillDoctorReply>;
+    /** FK Claude's own Claude Code on this box: whether its turns wait for it, how far its
+     *  installation is, and starting one. */
+    claudeInstall?: {
+        status: () => {
+            needed: boolean;
+        } & Partial<CliStatus>;
+        start: () => void;
+    };
     /** The dock card's Trust action for a session whose folder ran untrusted (`routes/trust.ts`). */
     trustFolder?: (sessionId: string) => Promise<{
         ok: boolean;
@@ -1133,7 +1148,7 @@ declare function sessionTranscript(box: MountBox, dir: string, sessionId: string
 /** True when this session already had one within the gap. Records the ask when it does not. */
 declare function recapIsRepeat(sessionId: string, now: number): boolean;
 /** `projectDir(cwd)` → Claude Code project dir; `startedIds()` → ids the adapter started itself. */
-export declare function registerSessionRoutes(ctx: PluginContext, { log, onHeal, projectDir, projectsDir, startedIds, claudeIdOf, settingsPath, configDir, boxesPath, importedDir, sshBoxesPath, onSshBoxes, accounts, remoteWorkspacesPath, onRemoteWorkspaces, command: commandAtLoad, commandNow, boxCommand, sshHost, turnRecords, dshVersion, liveTurn, events, idle, toolMode, spawnMode, terminalSync, permissionModes, thinking, rewind, contextUsage, skillDoctor, trustFolder, checkTrust, mountIds, claudeSession, workspaceDiff, permissionReadout, hookRuns, askAside, mcp, permissionAsks, sideQuestions, liveTasks, taskTokens, processStartedAt, load, stopTask, taskOutput, compactNow, steersFor, holdSteers, releaseHold, sendSteerNow, loginNeeded, acceptProgram, sessionFallbacks, boxOfSession, claudeUpdated, loginDone, logoutDone, liveCount, persistAsides, starters, setStarter, models, offeredModels, pickerModels, modelsUpdated, setCustomModels, providerId, reloadPlugins, reloadSkills, pluginErrors, pluginWarnings, awaiting, continueAfterLimit, instanceFor, instanceForHost, onLoginStatus, }: SessionRouteOptions): void;
+export declare function registerSessionRoutes(ctx: PluginContext, { log, onHeal, projectDir, projectsDir, startedIds, claudeIdOf, settingsPath, configDir, boxesPath, importedDir, sshBoxesPath, onSshBoxes, accounts, remoteWorkspacesPath, onRemoteWorkspaces, command: commandAtLoad, commandNow, boxCommand, sshHost, turnRecords, dshVersion, liveTurn, events, idle, toolMode, spawnMode, terminalSync, permissionModes, thinking, rewind, contextUsage, skillDoctor, claudeInstall, trustFolder, checkTrust, mountIds, claudeSession, workspaceDiff, permissionReadout, hookRuns, askAside, mcp, permissionAsks, sideQuestions, liveTasks, taskTokens, processStartedAt, load, stopTask, taskOutput, compactNow, steersFor, holdSteers, releaseHold, sendSteerNow, loginNeeded, acceptProgram, sessionFallbacks, boxOfSession, claudeUpdated, loginDone, logoutDone, liveCount, persistAsides, starters, setStarter, models, offeredModels, pickerModels, modelsUpdated, setCustomModels, providerId, reloadPlugins, reloadSkills, pluginErrors, pluginWarnings, awaiting, continueAfterLimit, instanceFor, instanceForHost, onLoginStatus, }: SessionRouteOptions): void;
 /** One settings file as the Diagnostics tab reports it: where it is, and why the CLI refuses it. */
 export interface DiagnosticFile {
     scope: SettingsScope;

@@ -29,8 +29,10 @@ export declare function pluginsAcross(homes: ReadonlyArray<string>): Array<Insta
  *  else. Reads this box only; a remote box's subagents get the same hints but are not listed.
  *  `cwds` names the folders dsh has sessions in, whose project servers are offered too.
  *  `extraHomes` names the config dirs of the box's other local mounts (accounts), whose plugins are
- *  listed beside the default home's. */
+ *  listed beside this box's own. `ownHome` is that one when it is a folder of FK Claude's rather
+ *  than the CLI's default. */
 export declare function subagentLimitsRoutes(c: Pick<RouteCtx, "ROUTE_PREFIX" | "json" | "spawnMode"> & {
     cwds: () => Promise<Array<string>>;
     extraHomes?: () => Array<string>;
+    ownHome?: string;
 }): RouteHandler;

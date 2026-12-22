@@ -45,5 +45,6 @@ export interface SshBoxMount {
 export declare function reconcileSshBoxes(ctx: PluginContext, base: Schemastery.TypeT<typeof Config>, boxes: Array<SshBox>, mounts: Map<string, SshBoxMount>, adapters: Map<string, ClaudeCodeAdapter>, log: (level: string, msg: string) => void): void;
 /** One `claude auth status` at mount, so the picker names a logged-out box before its first turn.
  *  A panel token counts too: the CLI's own status cannot see one, and without this a restart named
- *  a box logged in only from the panel as logged out until someone opened Settings. */
+ *  a box logged in only from the panel as logged out until someone opened Settings. Not on the
+ *  VibeDev account, which has no Claude login to name: its listing says when nobody is signed in. */
 export declare const probeLogin: (adapter: ClaudeCodeAdapter) => void;

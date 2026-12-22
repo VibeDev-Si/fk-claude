@@ -14,7 +14,7 @@ export { accessModeOf, approvalsDisabled, buildArgs, buildInput, commandNames, d
 export { afterLastAssistant, diffContext, dropSent, finishReason, forgetSteers, hasPendingTodo, type IdleTarget, interruptOnAbort, isLoginFailure, isOwnSource, isStaleResume, killAfterGrace, LIMIT_TEXT, type LiveTurn, nativeToolRows, noteInterrupt, noticeSource, OUTCOME_MESSAGE, OWN_SOURCE_KIND, RECONNECT_TEXT, relayBlocks, resolvedAgent, RESTART_TEXT, type ResultFrame, type SideQuestion, sideQuestionsIn, stepContextFor, typedStepContext, forkPoint, toolResultFor, type TurnRecord, type TurnsReply, type UltracodeState, ultracodeStatus, userPromptCount, WAKE_TEXT, finishedTasksText, wakeOnlyTurn, hasPendingInput, wantedUltracode, } from "./adapter/turn.js";
 export { ClaudeCodeAdapter } from "./adapter/class.js";
 /** Plugin name identifier. */
-export declare const name = "dsh-oh-my-claude";
+export declare const name = "dsh-cc";
 /** Services injected into the plugin by the dsh runtime. */
 export declare const inject: string[];
 export { ADAPTER_CURRENT };

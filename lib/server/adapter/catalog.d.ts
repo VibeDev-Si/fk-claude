@@ -216,9 +216,15 @@ export declare function unknownEffortLevels(): Array<{
  * A listing can afford that once; a turn that asked several times before it spawned could not.
  */
 export declare function catalogNow(cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter): Promise<CatalogModel[]>;
-/** Serves the model catalog from cache, fetching Anthropic's API when the cache is stale, and
- *  keeps the last good catalog on any failure so the picker never goes empty. */
-export declare function getCatalog(fetchImpl?: typeof fetch, cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter, source?: GatewayCatalogSource): Promise<CatalogModel[]>;
+/**
+ * Serves the model catalog from cache, fetching Anthropic's API when the cache is stale, and
+ * keeps the last good catalog on any failure so the picker never goes empty. `gatewayOnly` is a
+ * mount whose models only a gateway can name: Anthropic is then never asked, since its API answers
+ * for another login (the person's own Claude Code's), and while the gateway does not answer the
+ * last catalog stands whole. The lineup of the CLI would drop the models it calls old from it, and
+ * the client moves an idle session off a model that left the list.
+ */
+export declare function getCatalog(fetchImpl?: typeof fetch, cli?: Array<CliModel>, picker?: PickerSettings, route?: RouteFilter, source?: GatewayCatalogSource, gatewayOnly?: boolean): Promise<CatalogModel[]>;
 /** The provider-scoped half of a model entry; every Claude model takes text and images. */
 export declare function modelInfo(provider: string, model: {
     id?: string;

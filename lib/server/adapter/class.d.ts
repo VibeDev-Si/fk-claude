@@ -3,7 +3,7 @@ import type { AcceptReply } from "./accept-program.js";
 import type { CliProblem } from "../cli-problem.js";
 import type { PluginLoadError } from "../plugins.js";
 import { LlmAdapter } from "@deepseek-ai/dsh-llm";
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from "@deepseek-ai/dsh-llm";
+import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, StreamChunk } from "@deepseek-ai/dsh-llm";
 import type { ContextSource } from "../context-sources.js";
 import type { PickerRow } from "../sessions.js";
 import type { OmcEvent } from "../events.js";
@@ -17,6 +17,7 @@ import type { SpawnModeInfo, SpawnSetting } from "./spawn-mode.js";
 import type { FsBox } from "../remote-fs.js";
 import { sshRunner } from "../hold.js";
 import type { HoldRecord } from "../hold.js";
+import type { VibedevHost } from "../vibedev/host.js";
 import type { HealHost } from "../session-heal.js";
 import { Translator } from "../translator.js";
 import type { UntrustedFolder } from "./trust.js";
@@ -181,6 +182,9 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     configuredCommand: string;
     providerId: string;
     displayName: string;
+    /** Set on the mount that runs on the VibeDev account: its own Claude Code program and config folder,
+     *  and the relay that puts the account's login on each request. */
+    readonly vibedev: VibedevHost | undefined;
     /** The host account credential the current gateway env uses, so a 401 can release it. */
     private hostGatewayCredential;
     /** Env for the CLI child process: `claudeEnv` prepares it, `localEnvOverride` hands it on. */
@@ -191,8 +195,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     /** The box's hints as the last `prepare` read them: the keeper launch that follows a turn's
      *  prepare takes the subagent slice from here (`keeperSlice`). Empty, so no slice, before then. */
     boxHintsSeen: Record<string, boolean | number>;
-    /** Attach the mounted context and config, then load every persisted store (permission modes, tool modes, terminal sync, turn records, asides, starters and limit waits) so a resumed adapter reads as it left off. */
-    constructor(ctx: PluginContext, config: Schemastery.TypeT<typeof Config>);
+    /** Attach the mounted context and config, then load every persisted store (permission modes, tool modes, terminal sync, turn records, asides, starters and limit waits) so a resumed adapter reads as it left off. With `vibedev` the mount runs on the VibeDev account instead of a Claude login. */
+    constructor(ctx: PluginContext, config: Schemastery.TypeT<typeof Config>, vibedev?: VibedevHost);
     /** Put the stored turn records back, merged under any a live turn already wrote, then repair
      *  once per state directory the costs stored as a session's running total. Rejects when the
      *  records cannot be read; the constructor's catch keeps the empty buffer. */
@@ -220,6 +224,12 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * box mount was never affected, since `localConfig` leaves a box's command alone.
      */
     commandFor(host: string | undefined): string;
+    /** Whether this mount's turns wait for FK Claude's own Claude Code to be installed. Never with a
+     *  `command` someone named: that program is theirs to put there. */
+    needsInstall(): boolean;
+    /** Put FK Claude's own Claude Code in place, then list the models again with what it knows of
+     *  them. Settles when the installation has ended, however it ended: `program.status()` says. */
+    installProgram(): Promise<void>;
     /** "(not logged in)" after the provider name while the box's claude has no login: dsh copies the
      *  name at registration, so the route is registered again under the new one. Fed by the mount-time
      *  probe and by every login probe the panel runs, so the picker names a dead box at a glance.
@@ -243,6 +253,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * the user's, so a session can be pointed somewhere other than the box says (owner,
      * 2026-11-10: a proxy's address in the home folder's `settings.local.json` kept every
      * session opened there off the router that `settings.json` named).
+     * On the VibeDev account it is the relay and nothing else: no file and no exported variable has a
+     * say over where that Claude Code goes (`VibedevHost.childEnv`).
      */
     private claudeEnv;
     /** A refreshed VibeDev token cannot reach an existing child's environment: mark it stale so the
@@ -267,8 +279,23 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * The Models API the configured gateway offers, when this mount does not talk to Anthropic
      * directly. The same `claudeEnv` the CLI sees decides it: `ANTHROPIC_BASE_URL` is the gateway and
      * the token is the account's. `proxyBaseUrl` returns undefined for api.anthropic.com itself.
+     * On the VibeDev account the gateway is asked itself: the relay serves Claude's requests only.
+     * Undefined there means that it cannot be asked just now (`gatewayMissing`).
      */
     private gatewayCatalogSource;
+    /** Why the VibeDev gateway cannot be asked just now, for a person: the account plugin is not
+     *  mounted yet, nobody is signed in, or the login could not be renewed this moment. */
+    private gatewayMissing;
+    /** `getCatalog` for this mount: its CLI's lineup, and the gateway it lists from, if any. On the
+     *  VibeDev account no other service is asked in the gateway's place. */
+    private catalogOf;
+    /** `detectFirstParty` for this mount's address. The relay is not asked: what it passes on goes to
+     *  Claude, and it answers nobody but Claude Code. */
+    private reachesAnthropic;
+    /** Whether Claude Code is told that its address is Anthropic's (`FIRST_PARTY_FLAG`). On the VibeDev
+     *  account it always is, or it would treat a model with a million tokens as one with 200,000;
+     *  the Settings switch is about a proxy of the person's own. */
+    private assumesFirstParty;
     /** The settings files' `env` for this mount, or for a session in `cwd`, with the scope that
      *  set each variable (`settingsEnvAt`). Nothing for an ssh box. */
     private settingsEnv;
@@ -302,7 +329,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * Where this mount's traffic goes right now. Never waits on the endpoint: it answers from what
      * is kept and, when that is missing or old, asks behind the caller and lists again if the
      * answer moved (`routeChanged`). Also arms the watch on the settings files, here rather than
-     * in the constructor because dsh builds adapters it never lists from.
+     * in the constructor because dsh builds adapters it never lists from. The VibeDev account always
+     * reaches Claude, and no file can change that, so there is nothing to ask or watch.
      */
     route(): Promise<Route>;
     /**
@@ -359,8 +387,12 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     }>;
     /** A box without a login lists nothing: dsh's catalog drops a provider whose listing throws into
      *  its "could not load" row with a Retry, which is the honest picker for a box no turn can use.
-     *  The row names the fix; Retry after the login brings the models back. */
-    listModels(provider: string): Promise<import("@deepseek-ai/dsh-llm").LlmModelInfo[]>;
+     *  The row names the fix; Retry after the login brings the models back. On the VibeDev account
+     *  the login is VibeDev's, and a Claude Code that is not installed yet hides nothing: picking a
+     *  model is what offers to install it. */
+    listModels(provider: string): Promise<LlmModelInfo[]>;
+    /** The rows a mount with a login lists. */
+    private listedModels;
     /**
      * Every id this mount's picker leaves out: the plugin config's `hiddenModels`, then the Settings
      * switches for this mount, which live in the hints store (one file for every mount, keyed by
@@ -546,6 +578,10 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      *  to be on that box, so it is copied there, and an image that would not copy gets no note (it
      *  still rides inline) rather than one naming a path that box's claude cannot read. */
     loadImages(refs: Array<ImageAttachmentRef>, signal: AbortSignal | undefined, host?: string, capMs?: number): Promise<Array<LoadedImage>>;
+    /** On the VibeDev account, bring a session's Claude transcript over from `~/.claude`, where FK
+     *  Claude kept it before it had a folder of its own, or where a terminal wrote the session that
+     *  was opened here. A copy that fails is logged, and the session goes on from dsh's own log. */
+    private importTranscripts;
     /** A dsh fork of a Claude session becomes a Claude fork: the parent's transcript is copied under
      *  the new id, cut at the forked turn. True when a copy was made. */
     forkTranscript(options: GenerateOptions<string>, cwd: string, id: string): Promise<boolean>;
@@ -579,7 +615,8 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     readonly bridged: Map<string, () => void>;
     /** Whether this box's Claude Code is proven to talk to a router right now, for a spawn that has
      *  no prepared turn to read it from (the lineup probe, the skill doctor, a one-shot). False when
-     *  the route cannot be read, which is the same as before the panel login was ever withheld. */
+     *  the route cannot be read, which is the same as before the panel login was ever withheld. On
+     *  the VibeDev account it waits for the relay, whose address such a spawn is given. */
     private boxRouted;
     /** Moves hides stored before the key named a box onto this mount's key, once: see
      *  `carriedHides`. Runs at start on the default mount; a store with none is left untouched,
@@ -630,6 +667,7 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      *  `configFor` between turns; absent means the plugin's own config. */
     readonly sessionConfigs: Map<string, Schemastery.ObjectT<NoInfer<{
         command: import("@deepseek-ai/schemastery").default<string, string, "defined">;
+        account: import("@deepseek-ai/schemastery").default<"claude" | "vibedev", "claude" | "vibedev", "defined">;
         spawn: import("@deepseek-ai/schemastery").default<"dsh" | "keeper" | "node", "dsh" | "keeper" | "node", "plain">;
         sshHost: import("@deepseek-ai/schemastery").default<string, string, "defined">;
         permissionMode: import("@deepseek-ai/schemastery").default<"acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "defined">;
@@ -968,6 +1006,7 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      * through `refreshCliModels`, so it is decoded, cached and written to disk like a session's.
      * Never on an ssh box, whose first session process is asked as before. Waits at most
      * `LINEUP_PROBE_WAIT_MS`; a CLI that is missing, logged out or slow leaves the listing as it was.
+     * FK Claude's own program is not asked for before it is installed; that asks it (`installed`).
      */
     probeCliModels(): Promise<void>;
     /** Run the probe's process to its answer and end it; resolves whatever happens and never throws,
@@ -1389,7 +1428,9 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     /**
      * What this instance adds to a local Claude's environment: its config dir when it has one, and
      * this box's panel login as CLAUDE_CODE_OAUTH_TOKEN for the default instance. A second instance
-     * keeps its own login, which is what a second instance is for.
+     * keeps its own login, which is what a second instance is for. On the VibeDev account it is the
+     * whole of `VibedevHost.childEnv` instead, and no Claude login. Throws there before the relay is
+     * up; every spawn has waited for it (`claudeEnv`, `boxRouted`).
      */
     localEnvOverride(firstParty?: boolean, window?: number, routed?: boolean, isolate?: boolean): Record<string, string> | undefined;
     /** What a `claude` started on `host` is handed: the box's panel login, withheld from a turn

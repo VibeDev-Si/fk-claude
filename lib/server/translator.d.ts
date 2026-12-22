@@ -200,6 +200,8 @@ export declare class Translator {
     settingsKey: SettingsKey | undefined;
     /** The router this turn goes to, so its refusals are named as the router's: see `finishReason`. */
     via: string | undefined;
+    /** Whether this turn runs on the VibeDev account: see `finishReason`. */
+    vibedev: boolean;
     /** The suffix for a 5xx retry line, from the adapter's cache of Anthropic's status page. */
     statusNote: ((httpStatus: number) => string) | undefined;
     relay: boolean;
@@ -308,7 +310,7 @@ export declare class Translator {
     private fireToolCall;
     /** Every option is optional: a bare Translator shows tool activity, relays nothing and reports
      *  to no callbacks, which is what a one-shot call wants. */
-    constructor({ toolActivity, continueAfterLimit, refusalAsFailure, timeZone, toolTextLimit, relay, dshIds, dshCalls, relayed, log, onToolCall, onToolResult, onResult, redact, onInit, onProgress, onModel, noteApiKey, onTask, onHookRun, hostLabel, routerOnly, settingsKey, via, statusNote, }?: {
+    constructor({ toolActivity, continueAfterLimit, refusalAsFailure, timeZone, toolTextLimit, relay, dshIds, dshCalls, relayed, log, onToolCall, onToolResult, onResult, redact, onInit, onProgress, onModel, noteApiKey, onTask, onHookRun, hostLabel, routerOnly, settingsKey, via, vibedev, statusNote, }?: {
         toolActivity?: boolean;
         continueAfterLimit?: boolean;
         refusalAsFailure?: boolean;
@@ -338,6 +340,8 @@ export declare class Translator {
         settingsKey?: SettingsKey;
         /** The router or gateway this turn goes to, when it is not Anthropic. */
         via?: string;
+        /** This turn runs on the VibeDev account, on this box. */
+        vibedev?: boolean;
         /** What to append to a 5xx retry line from the Anthropic status page cache. */
         statusNote?: (httpStatus: number) => string;
     });

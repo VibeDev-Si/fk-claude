@@ -58,6 +58,8 @@ export type UsageReply = {
     email?: string | null;
     /** Set only on a 429: ms to wait before the endpoint is worth touching again. */
     retryAfterMs?: number;
+    /** The mount runs on the VibeDev account, which has no Claude plan to show. */
+    vibedev?: true;
 };
 /** One driver of the plan-limit usage: the CLI's own name and its percent of the window. */
 export interface UsageDriver {

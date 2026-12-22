@@ -551,10 +551,12 @@ export interface OptionalServices {
     };
     /** dsh's settings service, narrowed to the locale namespace the server strings read. */
     settings: LocaleSettingsReader;
-    /** Mirrors: @deepseek-ai/dsh-app-boot `ProfileContext`, narrowed to its directory. dsh provides it
-     *  on the host before any plugin loads (profile-boot, 0.2.2-rc.1), so it is there at `apply`. */
+    /** Mirrors: @deepseek-ai/dsh-app-boot `ProfileContext`, narrowed to its directory and the app's data
+     *  folder (`~/.vibedev-app`, absent on an older dsh). dsh provides it on the host before any plugin
+     *  loads (profile-boot, 0.2.2-rc.1), so it is there at `apply`. */
     profileContext: {
         readonly dir: string;
+        readonly home?: string;
     };
     /** Mirrors: @deepseek-ai/dsh-session-query `SessionQueryEngine.observeSession`, narrowed to the
      *  header and events a wake reads. Works for a session dsh has not loaded, without loading it. */

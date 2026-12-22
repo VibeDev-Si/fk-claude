@@ -112,9 +112,11 @@ export declare function isLoginFailure(result: ResultFrame): boolean;
  * names the endpoint that refused it and says logging in will not help, where the login text
  * would send the reader to do exactly that. `via` is the router or gateway the turn went to
  * (`TurnRecord.via`): an error status it answers with is its own, often in its own words and
- * language, and reads as Claude failing unless the failure says who is speaking.
+ * language, and reads as Claude failing unless the failure says who is speaking. `vibedev` is a
+ * turn on the VibeDev account, whose answers are the VibeDev gateway's: no Claude login and no
+ * status page of Anthropic's has to do with them.
  */
-export declare function finishReason(result: ResultFrame, hostLabel?: string, routerOnly?: string, settingsKey?: SettingsKey, via?: string): FinishReason;
+export declare function finishReason(result: ResultFrame, hostLabel?: string, routerOnly?: string, settingsKey?: SettingsKey, via?: string, vibedev?: boolean): FinishReason;
 /**
  * Incremental translator from Claude Code stream-json lines to dsh StreamChunks.
  * Prefers partial `stream_event`s; falls back to whole `assistant` messages when no partials arrived.

@@ -27,6 +27,7 @@ export declare function remoteWorkspaceFor(cwd: string): RemoteWorkspace | undef
 /** Configuration shape produced by the Config schema with defaults applied. */
 export type Config = {
     command: string;
+    account: "vibedev" | "claude";
     /** Unset unless the plugin config names one; the Settings switch decides then (spawn-mode.ts). */
     spawn?: "keeper" | "node" | "dsh";
     sshHost: string;
@@ -87,6 +88,7 @@ export interface CustomModel {
 /** Configuration schema for Claude Code plugin settings. */
 export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     command: z<string, string, "defined">;
+    account: z<"claude" | "vibedev", "claude" | "vibedev", "defined">;
     spawn: z<"dsh" | "keeper" | "node", "dsh" | "keeper" | "node", "plain">;
     sshHost: z<string, string, "defined">;
     permissionMode: z<"acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "defined">;
@@ -142,6 +144,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     providerName: z<string, string, "defined">;
 }>>, Schemastery.ObjectT<NoInfer<{
     command: z<string, string, "defined">;
+    account: z<"claude" | "vibedev", "claude" | "vibedev", "defined">;
     spawn: z<"dsh" | "keeper" | "node", "dsh" | "keeper" | "node", "plain">;
     sshHost: z<string, string, "defined">;
     permissionMode: z<"acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "acceptEdits" | "auto" | "bypassPermissions" | "dontAsk" | "dsh" | "manual" | "plan", "defined">;

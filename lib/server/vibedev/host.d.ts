@@ -1,0 +1,62 @@
+import type { ClaudeProgram } from "./cli-install.js";
+import type { RelayAddress, RelayUpstream } from "./relay.js";
+/**
+ * The compaction window FK Claude's own settings start with: the whole window of the models that
+ * have a million tokens. Claude Code compacts those at 400,000 when nothing says otherwise. A model
+ * with a smaller window is capped at its own by Claude Code, and a window someone sets for a model
+ * outranks this one.
+ */
+export declare const FULL_WINDOW = 1000000;
+/**
+ * The folder all of this lives in, `claude-code` in the app's own data folder
+ * (`~/.vibedev-app/claude-code`). `profile` is what the app tells its plugins about itself. Never
+ * the real folder in a test run, whatever the shell that started it exports.
+ */
+export declare function claudeRoot(profile: {
+    readonly home?: string;
+} | undefined, env?: NodeJS.ProcessEnv): string;
+/** The host whose config folder `dir` is, or undefined for a Claude Code of the person's own. What
+ *  works from a config folder alone (a settings route, a short `claude` call) asks this. */
+export declare const vibedevHostAt: (dir: string | undefined) => VibedevHost | undefined;
+/** The program, the folders, the relay and the environment of the mount that runs on the VibeDev
+ *  account. */
+export declare class VibedevHost {
+    /** Claude Code's config dir here: settings, transcripts, plugins and skills of FK Claude alone. */
+    readonly configDir: string;
+    /** FK Claude's own copy of Claude Code, whether or not it is installed yet. */
+    readonly program: ClaudeProgram;
+    private readonly root;
+    private upstream;
+    private opening;
+    private relay;
+    /** Name the folders under `root` (`claudeRoot`); nothing is made before `connect`. */
+    constructor(root: string);
+    /** Give the relay its account and start it, without waiting: a Claude process kept alive across
+     *  a dsh restart is already trying the old address again. */
+    connect(upstream: RelayUpstream): void;
+    /** The relay's address, once it listens and the config folder is there. A start that failed is
+     *  tried again by the next caller. */
+    ready(): Promise<RelayAddress>;
+    /** Make the folders, the first settings and the relay. */
+    private open;
+    /**
+     * What a Claude process gets on top of dsh's environment `base`; an empty value removes a name.
+     * Everything the person set for their own Claude Code goes, so neither their login nor their
+     * address nor their config folder can reach this process. Throws before the relay is up: a Claude
+     * without its address would look for a login of its own.
+     */
+    childEnv(base?: NodeJS.ProcessEnv): Record<string, string>;
+    /** The whole environment of a short `claude` call on this folder: a plugin installed, an MCP
+     *  server added. It asks no model, so it does not wait for the relay. */
+    cliEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
+    /** Where Claude Code sends its requests and what it shows there; nothing before the relay is up. */
+    private address;
+    /** What keeps the person's own Claude Code out of a process, and the process on this folder. */
+    private isolation;
+    /**
+     * Bring over a conversation FK Claude held before it had a folder of its own, when its transcript
+     * sat among the person's own sessions in `from`. Copied, so theirs stay as they were. `project` is
+     * the workspace's folder name there. A conversation already here, or in neither place, is left.
+     */
+    importTranscript(project: string, id: string, from?: string): Promise<void>;
+}
