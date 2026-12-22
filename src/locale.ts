@@ -57,6 +57,14 @@ const EN = {
   loggedOutError: "not logged in on {host}. Log in under Settings, FK Claude, Boxes",
   vibedevLoggedOut:
     "not logged in to VibeDev. Sign in to your VibeDev account; FK Claude loads its models after sign-in.",
+  relayNoAccount: "The VibeDev account plugin is not ready yet. Try again in a moment.",
+  relaySignedOut: "You are signed out of VibeDev. Sign in to your VibeDev account, then send again.",
+  relayNoToken: "Your VibeDev sign-in could not be renewed just now. Check the network and try again.",
+  relayKeyRefused:
+    "The VibeDev gateway refused the key you saved. Replace or clear it under Settings → FK Claude.",
+  relayLoginRefused:
+    "The VibeDev gateway refused your sign-in. Sign out of VibeDev, sign in again, then send again.",
+  relayUnreachable: "The VibeDev gateway cannot be reached ({code}). Check the network and try again.",
   notInstalled: "Claude Code not found",
   cliBroken: "Claude Code cannot start",
   cliBrokenError:
@@ -277,6 +285,12 @@ const ZH = {
     "Claude Code 在 {host} 上未登录。请点击输入框上方的登录，或在那台主机的终端里运行 `claude auth login`，然后重新发送消息。（{detail}）",
   loggedOutError: "在 {host} 上未登录。请在 设置 → FK Claude → 主机 中登录",
   vibedevLoggedOut: "还未登录 VibeDev。请先登录 VibeDev 账号；登录后 FK Claude 会自动加载模型。",
+  relayNoAccount: "VibeDev 账号组件还没有准备好，请稍后再试。",
+  relaySignedOut: "还没有登录 VibeDev。请先登录 VibeDev 账号，再重新发送。",
+  relayNoToken: "VibeDev 登录暂时没能续期，请检查网络后再试。",
+  relayKeyRefused: "VibeDev 网关拒绝了你保存的 Key。请在“设置 → FK Claude”里更换或清除它。",
+  relayLoginRefused: "VibeDev 网关拒绝了当前的登录。请退出 VibeDev，重新登录后再发送。",
+  relayUnreachable: "连不上 VibeDev 网关（{code}），请检查网络后再试。",
   notInstalled: "未找到 Claude Code",
   cliBroken: "Claude Code 无法启动",
   cliBrokenError:
