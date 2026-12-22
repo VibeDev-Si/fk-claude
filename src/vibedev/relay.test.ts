@@ -162,6 +162,28 @@ let relay = await startRelay(file, account([OLD]));
 }
 
 {
+  // A computer whose clock is ten minutes slow: the gateway would refuse its signatures, so the time
+  // the gateway's own answers carry is the one that is signed.
+  const signedAt = () => Number(received.at(-1)?.headers["x-vibedev-ts"]) - Date.now();
+  let ahead = 600_000;
+
+  answer = (_req, res) => {
+    res.setHeader("Date", new Date(Date.now() + ahead).toUTCString());
+    res.end("{}");
+  };
+
+  await claude(relay);
+  assert.ok(Math.abs(signedAt()) < 60_000, "nothing is known of the gateway's clock yet");
+  await claude(relay);
+  assert.ok(Math.abs(signedAt() - ahead) < 60_000, "signed with the gateway's time");
+
+  ahead = 0;
+  await claude(relay);
+  await claude(relay);
+  assert.ok(Math.abs(signedAt()) < 60_000, "and with this computer's once it is right");
+}
+
+{
   received.length = 0;
 
   assert.equal((await claude(relay, { key: "guess" })).status, 403);

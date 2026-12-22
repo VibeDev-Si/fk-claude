@@ -193,6 +193,24 @@ function agentFor(target: URL): HttpAgent | HttpsAgent {
   return pool.agent;
 }
 
+/** A clock is off when it differs from the gateway's by more than this: the time an answer carries is
+ *  in whole seconds, and the answer took a moment to arrive. */
+const CLOCK_SLACK_MS = 60_000;
+
+/** The gateway's clock minus this computer's, zero while the two agree. The gateway takes a request
+ *  whose signature is more than five minutes off for one that is not FK Claude's, so a computer with
+ *  a wrong clock signs with the gateway's time. */
+let clockOffset = 0;
+
+/** Learn the gateway's clock from the time its answer carries. */
+function readClock(answer: IncomingMessage): void {
+  const offset = Date.parse(answer.headers.date ?? "") - Date.now();
+
+  if (!Number.isNaN(offset)) {
+    clockOffset = Math.abs(offset) > CLOCK_SLACK_MS ? offset : 0;
+  }
+}
+
 /** Send Claude's request on to the gateway under `token`, resolving once its headers are back. The
  *  body goes out byte for byte: it is what the signature covers. */
 function send(target: URL, { req, body, token, signal }: SendOptions): Promise<IncomingMessage> {
@@ -203,14 +221,23 @@ function send(target: URL, { req, body, token, signal }: SendOptions): Promise<I
       headerPairs(req.rawHeaders, NOT_SENT).filter(([name]) => !/^x-vibedev-/i.test(name)),
     ),
     Authorization: `Bearer ${token}`,
-    ...signatureHeaders({ method, path: target.pathname, body, token, at: Date.now() }),
+    ...signatureHeaders({
+      method,
+      path: target.pathname,
+      body,
+      token,
+      at: Date.now() + clockOffset,
+    }),
     "Content-Length": String(body.length),
   };
 
   const request = target.protocol === "https:" ? httpsRequest : httpRequest;
 
   return new Promise((resolve, reject) => {
-    const out = request(target, { method, headers, agent: agentFor(target), signal }, resolve);
+    const out = request(target, { method, headers, agent: agentFor(target), signal }, (answer) => {
+      readClock(answer);
+      resolve(answer);
+    });
 
     out.on("error", reject);
     out.end(body);
