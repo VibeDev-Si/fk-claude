@@ -67,6 +67,8 @@ You need VibeDev, or dsh 0.3 (0.3.0-alpha.1 or newer) with [`@vibedev-si/dsh-vib
 
 Coming from dsh-oh-my-claude? Remove it first, because the two register the same provider: [the steps, and what happens to your sessions](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#coming-from-dsh-oh-my-claude).
 
+Newer versions of the VibeDev desktop app come with FK Claude. When the Plugins page lists it as built in, there is nothing to install.
+
 **From the Plugins page**, in the app or the web page:
 
 1. Open **Plugins** in the sidebar and press **Add plugin**.
@@ -104,7 +106,7 @@ dsh ships prereleases only and moves client APIs between them, so every release 
 
 | Plugin | Runs on dsh | Tested on dsh | npm tag |
 | --- | --- | --- | --- |
-| 0.1.0 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0, 0.1.1 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
 
 0.1.0 is the first release under this name, built on dsh-oh-my-claude 1.8.1 and tested on macOS. For an older dsh, [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility) has a release for each, on a Claude login of your own.
 

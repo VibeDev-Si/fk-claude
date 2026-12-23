@@ -66,7 +66,7 @@ FK Claude then runs the `claude` on your `PATH`, with your Claude login and `~/.
 
 ## Coming from dsh-oh-my-claude
 
-Both plugins register the provider `claude-code`, so only one can be installed at a time. Remove one before you add the other. In a terminal, with the app closed, that is on macOS:
+Both plugins register the provider `claude-code`, so only one can run at a time. A VibeDev that has FK Claude built in keeps it off while dsh-oh-my-claude is installed: uninstall dsh-oh-my-claude on the Plugins page and restart VibeDev, and FK Claude takes over. Otherwise remove one before you add the other. In a terminal, with the app closed, that is on macOS:
 
 ```sh
 APP=/Applications/VibeDev.app/Contents/Resources/runtime/cli/bin/vibedev-app
@@ -74,6 +74,6 @@ APP=/Applications/VibeDev.app/Contents/Resources/runtime/cli/bin/vibedev-app
 "$APP" plugin --profile desktop add @vibedev-si/dsh-cc
 ```
 
-Your sessions go on. The first turn of an old one copies its transcript from `~/.claude/projects` into FK Claude's folder; the original stays where it is. From then on its turns are written only here, so after going back to dsh-oh-my-claude, Claude no longer knows the turns you made with this plugin, though dsh still shows them.
+Your sessions go on, on the current name of their model and with the effort they had. The first turn of an old one copies its transcript from `~/.claude/projects` into FK Claude's folder; the original stays where it is. From then on its turns are written only here, so after going back to dsh-oh-my-claude, Claude no longer knows the turns you made with this plugin, though dsh still shows them.
 
 A row for `oh-my-claude` in the profile's `cordis.patch.yml` does nothing while that plugin is not installed, and counts again when you go back. Its `command`, `spawn`, `titleModel` and `customModels` are not needed here.

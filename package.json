@@ -1,6 +1,6 @@
 {
   "name": "@vibedev-si/dsh-cc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "FK Claude: the official Claude Code as a model provider in VibeDev, on your VibeDev account. A fork of dsh-oh-my-claude.",
   "icon": "icon.svg",

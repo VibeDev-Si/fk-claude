@@ -6,6 +6,15 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. The first version built into VibeDev.
+
+### Fixed
+
+- A session begun with dsh-oh-my-claude moves to the current name of its model (`opus` to Claude Opus 5.6) and keeps its reasoning effort. The composer used to say "Select model" until you picked one again, and the effort was lost. The same went for any session on a model name that is no longer listed.
+- Built into VibeDev, FK Claude sends you to the Plugins page for a new version. It used to offer a `dsh plugin` command as well, which does not work there.
+
 ## [0.1.0] - 2026-12-23
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. The first release under this name; it lists what changed since dsh-oh-my-claude 1.8.1.

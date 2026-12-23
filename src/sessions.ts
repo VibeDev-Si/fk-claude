@@ -391,8 +391,8 @@ const ISSUES_URL = "https://github.com/VibeDev-Si/fk-claude/issues/new";
 const CHANGELOG_RELEASES = 5;
 
 /** The one `dsh plugin ... update` line for this install; the profile is read off this file's path.
- *  Undefined under DSH Desktop, which updates plugins from its own Plugins page, so the pill offers
- *  that page and no command. */
+ *  Undefined under DSH Desktop and for a copy built into an app: both update plugins from the app's
+ *  own Plugins page, so the pill offers that page and no command. */
 const UPDATE_COMMAND = updateCommand(PLUGIN_NAME, profileFromPath(import.meta.url));
 
 /** The box-wide booleans and non-negative numbers under `hints.json`: one-time hints and the

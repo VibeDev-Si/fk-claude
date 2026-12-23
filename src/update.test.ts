@@ -56,6 +56,17 @@ assert.equal(
 // DSH Desktop owns the `desktop` profile and the CLI refuses it: no command to copy there.
 assert.equal(updateCommand("dsh-oh-my-claude", "desktop"), undefined);
 
+// Built into an app, the plugin sits in the app's own packages and in no profile: the app's Plugins
+// page updates it, and no command would.
+for (const path of [
+  "file:///Applications/VibeDev.app/Contents/Resources/app.asar/dsh/node_modules/@vibedev-si/dsh-cc/lib/server/x.js",
+  "file:///C:/Users/u/AppData/Local/Programs/VibeDev/resources/app.asar/dsh/node_modules/@vibedev-si/dsh-cc/lib/server/x.js",
+]) {
+  assert.equal(profileFromPath(path), undefined, path);
+}
+
+assert.equal(updateCommand("@vibedev-si/dsh-cc", undefined), undefined);
+
 // The registry read: one call per day per name, an hour after a failure, never a throw.
 {
   forgetLatest();

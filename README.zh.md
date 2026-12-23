@@ -69,6 +69,8 @@ CLI 自己的上下文明细显示在 dsh 的上下文圆环弹窗里；改用�
 
 之前用的是 dsh-oh-my-claude？请先移除它，因为两者注册的是同一个提供方：[步骤，以及原有会话会怎样](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#coming-from-dsh-oh-my-claude)。
 
+新版 VibeDev 桌面应用自带 FK Claude。如果插件页面里它标着「内置」，就不用安装。
+
 **通过插件页面**，在桌面应用或网页中：
 
 1. 在侧边栏打开 **插件**，点击 **添加插件**。
@@ -104,7 +106,7 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 
 | 插件 | 可运行于 dsh | 测试于 dsh | npm 标签 |
 | --- | --- | --- | --- |
-| 0.1.0 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0、0.1.1 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
 
 0.1.0 是用这个名字发布的第一个版本，基于 dsh-oh-my-claude 1.8.1，在 macOS 上测试过。更早的 dsh 可以用 [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility)，它为每个 dsh 版本都留有对应的发布，用的是你自己的 Claude 登录。
 

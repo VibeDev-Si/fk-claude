@@ -162,18 +162,7 @@ function applyWorkspaceModel(ctx: ClientCtx, sessionId: string, live: () => bool
       return;
     }
 
-    if (!dir.select) {
-      return;
-    }
-
-    const done = await dir.select(target);
-
-    // dsh answers a failed selection rather than throwing. An effort the model does not take is
-    // the likely cause (a default set before a model lost a level), so the model alone is tried
-    // once more and the blank still opens on it.
-    if (done && !done.ok && target.reasoningEffort !== undefined) {
-      await dir.select({ provider: target.provider, model: target.model });
-    }
+    await selectOn(dir, target);
   };
 
   // A session dsh has not bound yet throws from directoryFor (see claudeProviderOf); a route
@@ -182,14 +171,33 @@ function applyWorkspaceModel(ctx: ClientCtx, sessionId: string, live: () => bool
 }
 
 /**
+ * Have dsh put a session on `target`. dsh answers a failed selection rather than throwing. An
+ * effort the model does not take is the likely cause (a default set before a model lost a level),
+ * so the model alone is tried once more. `select` is called on its directory and never taken off
+ * it: dsh 0.3 made it a method that reads the directory's own state.
+ */
+async function selectOn(
+  dir: ReturnType<ClientCtx["modelDirectories"]["directoryFor"]>,
+  target: { provider: string; model: string; reasoningEffort?: string },
+): Promise<void> {
+  const done = await dir.select?.(target);
+
+  if (done && !done.ok && target.reasoningEffort !== undefined) {
+    await dir.select?.({ provider: target.provider, model: target.model });
+  }
+}
+
+/**
  * Put a session whose model id the lineup no longer has onto the form it still offers. The CLI
  * renames its picker rows between releases (2.1.274 lists Fable as `claude-fable-5-1` where 2.1.273
  * listed `claude-fable-5-1[1m]`), and a session keeps the id it was given in its own log, so its
  * composer seat read `claude-code/claude-fable-5-1[1m]`: dsh names a selection by finding it in the
  * catalog and prints the raw pair when it is not there (owner, 2026-09-17). Same model, new
- * spelling, so the repair is a plain select; never while a turn runs, since a model change makes the
- * next turn respawn the process. An id with no living form is left alone, and so is every session
- * on a box whose Claude Code goes through a router, where a missing row means something else.
+ * spelling, so the repair is a plain select that keeps the session's effort; never while a turn runs,
+ * since a model change makes the next turn respawn the process. An id with no living form is left
+ * alone, and so is every session on a box whose Claude Code goes through a router, where a missing
+ * row means something else. The VibeDev account lists the gateway's ids and no alias, so this is
+ * also what moves a session begun with dsh-oh-my-claude from `opus` to the model it stood for.
  */
 export function StaleModelRepair({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx }) {
   useEffect(() => watchStaleModel(ctx, sessionId), [ctx, sessionId]);
@@ -199,7 +207,7 @@ export function StaleModelRepair({ sessionId, ctx }: { sessionId: string; ctx: C
 
 /** StaleModelRepair's watch on one session. Returns the cleanup that drops its two subscriptions,
  *  or `undefined` for a session this tab has not bound, which has nothing to watch. */
-function watchStaleModel(ctx: ClientCtx, sessionId: string): (() => void) | undefined {
+export function watchStaleModel(ctx: ClientCtx, sessionId: string): (() => void) | undefined {
   let dir: ReturnType<ClientCtx["modelDirectories"]["directoryFor"]>;
 
   try {
@@ -241,11 +249,10 @@ function watchStaleModel(ctx: ClientCtx, sessionId: string): (() => void) | unde
     settled = true;
     const living = livingModelId(cur.model, offered);
 
-    if (!living || !dir.select) {
+    if (!living) {
       return;
     }
 
-    const pick = dir.select;
     // Only on a box that talks to Anthropic. Behind a router the list is the router's: a model
     // missing from it is set aside, not renamed, and moving the session to its family's alias
     // would put it on whatever the router sends that alias to, for good. Where the state
@@ -275,7 +282,7 @@ function watchStaleModel(ctx: ClientCtx, sessionId: string): (() => void) | unde
           return;
         }
 
-        await pick({ provider: cur.provider, model: living });
+        await selectOn(dir, { ...now, model: living });
       } catch {
         // a failed read repairs nothing; the next open asks again
       }

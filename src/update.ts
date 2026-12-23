@@ -47,19 +47,21 @@ export function isNewer(current: string, latest: string): boolean {
 }
 
 /** The profile the plugin is installed under, read off its own path: dsh installs plugins into
- *  `~/.dsh/profiles/<name>/node_modules/...`. A checkout linked from elsewhere has no such segment
- *  and gets the README's default. */
-export function profileFromPath(path: string, fallback = "web"): string {
+ *  `~/.dsh/profiles/<name>/node_modules/...`. Undefined for a copy built into an app, which sits
+ *  among the app's own packages and in no profile. A checkout linked from elsewhere has neither
+ *  segment and gets the README's default. */
+export function profileFromPath(path: string, fallback = "web"): string | undefined {
   const m = /\/profiles\/([^/]+)\/node_modules\//.exec(path);
 
-  return m?.[1] ?? fallback;
+  return m ? m[1] : path.includes("/node_modules/") ? undefined : fallback;
 }
 
 /** The two lines that bring in a new version, as the README's Install section gives them. */
-export function updateCommand(name: string, profile: string): string | undefined {
+export function updateCommand(name: string, profile: string | undefined): string | undefined {
   // DSH Desktop owns the `desktop` profile and the dsh CLI refuses it, so a copied command would
-  // only fail; Desktop users update from the app's own Plugins page, which the pill opens.
-  if (profile === "desktop") {
+  // only fail; Desktop users update from the app's own Plugins page, which the pill opens. That
+  // page also updates a copy built into the app.
+  if (profile === undefined || profile === "desktop") {
     return undefined;
   }
 
