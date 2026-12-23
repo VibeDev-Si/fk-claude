@@ -951,6 +951,60 @@ console.log("mcp ok");
   console.log("open-session ok");
 }
 
+// dsh 0.4: Workspace.path is gone, and a Workspace's main directory is the main directory of its
+// default environment. open_session's default workspace lookup reads that directory.
+{
+  const created: Array<unknown> = [];
+
+  const { sessions, workspaceRegistry } = fakePluginContext({
+    sessions: { get: () => undefined },
+    workspaceRegistry: {
+      list: () => [
+        fakeWorkspace("w-other", { path: undefined, defaultEnvironmentId: "e-other" }),
+        fakeWorkspace("w1", { path: undefined, defaultEnvironmentId: "e1" }),
+      ],
+      environments: { mainDirectory: (id) => (id === "e1" ? "/p" : "/elsewhere") },
+    },
+  });
+
+  const host: Parameters<typeof openSession>[0] = {
+    sessions,
+    workspaceRegistry,
+    sessionController: fakeSessionController({
+      create: async (opts) => {
+        created.push(opts);
+
+        return { sessionId: asSessionId("n2") };
+      },
+      prompt: async () => {},
+    }),
+  };
+
+  const caller = fakeAgent({
+    id: asSessionId("a"),
+    session: fakeSession({ header: { id: asSessionId("s"), cwd: "/p" } }),
+  });
+
+  const text = await openSession(host, caller, { prompt: "go" }, new AbortController().signal);
+
+  assert.equal(text, "opened session n2 in workspace w1");
+  assert.deepEqual(
+    created,
+    [{ workspaceId: "w1" }],
+    "the directory's workspace is named on the create",
+  );
+
+  // A directory no workspace starts in stays a cwd-only create, as before.
+  const outside = fakeAgent({
+    id: asSessionId("b"),
+    session: fakeSession({ header: { id: asSessionId("s2"), cwd: "/nowhere" } }),
+  });
+
+  await openSession(host, outside, { prompt: "go" }, new AbortController().signal);
+  assert.deepEqual(created[1], { cwd: "/nowhere" });
+  console.log("open-session 0.4 workspace lookup ok");
+}
+
 // prompt_session and wait_session (#255): offered only when the host provides them, after
 // open_session, and also in code mode, since they are the bridge's own.
 {

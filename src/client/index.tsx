@@ -544,6 +544,9 @@ export function apply(ctx: ClientCtx) {
     for (const cell of [
       { name: "sidebar.workspaces.directoryFlow", id: "oh-my-claude-workflow" },
       { name: "conversation.hero.workspace.directoryFlow", id: "oh-my-claude-workflow-hero" },
+      // dsh 0.4: the Edit workspace dialog's Add folder. A dsh before 0.4 never declares the
+      // slot, and slots.inject waits for a declaration, so there the cell is never seated.
+      { name: "workspace.dialogs.directoryFlow", id: "oh-my-claude-workflow-dialog" },
     ]) {
       ctx.slots.inject(cell.name, () => {
         declared.add(cell);

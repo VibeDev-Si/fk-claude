@@ -72,7 +72,13 @@ import type { TranscriptListItem } from "./transcript.js";
 import { isMemoryName } from "./memory.js";
 import { localSettingsRoot, repoRoot } from "./repo.js";
 import { managedDir } from "./instructions.js";
-import { asSessionId, asWorkspaceId, CLAUDE_UPDATERS, CLAUDE_UPDATE_TICK } from "./dsh.js";
+import {
+  asSessionId,
+  asWorkspaceId,
+  CLAUDE_UPDATERS,
+  CLAUDE_UPDATE_TICK,
+  workspaceDirectory,
+} from "./dsh.js";
 import {
   deleteSshToken,
   readSshToken,
@@ -86,7 +92,7 @@ import type {
   JsonValue,
   PluginContext,
   SessionPersistence,
-  WorkspaceId,
+  Workspace,
   WorkspaceRegistry,
 } from "./dsh.js";
 import type { FallbackRecord, HookRun, LiveTask } from "./translator.js";
@@ -4289,7 +4295,7 @@ export function registerSessionRoutes(
                 const base = join(dirname(remoteWorkspacesPath), "remote-workspaces");
                 const dir = join(base, `${slugForDir(boxHost)}__${slugForDir(remoteCwd)}`);
                 await mkdir(dir, { recursive: true });
-                let ws: { id: WorkspaceId; path: string };
+                let ws: Workspace;
 
                 try {
                   ws = await reg.create(dir, `${name} · ${boxHost}`);
@@ -4298,18 +4304,19 @@ export function registerSessionRoutes(
                 }
 
                 const rwPath = remoteWorkspacesPath;
+                const wsPath = workspaceDirectory(reg, ws) ?? ws.path ?? "";
 
                 const entry: RemoteWorkspace = {
                   name,
                   host: boxHost,
                   remoteCwd,
-                  path: ws.path,
+                  path: wsPath,
                   workspaceId: ws.id,
                 };
 
                 await withRwFile(async () => {
                   const existing = await readRemoteWorkspaces(rwPath);
-                  const next = [...existing.filter((w) => w.path !== ws.path), entry];
+                  const next = [...existing.filter((w) => w.path !== wsPath), entry];
                   await writeJson(rwPath, next, { pretty: true });
                   // Only after the file took it: a failed write must not leave the routes
                   // reading a workspace list that nothing on disk agrees with.
