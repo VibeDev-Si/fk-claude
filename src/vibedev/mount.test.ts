@@ -1,15 +1,17 @@
 // The adapter on the VibeDev account: what it lists, where its Claude Code goes, and what it says
 // while nobody is signed in or its Claude Code is not installed yet. No Claude Code runs here.
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
+import { PassThrough } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Config } from "../adapter/config.js";
 import { ClaudeCodeAdapter } from "../adapter/class.js";
 import { Notifier } from "../adapter/notify.js";
 import type { TurnRecord } from "../adapter/turn.js";
 import { claudeSessionId, projectDirName } from "../adapter/transcript-watch.js";
+import type { SubprocessRuntime } from "../dsh.js";
 import { serverText } from "../locale.js";
 import { hub } from "../events.js";
 import type { OmcEvent } from "../events.js";
@@ -289,6 +291,50 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
   assert.equal(JSON.parse(less.settings).autoCompactWindow, 300_000);
   assert.notEqual(full.key, less.key);
   rmSync(host.program.path);
+}
+
+// Whatever starts it, FK Claude's own Claude Code gets its system prompt in a file. dsh's prompt with
+// a few plugins is longer than Windows takes on a command line, and there no session could start.
+{
+  const started: Array<ReadonlyArray<string>> = [];
+
+  const seam: Pick<SubprocessRuntime, "spawn"> = {
+    spawn: (spec) => {
+      started.push(spec.argv);
+
+      const pipe = new PassThrough();
+
+      return {
+        stdin: pipe,
+        stdout: pipe,
+        stderr: pipe,
+        done: Promise.resolve({ exitCode: 0, signal: null }),
+        terminate: () => {},
+      };
+    },
+  };
+
+  const over = Object.assign(new ClaudeCodeAdapter(ctx, Config({ spawn: "dsh" }), host), {
+    subprocess: seam,
+  });
+
+  const prompt = "你是 dsh 的助手。".repeat(8000);
+
+  over.spawner()(host.program.path, ["-p", "--system-prompt", prompt, "--verbose"], cwd);
+  over.spawner()("/usr/local/bin/claude", ["-p", "--system-prompt", prompt], cwd);
+
+  const [ours = [], theirs = []] = started;
+
+  assert.deepEqual(ours.toSpliced(3, 1), [
+    host.program.path,
+    "-p",
+    "--system-prompt-file",
+    "--verbose",
+  ]);
+  assert.equal(readFileSync(ours[3] ?? "", "utf8"), prompt);
+
+  // A Claude Code of the person's own may be too old for that, so there it is the last resort.
+  assert.equal(theirs.includes("--system-prompt-file"), process.platform === "win32");
 }
 
 // Signed out, the provider and its list say which login is missing, and it is not Claude's.

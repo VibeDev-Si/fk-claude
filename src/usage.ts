@@ -529,7 +529,7 @@ export function readUsageBreakdown(
     execFile(
       command,
       ["-p", "/usage"],
-      { timeout: 15_000, maxBuffer: 256 * 1024, env },
+      { timeout: 15_000, maxBuffer: 256 * 1024, env, windowsHide: true },
       (err, stdout) => (err || !stdout.trim() ? fail() : done(stdout)),
     );
   });

@@ -197,7 +197,7 @@ export function denyCliFlag(command: string, host: string | undefined, flag: str
 export type ExecLike = (
   cmd: string,
   args: Array<string>,
-  opts: { timeout: number },
+  opts: { timeout: number; windowsHide: boolean },
   cb: (err: Error | null, stdout: string | Buffer) => void,
 ) => void;
 
@@ -215,7 +215,8 @@ export function probeCli(exec: ExecLike = execFile, command = "claude", host?: s
     new Promise<string>((resolve) => {
       const cmd = host ? "ssh" : command;
       const cmdArgs = host ? sshArgs(host, [command, ...args].map(shq).join(" ")) : args;
-      exec(cmd, cmdArgs, { timeout: host ? 15_000 : 8000 }, (err, stdout) =>
+      // Without `windowsHide` a console window opens and closes on Windows for each of these.
+      exec(cmd, cmdArgs, { timeout: host ? 15_000 : 8000, windowsHide: true }, (err, stdout) =>
         resolve(err ? "" : String(stdout)),
       );
     });

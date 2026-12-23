@@ -645,6 +645,8 @@ export function nodeSpawner(
     cwd,
     stdio: ["pipe", "pipe", "pipe"],
     env: childEnv(process.env, envOverride),
+    // On Windows a console program started by the app, which has no console, opens one.
+    windowsHide: true,
   });
 
   return {

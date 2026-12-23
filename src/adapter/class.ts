@@ -214,6 +214,7 @@ import {
 import type { HoldRecord } from "../hold.js";
 import { dropHold, isCliHome, loadHolds, saveHold, secureStorageDir } from "../state.js";
 import { bridgeAnswer, PLAN_REFUSAL } from "../plan-gate.js";
+import { overlong, promptsInFiles } from "../prompt-file.js";
 import { FULL_WINDOW, onVibedevAccount } from "../vibedev/host.js";
 import type { VibedevHost } from "../vibedev/host.js";
 import { paidTurn, yuanFor } from "../vibedev/prices.js";
@@ -7538,8 +7539,17 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     // Read per spawn, not once: a login made in the panel applies to the next session started.
+    // FK Claude's own Claude Code is a version known to read a prompt from a file; another one is
+    // asked to only when the command line could not be started at all.
     const local: Spawner = (command, args, cwd) =>
-      base(command, args, cwd, this.localEnvOverride(firstParty, window, routed, isolate));
+      base(
+        command,
+        command === this.vibedev?.program.path || overlong(command, args)
+          ? promptsInFiles(args, join(STATE_DIR, "prompts"))
+          : args,
+        cwd,
+        this.localEnvOverride(firstParty, window, routed, isolate),
+      );
 
     // A remote-workspace cwd runs the far `claude` over SSH on its box, even when this provider is
     // local: otherwise the session sits in the empty local placeholder dir.

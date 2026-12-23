@@ -6,6 +6,15 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.
+
+### Fixed
+
+- Sessions start on Windows with Claude as dsh's engine, which is how VibeDev starts. Every message failed with `spawn ENAMETOOLONG`: dsh's whole system prompt was on Claude Code's command line, and Windows takes 32,767 characters there. The prompt is handed over in a file now, on every system, so its length no longer matters. See [What Claude Code is started with](docs/how-it-works.md#what-claude-code-is-started-with).
+- On Windows no console window opens and closes when FK Claude looks at its Claude Code for the first time or asks for a title.
+
 ## [0.1.1] - 2026-12-23
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. The first version built into VibeDev.

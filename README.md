@@ -106,7 +106,7 @@ dsh ships prereleases only and moves client APIs between them, so every release 
 
 | Plugin | Runs on dsh | Tested on dsh | npm tag |
 | --- | --- | --- | --- |
-| 0.1.0, 0.1.1 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0 to 0.1.2 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
 
 0.1.0 is the first release under this name, built on dsh-oh-my-claude 1.8.1 and tested on macOS. For an older dsh, [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility) has a release for each, on a Claude login of your own.
 
