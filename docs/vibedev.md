@@ -51,7 +51,7 @@ These act on a Claude login or on a Claude Code of your own, so they are left ou
 
 Phone notices are left out as well, and none are sent: VibeDev's own notices are to cover that.
 
-An SSH box runs the `claude` and the login of that machine, as described in [Remote boxes and accounts](remote.md). Nothing on this page applies to it.
+An SSH box runs the `claude` and the login of that machine, as described in [Remote boxes and accounts](remote.md). Of this page, only the switches below and the missing phone notices apply to it.
 
 ## How the switches start
 
