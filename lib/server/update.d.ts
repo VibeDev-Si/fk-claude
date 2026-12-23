@@ -4,11 +4,12 @@ export declare function parse(v: string): [number, number, number, boolean] | un
 /** True when `latest` is a release after `current`. Unparseable input on either side is "no". */
 export declare function isNewer(current: string, latest: string): boolean;
 /** The profile the plugin is installed under, read off its own path: dsh installs plugins into
- *  `~/.dsh/profiles/<name>/node_modules/...`. A checkout linked from elsewhere has no such segment
- *  and gets the README's default. */
-export declare function profileFromPath(path: string, fallback?: string): string;
+ *  `~/.dsh/profiles/<name>/node_modules/...`. Undefined for a copy built into an app, which sits
+ *  among the app's own packages and in no profile. A checkout linked from elsewhere has neither
+ *  segment and gets the README's default. */
+export declare function profileFromPath(path: string, fallback?: string): string | undefined;
 /** The two lines that bring in a new version, as the README's Install section gives them. */
-export declare function updateCommand(name: string, profile: string): string | undefined;
+export declare function updateCommand(name: string, profile: string | undefined): string | undefined;
 type FetchFn = (url: string, init: {
     signal: AbortSignal;
 }) => Promise<Response>;
