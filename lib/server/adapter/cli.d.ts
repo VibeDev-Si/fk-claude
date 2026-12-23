@@ -36,6 +36,7 @@ export declare function denyCliFlag(command: string, host: string | undefined, f
 /** The slice of node's execFile the probe uses; tests hand in a fake with this shape. */
 export type ExecLike = (cmd: string, args: Array<string>, opts: {
     timeout: number;
+    windowsHide: boolean;
 }, cb: (err: Error | null, stdout: string | Buffer) => void) => void;
 /** The target binary's version and the flags its `--help` lists, probed once per binary. */
 export declare function probeCli(exec?: ExecLike, command?: string, host?: string): Promise<{
