@@ -783,13 +783,15 @@ console.log("state.test: ok");
     };
 
     await saveTurnRecords(dir, "s", [
-      { ...base, costTotal: 7.5, apiTotal: 900, ttftMs: 40 },
+      { ...base, costTotal: 7.5, apiTotal: 900, ttftMs: 40, costCny: 0.75 },
       { ...base, costTotal: 8 },
     ]);
     const [a, b] = (await loadTurnRecords(dir)).get("s") ?? [];
     assert.equal(a?.costTotal, 7.5);
     assert.equal(a?.apiTotal, 900);
     assert.equal(a?.ttftMs, 40);
+    assert.equal(a?.costCny, 0.75);
+    assert.equal(b !== undefined && "costCny" in b, false, "no yuan where none were stored");
     assert.equal(b?.costTotal, undefined, "a half pair is not restored as a total");
     assert.equal(b?.apiTotal, undefined);
 

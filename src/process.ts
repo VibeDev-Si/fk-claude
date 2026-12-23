@@ -493,6 +493,9 @@ export type ClaudeEvent =
         cache_read_input_tokens?: number;
         cache_creation_input_tokens?: number;
       };
+      /** What the calls since the previous result used, by model, subagents and side calls
+       *  included. Seen on 2.1.355; an older CLI leaves it out. */
+      model_usage_since_last_result?: Record<string, ModelUsage>;
     }
   | {
       type: "rate_limit_event";
@@ -517,6 +520,8 @@ export type ClaudeEvent =
         tool_use_id?: string;
         title?: string;
         description?: string;
+        /** Why the CLI asks: `rule`, `hook`, `mode` and more; absent when the mode alone does. */
+        decision_reason_type?: string;
         // subtype "elicitation": an MCP server asks the user for structured input.
         mcp_server_name?: string;
         display_name?: string;
@@ -1121,6 +1126,19 @@ export const appliedUltracode = (
 
   return { on: applied.ultracode === true, available: applied.ultracodeAvailable === true };
 };
+
+/** One model's share of what a turn used, as the CLI's result frame states it. */
+export interface ModelUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  cacheReadInputTokens?: number;
+  /** All cache writes; the ones kept for an hour are counted again in the field below. */
+  cacheCreationInputTokens?: number;
+  cacheCreationEphemeral1hInputTokens?: number;
+  /** What Anthropic's list price for all of it is. */
+  costUSD?: number;
+  canonicalModel?: string;
+}
 
 /** The CLI's running totals for a session: what `total_cost_usd` and `duration_api_ms` stood at. */
 export interface RunningTotals {
@@ -2828,8 +2846,11 @@ export class ClaudeProcess {
    *  does: both end when the process does, so nothing has to remember to clear it. */
   mcpAsking: Set<string> = new Set();
   staleResults: number = 0;
-  /** When this turn's prompt was written, for time-to-first-token; 0 once a result has read it. */
+  /** When this turn's prompt was written, for time-to-first-token; 0 once its first chunk came. */
   promptSentAt: number = 0;
+  /** This turn's time to first token, kept here until its result: a turn that calls dsh's tools is
+   *  read over several streams, and the result comes on the last one. */
+  ttftMs: number | undefined = undefined;
   /** `total_cost_usd` and `duration_api_ms` as of the last result frame. Both are running totals
    *  for the life of the process, not this turn's figures, so each turn's own is the difference
    *  from here. They hang off the process because a Translator lives for one turn and the CLI's

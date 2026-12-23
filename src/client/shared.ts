@@ -26,6 +26,9 @@ export const numberOr = (v: boolean | number | undefined): number | undefined =>
 /** Format a turn's cost in USD with two decimals. */
 export const fmtCost = (usd: number): string => `$${usd.toFixed(2)}`;
 
+/** The same in yuan. */
+export const fmtYuan = (cny: number): string => `¥${cny.toFixed(2)}`;
+
 /** A duration the way the CLI's own status line writes one: `34s`, `1m 35s`, `1h 40m 42s`. Past an
  *  hour every part is written, as the CLI does; below it an exact minute stays `1m` (the CLI
  *  writes `1m 0s`), kept for the cost dialog that has read that way since 1.0. No day part. */

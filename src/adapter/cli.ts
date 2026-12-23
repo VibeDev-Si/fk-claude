@@ -10,6 +10,7 @@ import { KEY_ENV, KEY_HEADER } from "../mcp-config.js";
 import { ISOLATED_ENV, ISOLATED_SETTINGS } from "./isolate.js";
 import type { McpAllowSettings } from "./mcp-allow.js";
 import type { stopHookSettings } from "../test-gate.js";
+import { READING_RULES } from "../plan-gate.js";
 import { CHILD_ENV, shq, sshArgs, userTurnLine } from "../process.js";
 import { probeRawToolRows } from "../rows-probe.js";
 import type { RowsSupport } from "../rows-probe.js";
@@ -516,6 +517,12 @@ export function buildArgs({
     Object.assign(settings, windows);
   }
 
+  // In plan mode the CLI has a model look at every call it would ask about. With dsh's tools in
+  // place of its own that is a request paid for nothing: `bridgeAnswer` knows the answer.
+  if (mcp && !purpose && !config.builtinTools.includes("default")) {
+    settings.useAutoModeDuringPlan = false;
+  }
+
   // The CLI can ask the model for a session title on the first turn (an extra request with
   // source=generate_session_title, probed on 2.1.339). A side call keeps no session, so that title
   // is never shown. The variable is read from a --settings `env` too, and joins whatever env the
@@ -604,8 +611,10 @@ export function buildArgs({
     args.push("--tools", config.builtinTools.join(","));
   }
 
-  if (config.allowedTools.length > 0) {
-    args.push("--allowedTools", ...config.allowedTools);
+  const allowed = mcp ? [...config.allowedTools, ...READING_RULES] : config.allowedTools;
+
+  if (allowed.length > 0) {
+    args.push("--allowedTools", ...allowed);
   }
 
   if (config.disallowedTools.length > 0) {

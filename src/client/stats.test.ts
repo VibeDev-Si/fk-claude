@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { costDetails, isStatsRow } from "./index.js";
-import { priced } from "./cost.js";
+import { comparePrices, priced } from "./cost.js";
 import type { StatsRowCandidate } from "./cost.js";
 
 /** The smallest node the predicate reads: dsh's row, its children and its class. */
@@ -161,6 +161,31 @@ assert.deepEqual(costDetails([turn({ cacheWrite: 2500, cacheRead: 0, ttftMs: 150
   ["Cache hit", "0%"],
   ["First token", "1.5s"],
 ]);
+
+// On the VibeDev account a turn has two prices. The comparison is of the same turns, in both
+// currencies, and a router's turn is in neither.
+{
+  const paid = [
+    turn({ costUsd: 11.53, costCny: 17.3 }),
+    turn({ costUsd: 22.63, costCny: 33.94 }),
+    turn({ costUsd: 9, via: "127.0.0.1:15721" }),
+  ];
+
+  const { official, paid: here, saved } = comparePrices(paid, 7);
+
+  assert.equal(official.usd.toFixed(2), "34.16");
+  assert.equal(official.cny.toFixed(2), "239.12");
+  assert.equal(here.cny.toFixed(2), "51.24");
+  assert.equal(here.usd.toFixed(2), "7.32");
+  assert.equal(saved, "78.6", "as the VibeDev site writes it");
+  assert.deepEqual(costDetails(paid.slice(0, 2), 7)[0], ["Last turn", "¥33.94 · official ¥158.41"]);
+  assert.deepEqual(costDetails(paid, 7)[0], ["Last turn", "not priced (through 127.0.0.1:15721)"]);
+
+  // No claim where there is nothing to save, or nothing spent yet.
+  assert.equal(comparePrices([turn({ costUsd: 1, costCny: 7 })], 7).saved, undefined);
+  assert.equal(comparePrices([turn({ costUsd: 1, costCny: 9 })], 7).saved, undefined);
+  assert.equal(comparePrices([], 7).saved, undefined);
+}
 
 assert.deepEqual(costDetails([]).slice(0, 2), [
   ["Last turn", "$0.00"],

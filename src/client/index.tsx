@@ -255,7 +255,8 @@ export function apply(ctx: ClientCtx) {
     const [openBoxes, setOpenBoxes] = useState(true);
     const [openSessions, setOpenSessions] = useState(false);
     // What only a Claude login of the person's own has: updates of their Claude Code, plan limits,
-    // a proxy in front of Anthropic, a terminal that shares the sessions. Nothing before it is known.
+    // a proxy in front of Anthropic, a terminal that shares the sessions. Phone notices too: on the
+    // VibeDev account they are left to VibeDev. Nothing before it is known.
     const ownClaude = useVibedevHere() === false;
 
     return (
@@ -292,8 +293,10 @@ export function apply(ctx: ClientCtx) {
         <ClaudeSkillsSwitch />
         <CompactNudgeSwitch />
         <KeeperSwitch />
-        {/* The switches that start off sit together after the ones that start on, so the card reads
-            as what the plugin does by default first, then what you can add to it. The proxy control
+        {/* The switches that start off with a Claude login of your own sit together after the ones
+            that start on, so the card reads as what the plugin does by default first, then what you
+            can add to it. The VibeDev account starts some of them on (`VIBEDEV_STARTS_ON`), and the
+            order stays. The proxy control
             keeps company with them rather than with the spend field it used to precede: it answers
             a switch's question, not a number's. Terminal mirror stays last, on its own, because it
             is the one experiment here. */}
@@ -304,7 +307,7 @@ export function apply(ctx: ClientCtx) {
         <ReturnRecapSwitch />
         <SecondOpinionRow />
         <GuardRows ctx={ctx} />
-        <PhoneNoticesBlock />
+        {ownClaude && <PhoneNoticesBlock />}
         <SpendGuardField />
         <MemoryGateBlock />
         {ownClaude && <ProxyFirstPartySwitch />}

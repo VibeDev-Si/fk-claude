@@ -7,6 +7,7 @@ import { useDismissOnOutsidePointer } from "@deepseek-ai/dsh-client-ui-primitive
 import {
   ROUTE,
   fmtCost,
+  fmtYuan,
   fmtDuration,
   cacheShare,
   T,
@@ -76,14 +77,47 @@ const fmtTokens = (n: number): string => formatCacheRead(n) || "0";
 /** What a turn adds to the money: its API-rate cost, or nothing when a router answered it. */
 export const priced = (turn: TurnRecord): number => (turn.via === undefined ? turn.costUsd : 0);
 
+/** The same turns at Anthropic's price and at VibeDev's, each in both currencies. */
+export interface PricePair {
+  official: { cny: number; usd: number };
+  paid: { cny: number; usd: number };
+  /** How much less VibeDev's price is, as the VibeDev site writes it ("78.6"). Undefined when it is
+   *  not less. */
+  saved: string | undefined;
+}
+
+/** Set the two prices of some turns side by side. `rate` is the reply's, yuan to the dollar. */
+export function comparePrices(turns: ReadonlyArray<TurnRecord>, rate: number): PricePair {
+  const usd = turns.reduce((sum, turn) => sum + priced(turn), 0);
+  const cny = turns.reduce((sum, turn) => sum + (turn.via ? 0 : (turn.costCny ?? 0)), 0);
+  const share = usd > 0 ? 1 - cny / (usd * rate) : 0;
+
+  return {
+    official: { cny: usd * rate, usd },
+    paid: { cny, usd: cny / rate },
+    saved: share > 0 ? (share * 100).toFixed(1) : undefined,
+  };
+}
+
+/** The last turn as a row's value: what it cost here, and beside it the official price. */
+const lastTurnPaid = (last: TurnRecord, rate: number): string => {
+  const { official, paid } = comparePrices([last], rate);
+
+  return t("main.cost.lastTurnPaid", {
+    paid: fmtYuan(paid.cny),
+    official: fmtYuan(official.cny),
+  });
+};
+
 /**
- * The rows of the cost dialog, label and value, from the session's turn records.
+ * The rows of the cost dialog, label and value, from the session's turn records. With a `rate` the
+ * last turn is in yuan.
  * ponytail: the token rows are the result frame's `usage`, which is the main agent loop only.
  * a Task subagent's tokens are not in them, while the cost above them covers the whole pipeline.
  * The frame's `modelUsage` has the pipeline totals per model; read those instead the day the gap
  * between the money and the tokens beside it matters.
  */
-export const costDetails = (turns: Array<TurnRecord>): Array<[string, string]> => {
+export const costDetails = (turns: Array<TurnRecord>, rate?: number): Array<[string, string]> => {
   const sum = (pick: (r: TurnRecord) => number) => turns.reduce((s, r) => s + pick(r), 0);
   const last = turns.at(-1);
 
@@ -100,9 +134,11 @@ export const costDetails = (turns: Array<TurnRecord>): Array<[string, string]> =
     // for a model that is not Claude's.
     [
       t("main.cost.lastTurn"),
-      last?.via === undefined
-        ? fmtCost(last?.costUsd ?? 0)
-        : t("main.cost.routedTurn", { host: last.via }),
+      last?.via !== undefined
+        ? t("main.cost.routedTurn", { host: last.via })
+        : last && rate !== undefined
+          ? lastTurnPaid(last, rate)
+          : fmtCost(last?.costUsd ?? 0),
     ],
     [t("main.cost.turns"), String(turns.length)],
     [t("main.cost.wallTime"), fmtDuration(sum((r) => r.durationMs))],
@@ -158,6 +194,13 @@ export const COST_DIALOG_CSS =
   "[data-omc-cost-title-label] svg{flex:none;width:14px;height:14px}" +
   "[data-omc-cost-title-value]{font-variant-numeric:tabular-nums}" +
   "[data-omc-cost-rule]{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}" +
+  // The two prices: Anthropic's quiet, VibeDev's in full ink, what it saves in green.
+  "[data-omc-cost-saved]{color:var(--omc-cost-green);font-weight:600}" +
+  "[data-omc-cost-prices]{width:100%;margin:0 0 10px;padding:0 0 10px;border:0;border-bottom:.5px solid var(--dsw-alias-border-l2);border-spacing:0;color:var(--omc-label-quiet);font-variant-numeric:tabular-nums}" +
+  "[data-omc-cost-prices] :is(th,td){padding:3px 0 3px 16px;border:0;text-align:right;font-weight:400}" +
+  "[data-omc-cost-prices] :is(th,td):first-child{padding-left:0;text-align:left}" +
+  "[data-omc-cost-prices] [data-row=paid] :is(th,td){color:var(--dsw-alias-label-primary);font-weight:600}" +
+  "[data-omc-cost-prices] [data-row=saved] :is(th,td){color:var(--omc-cost-green)}" +
   "[data-omc-cost-details]{color:var(--omc-label-quiet);grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;display:grid}" +
   "[data-omc-cost-details] dt,[data-omc-cost-details] dd{min-width:0;margin:0}" +
   "[data-omc-cost-details] dd{color:var(--omc-label-value);font-variant-numeric:tabular-nums;text-align:right}" +
@@ -175,8 +218,8 @@ export const COST_DIALOG_CSS =
   // Two labels that hold 4.5:1 on dsh's menu surface in both themes and keep the dark look as it
   // was: dark keeps tertiary and secondary; light, where tertiary is 3.5:1, moves each up a step.
   // dsh marks its dark theme on body, so the light values are the default and dark overrides.
-  "body{--omc-label-quiet:var(--dsw-alias-label-secondary);--omc-label-value:var(--dsw-alias-label-primary)}" +
-  "body[data-ds-dark-theme]{--omc-label-quiet:var(--dsw-alias-label-tertiary);--omc-label-value:var(--dsw-alias-label-secondary)}";
+  "body{--omc-label-quiet:var(--dsw-alias-label-secondary);--omc-label-value:var(--dsw-alias-label-primary);--omc-cost-green:#14784f}" +
+  "body[data-ds-dark-theme]{--omc-label-quiet:var(--dsw-alias-label-tertiary);--omc-label-value:var(--dsw-alias-label-secondary);--omc-cost-green:#4cc38a}";
 
 let statusOnce: Promise<boolean> | undefined;
 
@@ -296,10 +339,44 @@ export const isStatsRow = (el: StatsRowCandidate): boolean => {
   return /\d+ turns · \d+ steps/.test(el.textContent ?? "");
 };
 
+/** One row of the price table: its name, then yuan and dollars. */
+const priceRow = (id: string, label: string, sum: { cny: number; usd: number }) => (
+  <tr data-row={id}>
+    <th scope="row">{label}</th>
+    <td>{fmtYuan(sum.cny)}</td>
+    <td>{fmtCost(sum.usd)}</td>
+  </tr>
+);
+
+/** The two prices of the session as a table, for the cost dialog. */
+function PriceTable({ prices: { official, paid, saved } }: { prices: PricePair }) {
+  return (
+    <table data-omc-cost-prices="">
+      <thead>
+        <tr>
+          <th scope="col">{t("main.cost.session")}</th>
+          <th scope="col">{t("main.cost.yuan")}</th>
+          <th scope="col">{t("main.cost.dollars")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {priceRow("official", t("main.cost.official"), official)}
+        {priceRow("paid", t("main.cost.paid"), paid)}
+        {saved !== undefined &&
+          priceRow("saved", t("main.cost.saved"), {
+            cny: official.cny - paid.cny,
+            usd: official.usd - paid.usd,
+          })}
+      </tbody>
+    </table>
+  );
+}
+
 /** Cost readout in dsh's footer stats row: only when the open session is a Claude mount. */
 export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx }) {
   useLocale();
-  const [turns, setTurns] = useState<Array<TurnRecord>>([]);
+  const [reply, setReply] = useState<Pick<TurnsReply, "turns" | "rate">>({ turns: [] });
+  const { turns, rate } = reply;
   // What the poll compares against without listing `turns` as a dependency of its effect.
   const turnsRef = useRef<Array<TurnRecord>>([]);
   const visibleRef = useRef(true);
@@ -317,6 +394,16 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
     // costs one request per ten seconds and removes the dead window.
     let alive = true;
 
+    /** Show an answer. An empty one is "no records to hand out right now", not "this session cost
+     *  nothing": the server reads an in-memory map that is empty for a moment after dsh restarts,
+     *  and zeroing the total took the cost off the row under the pointer. Only records replace
+     *  records. */
+    const take = (next: Pick<TurnsReply, "turns" | "rate">) => {
+      if (next.turns.length > 0 || turnsRef.current.length === 0) {
+        setReply(next);
+      }
+    };
+
     /** Never rejects: a refused or failed read keeps the turns on screen. An answer is taken only
      *  while `fresh` says no newer push landed after the read went out. */
     const fetchTurns = async (fresh: () => boolean = () => true) => {
@@ -329,13 +416,8 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
           return;
         }
 
-        // An empty answer is "no records to hand out right now", not "this session cost nothing":
-        // the route reads an in-memory map that is empty for a moment after dsh restarts, and
-        // zeroing the total took the cost off the row under the pointer. Only records replace records.
-        const next = body.turns ?? [];
-
-        if (alive && fresh() && (next.length > 0 || turnsRef.current.length === 0)) {
-          setTurns(next);
+        if (alive && fresh()) {
+          take(body);
         }
       } catch {
         // network error: keep previous turns
@@ -346,17 +428,10 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
     const cancelFirst = seed("turns", sessionId, (fresh) => void fetchTurns(fresh));
 
     // A new record arrives on the event stream when a turn ends; the read is the fallback: every
-    // 30 s while the stream is up, every 10 s when it is not. The same rule as the read: only
-    // records replace records, so an empty list never zeroes the row.
+    // 30 s while the stream is up, every 10 s when it is not.
     const offTurns = subscribe("turns", (session, data) => {
-      if (session !== sessionId || !alive) {
-        return;
-      }
-
-      const next = data.turns ?? [];
-
-      if (next.length > 0 || turnsRef.current.length === 0) {
-        setTurns(next);
+      if (session === sessionId && alive) {
+        take(data);
       }
     });
 
@@ -395,11 +470,10 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
     };
   }, [sessionId]);
 
-  const [boxLine] = useHintValue("spendWarnUsd");
-
-  const [sessionLine, setSessionLine] = useHintValue(
-    `spendWarnUsd${sessionId.replaceAll("-", "")}`,
-  );
+  // The line is in the money the session is paid in, so each currency has a hint of its own.
+  const lineHint = rate === undefined ? "spendWarnUsd" : "spendWarnCny";
+  const [boxLine] = useHintValue(lineHint);
+  const [sessionLine, setSessionLine] = useHintValue(lineHint + sessionId.replaceAll("-", ""));
 
   const line = numberOr(sessionLine) ?? numberOr(boxLine);
   // The footer pill is on unless the box turned it off, so an absent key still shows it. Only the
@@ -430,34 +504,52 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
   // Money is Claude's turns only: a turn a router answered is not priced (`TurnRecord.via`).
   const total = turns.reduce((s, r) => s + priced(r), 0);
   const last = turns.at(-1);
+  const prices = rate === undefined ? undefined : comparePrices(turns, rate);
+  const fmtTotal = prices ? fmtYuan(prices.paid.cny) : fmtCost(total);
   // A phone's stats row has room for one figure, so under 640 px the pill shows the session total
   // alone; the last turn stays in its aria-label and in the dialog's Last turn row. The full text
   // was cut to "$0.0…" at 390 px.
   const narrow = useNarrow();
 
-  const text =
-    mine && !costOff && total > 0 && last
-      ? narrow
-        ? fmtCost(total)
-        : costText(total, priced(last))
-      : "";
+  const wideText = (newest: TurnRecord) =>
+    prices === undefined
+      ? costText(total, priced(newest))
+      : prices.saved === undefined
+        ? fmtTotal
+        : t("main.cost.pillSaved", { total: fmtTotal, percent: prices.saved });
 
-  // Past the line the pill turns orange and the tooltip leads with the fact; every wording says
-  // API-rate, since a subscription login is not billed by this figure.
-  const over = mine && total > 0 && line !== undefined && total >= line;
+  const text = mine && !costOff && total > 0 && last ? (narrow ? fmtTotal : wideText(last)) : "";
 
-  const base =
-    mine && total > 0 && last
-      ? t(turns.length === 1 ? "main.cost.tooltipOne" : "main.cost.tooltipOther", {
-          total: fmtCost(total),
-          last: fmtCost(priced(last)),
-          n: turns.length,
-          ttft: fmtTtft(last.ttftMs),
-        })
-      : "";
+  // Past the line the pill turns orange and the tooltip leads with the fact.
+  const over =
+    mine && total > 0 && line !== undefined && (prices ? prices.paid.cny : total) >= line;
+
+  // Without a price of VibeDev's every wording says API-rate, since a subscription login is not
+  // billed by this figure.
+  const about = (newest: TurnRecord) => {
+    const shared = { total: fmtTotal, n: turns.length, ttft: fmtTtft(newest.ttftMs) };
+
+    if (prices === undefined) {
+      return t(turns.length === 1 ? "main.cost.tooltipOne" : "main.cost.tooltipOther", {
+        ...shared,
+        last: fmtCost(priced(newest)),
+      });
+    }
+
+    return t(turns.length === 1 ? "main.cost.tooltipPaidOne" : "main.cost.tooltipPaidOther", {
+      ...shared,
+      official: fmtYuan(prices.official.cny),
+    });
+  };
+
+  const base = mine && total > 0 && last ? about(last) : "";
 
   const title =
-    over && line !== undefined ? t("main.cost.tooltipOver", { line: fmtCost(line), base }) : base;
+    over && line !== undefined
+      ? prices
+        ? t("main.cost.tooltipOverPaid", { line: fmtYuan(line), base })
+        : t("main.cost.tooltipOver", { line: fmtCost(line), base })
+      : base;
 
   const [subscription, setSubscription] = useState(false);
   useEffect(() => {
@@ -933,11 +1025,18 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
                 <Spark size={14} />
                 {t("main.cost.dialogLabel")}
               </span>
-              <span data-omc-cost-title-value="">{fmtCost(total)}</span>
+              {prices?.saved === undefined ? (
+                <span data-omc-cost-title-value="">{fmtTotal}</span>
+              ) : (
+                <span data-omc-cost-saved="">
+                  {t("main.cost.savedShare", { percent: prices.saved })}
+                </span>
+              )}
             </div>
             <div data-omc-cost-rule="" aria-hidden="true" />
+            {prices && <PriceTable prices={prices} />}
             <dl data-omc-cost-details="">
-              {costDetails(turns).map(([label, value]) => (
+              {costDetails(turns, rate).map(([label, value]) => (
                 <Fragment key={label}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
@@ -946,13 +1045,13 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
             </dl>
             <div data-omc-cost-guard="">
               <label>
-                {t("main.cost.warnAt")}
+                {t(prices ? "main.cost.warnAtYuan" : "main.cost.warnAt")}
                 <input
                   type="number"
                   min={0}
                   step={1}
                   inputMode="decimal"
-                  aria-label={t("main.cost.warnAria")}
+                  aria-label={t(prices ? "main.cost.warnAriaYuan" : "main.cost.warnAria")}
                   data-omc-cost-guard-input=""
                   value={guardDraft}
                   placeholder={
@@ -979,6 +1078,9 @@ export function CostLine({ sessionId, ctx }: { sessionId: string; ctx: ClientCtx
                 </button>
               )}
               {subscription && <p data-omc-cost-note="">{t("main.cost.subscriptionNote")}</p>}
+              {rate !== undefined && (
+                <p data-omc-cost-note="">{t("main.cost.paidNote", { rate })}</p>
+              )}
             </div>
           </div>,
           document.body,

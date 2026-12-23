@@ -2434,7 +2434,12 @@ assert.equal(recorded[0]!.cacheWrite, 0);
   };
 
   tr.translate({ ...frame, is_error: true, result: "Failed: token hunter2" });
-  tr.translate({ ...frame, is_error: false, result: "Done." });
+  tr.translate({
+    ...frame,
+    is_error: false,
+    result: "Done.",
+    model_usage_since_last_result: { "claude-opus-5-6": { outputTokens: 7 } },
+  });
   new Translator({ onResult: (s: TurnRecord, end: TurnEnd) => ends.push([s, end]) }).translate({
     ...frame,
     result: "plain hunter2",
@@ -2443,10 +2448,10 @@ assert.equal(recorded[0]!.cacheWrite, 0);
     ends.map(([, e]) => e),
     [
       { failed: true, reply: "Failed: token ***" },
-      { failed: false, reply: "Done." },
+      { failed: false, reply: "Done.", usage: { "claude-opus-5-6": { outputTokens: 7 } } },
       { failed: false, reply: "plain hunter2" },
     ],
-    "is_error maps to failed; the reply is masked only when a redactor is set",
+    "is_error maps to failed; the reply is masked only when a redactor is set; the usage as it came",
   );
   assert.ok(
     ends.every(([r]) => !JSON.stringify(r).includes("hunter2")),
@@ -13666,7 +13671,7 @@ for (const [outcome, behavior, message] of [
         id: "m1",
         role: "assistant",
         content: [
-          { type: "tool_use", id: "w1", name: "mcp__dsh__wait_session", input: {} },
+          { type: "tool_use", id: "w1", name: "mcp__dsh__open_session", input: {} },
           { type: "tool_use", id: "d1", name: "mcp__dsh__subagent", input: {} },
         ],
       },
@@ -13676,8 +13681,8 @@ for (const [outcome, behavior, message] of [
       request_id: "c1",
       request: {
         subtype: "can_use_tool",
-        tool_name: "mcp__dsh__wait_session",
-        input: { sessionId: "other" },
+        tool_name: "mcp__dsh__open_session",
+        input: { prompt: "other" },
         tool_use_id: "w1",
       },
     },

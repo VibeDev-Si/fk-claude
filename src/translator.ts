@@ -6,6 +6,7 @@ import type {
   ClaudeStreamPartial,
   ClaudeContentBlock,
   DshCall,
+  ModelUsage,
   SettingsKey,
 } from "./process.js";
 import { commandNames, nativeToolName } from "./adapter/cli.js";
@@ -570,11 +571,13 @@ const LIMIT_NAMES = new Map<string, ServerKey>([
   ["overage", "limitCredit"],
 ]);
 
-/** How a turn ended, read off its result frame: whether the CLI flagged it an error, and the
- *  final reply text (masked when secret masking is on), undefined when the frame carried none. */
+/** How a turn ended, read off its result frame: whether the CLI flagged it an error, the final reply
+ *  text (masked when secret masking is on), undefined when the frame carried none, and what each
+ *  model used, absent when an older CLI does not say. */
 export interface TurnEnd {
   failed: boolean;
   reply: string | undefined;
+  usage?: Record<string, ModelUsage>;
 }
 
 /** The CLI's own spinner modes, from its stream reducer (2.1.280): what the working line's shimmer
@@ -1888,10 +1891,17 @@ export class Translator {
           // Kept out of `record`, which is written to disk: the reply is read only by a phone
           // notice the person opted in to, and is masked like a tool result first.
           const reply = stringOf(e.result);
-          this.onResult?.(record, {
+
+          const end: TurnEnd = {
             failed: e.is_error === true,
             reply: reply !== undefined && this.redact ? this.redact(reply) : reply,
-          });
+          };
+
+          if (event.model_usage_since_last_result) {
+            end.usage = event.model_usage_since_last_result;
+          }
+
+          this.onResult?.(record, end);
         }
 
         // What the last step spent, before the chunk that ends the stream: dsh fails a stream that

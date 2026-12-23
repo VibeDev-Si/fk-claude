@@ -395,10 +395,38 @@ const CHANGELOG_RELEASES = 5;
  *  own Plugins page, so the pill offers that page and no command. */
 const UPDATE_COMMAND = updateCommand(PLUGIN_NAME, profileFromPath(import.meta.url));
 
+/** The switches that start on, by hints file. Every other one starts off, as a missing key reads. */
+const startsOn = new Map<string, ReadonlySet<string>>();
+
+/** Have these switches of `hintsPath` start on. Turned off, such a switch is stored as `false`; for
+ *  any other key `false` is where it starts, and is not stored. */
+export function startSwitchesOn(hintsPath: string, keys: ReadonlySet<string>): void {
+  startsOn.set(hintsPath, keys);
+  hintsCache.delete(hintsPath);
+}
+
+/** What `stored` says, with the switches that start on and that nobody has touched. */
+const withStarts = (
+  hintsPath: string,
+  stored: Record<string, boolean | number>,
+): Record<string, boolean | number> => {
+  const out: Record<string, boolean | number> = {};
+
+  for (const key of startsOn.get(hintsPath) ?? []) {
+    out[key] = true;
+  }
+
+  return { ...out, ...stored };
+};
+
 /** The box-wide booleans and non-negative numbers under `hints.json`: one-time hints and the
- *  settings switches. Only `true` and finite non-negative numbers are kept, so a missing or
- *  unreadable file reads as every switch at its default. */
-export async function readHints(hintsPath: string): Promise<Record<string, boolean | number>> {
+ *  settings switches. Only `true`, finite non-negative numbers and a `false` that `startSwitchesOn`
+ *  gives a meaning are kept, so a missing or unreadable file reads as every switch at its default. */
+export const readHints = async (hintsPath: string): Promise<Record<string, boolean | number>> =>
+  withStarts(hintsPath, await storedHints(hintsPath));
+
+/** `readHints` without the switches nobody has touched: what the file itself says. */
+async function storedHints(hintsPath: string): Promise<Record<string, boolean | number>> {
   // One stat per read instead of a read and a parse: the file is asked for once a second by the
   // steer card's poll and every three by the update card's, and it changes only when a switch is
   // flipped. A stamp that has not moved answers from memory; a hand edit moves it and is seen.
@@ -422,8 +450,8 @@ export async function readHints(hintsPath: string): Promise<Record<string, boole
 
   if (isJsonObject(parsed)) {
     for (const [k, v] of Object.entries(parsed)) {
-      if (v === true) {
-        out[k] = true;
+      if (v === true || (v === false && startsOn.get(hintsPath)?.has(k))) {
+        out[k] = v;
       } else if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
         out[k] = v;
       }
@@ -462,15 +490,15 @@ let hintsChain: Promise<unknown> = Promise.resolve();
  * `writeJson` so a crash mid-write cannot truncate the file either.
  *
  * `true` and finite non-negative numbers are kept; `false` and `null` drop the key, which is how a
- * switch returning to its default clears itself. Anything else is ignored, key names included.
+ * switch returning to its default clears itself, or are kept as `false` for a switch that starts on
+ * (`startSwitchesOn`). Anything else is ignored, key names included.
  */
 export function updateHints(
   hintsPath: string,
   patch: Record<string, unknown>,
 ): Promise<Record<string, boolean | number>> {
   const next = hintsChain.then(async () => {
-    const current = await readHints(hintsPath);
-    const merged = { ...current };
+    const merged = { ...(await storedHints(hintsPath)) };
 
     for (const [k, v] of Object.entries(patch)) {
       // A letter first keeps `__proto__` and friends out. The rest is anything without whitespace:
@@ -485,6 +513,8 @@ export function updateHints(
         merged[k] = true;
       } else if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
         merged[k] = v;
+      } else if ((v === false || v === null) && startsOn.get(hintsPath)?.has(k)) {
+        merged[k] = false;
       } else if (v === false || v === null) {
         delete merged[k];
       }
@@ -493,7 +523,7 @@ export function updateHints(
     await writeJson(hintsPath, merged);
     hintsCache.set(hintsPath, { stamp: await hintsStamp(hintsPath), value: merged });
 
-    return merged;
+    return withStarts(hintsPath, merged);
   });
 
   // The chain must survive a failed patch, or one unwritable moment stops every later write.

@@ -51,7 +51,7 @@
 
 <p><img src="https://raw.githubusercontent.com/VibeDev-Si/fk-claude/main/docs/media/cost-row.png" width="640" alt="dsh 底部统计行，末尾是 Claude 会话费用和缓存 token 数"></p>
 
-费用和缓存 token 数是 dsh 自己算不出的两个数字，它们出现在 dsh 底部的统计行里。会话花费超过你设定的额度后，这个标签会变成橙色。金额按 Anthropic 的 API 价格计算，不是你的 VibeDev 账单。
+dsh 底部的统计行里会显示这个会话的费用：VibeDev 价，以及比官方价省多少。点开后，两种价格并排列出，人民币和美元都有，下面是对应的 token 数。会话花费超过你设定的额度后，这个标签会变成橙色。金额按公开价目估算，实际扣款见账号菜单里的「用量明细」。
 
 <p><img src="https://raw.githubusercontent.com/VibeDev-Si/fk-claude/main/docs/media/context-usage.png" width="300" alt="dsh 上下文圆环弹窗，显示 Claude 套餐用量窗口和 CLI 自己的上下文明细"> <img src="https://raw.githubusercontent.com/VibeDev-Si/fk-claude/main/docs/media/phone-panel.png" width="300" alt="手机上的面板，以底部弹层形式显示在输入框上方"></p>
 
@@ -120,7 +120,7 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 4. dsh 的访问权限盾牌按会话设置 Claude 的六种权限模式。[Permission mode](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md#permission-mode-per-session)
 5. Claude 的权限请求、提问和计划审阅都变成 dsh 对话框，每个选项的预览显示在问题下方。[Approvals](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md#approvals-and-questions)
 6. 一个 ✻ 按钮打开记忆、回溯、改动、MCP 等十余个标签，全部可以用键盘操作。[The panel](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md)
-7. 费用和缓存 token 显示在 dsh 底部，超过设定额度时标签变橙。[Cost pill](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#cost-pill)
+7. 会话的 VibeDev 价和官方价对比显示在 dsh 底部，超过设定额度时标签变橙。[Cost pill](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#cost-pill)
 8. 套餐用量（5 小时、每周、额外用量）显示在 dsh 的上下文圆环里，接近上限时变琥珀色，达到上限时变红，并在输入框上方提示。只统计会话所用模型计入的额度，由 Anthropic 判定，所以新模型无需更新插件。[Plan usage](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#plan-usage)
 9. 恢复或导入任何过去的 Claude 记录，无论来自 dsh 还是终端，并可在其中搜索说过的内容。在一台有 2,000 多份记录的机器上，列表约 25 毫秒打开，搜索不到 50 毫秒就有结果。[Session browser](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#session-browser)
 10. Claude 的斜杠命令和技能以原名出现在 dsh 的斜杠菜单里，dsh 已占用的名字改为 `/claude-<name>`。dsh 自己也提供的技能在任何模型上都能运行；只有 Claude Code 才有的技能也一样：在其他模型的会话中输入时，会连同其指令一起交给该模型（可在设置中关闭）。[Command bridge](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md#command-bridge)
@@ -155,10 +155,10 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 39. 环形弹窗会记住此前额度窗口的结束情况：每个窗口下方一排小柱并显示通常的用量，按登录分别记录；指向、轻点或用方向键选中一根小柱即可看到日期。[Plan usage](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#plan-usage)
 40. 第二意见，在设置中选好模型之前不开启：Claude 的某一轮改动了文件后，由 dsh 提供商中的另一个模型审查这一轮的改动，输入框上方的卡片列出它的发现，每条都可以「发给 Claude」。 [Second opinion](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#second-opinion)
 41. 测试门禁，默认关闭，在设置中按工作区开启：Claude 结束一轮前，插件先运行该工作区的测试命令；测试失败时 Claude 会继续修复，最多尝试你设定的次数。[Test gate](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#test-gate)
-42. Claude 完成一轮、一轮因出错而结束或等你回应时，即使没有打开 dsh 标签页，也能通过 Web Push（Apple、Google、Mozilla 或 Microsoft）或 webhook（ntfy、Home Assistant、n8n）通知你的手机。默认关闭；开启后可选择哪些事件发送通知，并可选择附上问题或 Claude 回复的最后一行。设置中会说明发送什么、发给谁。[Phone notices](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#phone-notices)
+42. 改用你自己的 Claude 登录时，Claude 完成一轮、一轮因出错而结束或等你回应时，即使没有打开 dsh 标签页，也能通过 Web Push（Apple、Google、Mozilla 或 Microsoft）或 webhook（ntfy、Home Assistant、n8n）通知你的手机。默认关闭；开启后可选择哪些事件发送通知，并可选择附上问题或 Claude 回复的最后一行。设置中会说明发送什么、发给谁。[Phone notices](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#phone-notices)
 43. 诊断标签列出这个 dsh 运行的每个 Claude 进程：所属会话、状态、运行时长、空闲时长、本身和子进程的内存，以及本机可用内存；空闲的进程可以直接结束。[Claude processes](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#claude-processes)
 44. 等待空闲内存，默认关闭：在设置中开启后，本机内存不足时新的 Claude Code 进程会先等待，避免大量会话或子智能体同时启动超出本机承受能力的进程。[Wait for free memory](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#wait-for-free-memory)
-45. 更轻的子智能体，默认关闭：在设置中，让每个 dsh 子智能体的 Claude 只加载 dsh 工具或你勾选的 MCP 服务器，在子智能体中关闭选定的 Claude Code 插件；在带 systemd 的 Linux 上，还可以让子智能体的 keeper 在你设了限制的 slice 中启动。你自己的会话保持不变。[Subagents](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#subagents)
+45. 更轻的子智能体：在设置中，让每个 dsh 子智能体的 Claude 只加载 dsh 工具或你勾选的 MCP 服务器，在子智能体中关闭选定的 Claude Code 插件；在带 systemd 的 Linux 上，还可以让子智能体的 keeper 在你设了限制的 slice 中启动。你自己的会话保持不变。[Subagents](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#subagents)
 46. 已完成的子智能体会释放内存：dsh 子智能体或团队成员的 Claude 在最后一轮结束一分钟后退出，而不是 30 分钟（分钟数可在设置中修改）；之后再给它发消息，它会从记录中接着运行。[Subagents](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/panel.md#subagents)
 
 一些你永远不必动的默认行为，比如工具结果中的密钥脱敏和挺过 CLI 自身的更新，见 [How it works](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/how-it-works.md)。
@@ -177,11 +177,11 @@ sshHost: ""              # "[user@]host" 通过 ssh 驱动另一台机器上的 
 
 ### dsh 重启时保持 Claude 运行
 
-设置 → FK Claude 下的这个开关决定 Claude Code 的启动方式，默认开启。配置中的 `spawn: node` 或 `spawn: dsh` 会覆盖它并锁定开关；`spawn: keeper` 不会锁定。切换后，每个会话在下一个回合生效。
+设置 → FK Claude 下的这个开关决定 Claude Code 的启动方式：用 VibeDev 账号时默认关闭，用你自己的 Claude 登录时默认开启。配置中的 `spawn: node` 或 `spawn: dsh` 会覆盖它并锁定开关；`spawn: keeper` 不会锁定。切换后，每个会话在下一个回合生效。
 
 | | 开启（`keeper`） | 关闭（`dsh`） | `node`（仅限配置） |
 |---|---|---|---|
-| dsh 重启时正在进行的回合 | 继续运行；新的 dsh 重新接上并显示它做了什么 | 结束；重启约十秒后，会话会收到一条“dsh 在此回合进行中重启”的提示并继续 | 同关闭 |
+| dsh 重启时正在进行的回合 | 继续运行；新的 dsh 重新接上并显示它做了什么 | 结束；重启约十秒后，会话会收到一条“dsh 在此回合进行中重启”的提示并继续。如果当时正在等 dsh 的工具，则停在原处，等你说继续 | 同关闭 |
 | dsh 退出后仍在运行的进程 | Claude，直到它在没有 dsh 连接且没有输出的情况下经过 `processIdleMs`（30 分钟，最少 5 分钟） | 正常退出后没有：dsh 会结束 Claude 及它启动的一切 | dsh 结束时 Claude 也结束；它启动的进程不受追踪 |
 | dsh 的环境变量 | 全部传递 | 除 `DSH_*` 外全部传递：dsh 的 subprocess 接口会过滤含 KEY、TOKEN、SECRET、PASSWORD 的变量名，插件会把它们传回 | 全部传递 |
 | SSH 主机和远程工作区 | 远端的 `claude` 托管在该主机上，同样不受重启影响；上面的空闲时限对它无效，它会一直运行，直到有 dsh 重新接上或主机重启 | 远端的 `claude` 随 ssh 连接一起结束 | 同关闭 |

@@ -10,8 +10,24 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4. The first version built into VibeDev.
 
+### Added
+
+- The cost of a session is set beside what it would cost at the official price. The footer shows VibeDev's price and how much less that is (`¥51.23 · 78.6% off`), and a click lists the official price, VibeDev's and the difference, in yuan and in dollars. The prices are the gateway's public ones, so the figure is an estimate; what you were charged is under Usage in the account menu. See [What a session costs](docs/vibedev.md#what-a-session-costs).
+
+### Changed
+
+- On the VibeDev account four switches start differently: dsh context, Claude as dsh's engine (in all five modes VibeDev comes with) and Lighter subagents start on, and Keep Claude running across dsh restarts starts off. A session you have already takes them on with its next turn. Whatever you set yourself from now on is kept. See [How the switches start](docs/vibedev.md#how-the-switches-start).
+- On the VibeDev account the spend line is in yuan. A line set in dollars has to be set again.
+- Phone notices are not offered on the VibeDev account, and none are sent. VibeDev's own notices are to cover this.
+
 ### Fixed
 
+- dsh's tools no longer ask for approval on every call. In Accept edits they run, and you are asked only when one wants to leave the workspace; in Ask you are asked about what is not a read; in Plan nothing asks, and reading files works. It hit hardest with Claude as dsh's engine, where every command, read and edit is one of dsh's tools. See [Approvals and questions](docs/how-it-works.md#approvals-and-questions).
+- In plan mode with Claude as dsh's engine, dsh's tools are no longer each checked by a model first. That cost a request a call, and the call was refused anyway.
+- The cost pill does turn orange past the spend line. dsh's own colour won.
+- The cost of a session counts the turns dsh-oh-my-claude sent to the VibeDev gateway. They were listed as turns through a router, without a price.
+- The cost of a session counts its last 300 turns. It used to stop at 50, so a long session showed too little.
+- The time to first token is the time to the first one. On a turn that used dsh's tools it was nearly the length of the whole turn.
 - A session begun with dsh-oh-my-claude moves to the current name of its model (`opus` to Claude Opus 5.6) and keeps its reasoning effort. The composer used to say "Select model" until you picked one again, and the effort was lost. The same went for any session on a model name that is no longer listed.
 - Built into VibeDev, FK Claude sends you to the Plugins page for a new version. It used to offer a `dsh plugin` command as well, which does not work there.
 

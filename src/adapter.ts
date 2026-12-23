@@ -1,7 +1,13 @@
 // dsh LLM adapter that drives the Claude Code CLI (`claude -p --input-format stream-json --output-format stream-json`).
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
-import { accountIdentity, readHints, readSshBoxes, registerSessionRoutes } from "./sessions.js";
+import {
+  accountIdentity,
+  readHints,
+  readSshBoxes,
+  registerSessionRoutes,
+  startSwitchesOn,
+} from "./sessions.js";
 import { hub } from "./events.js";
 import { registerUsageRoute } from "./usage.js";
 import { registerMcpBridge } from "./mcp.js";
@@ -186,6 +192,7 @@ import type { AccountMount } from "./adapter/accounts.js";
 import { readAccounts } from "./routes/accounts.js";
 import { ClaudeCodeAdapter } from "./adapter/class.js";
 import { opinions } from "./adapter/second-opinion.js";
+import { VIBEDEV_STARTS_ON } from "./vibedev/defaults.js";
 import { claudeRoot, VibedevHost } from "./vibedev/host.js";
 
 // The entry keeps its export list while the split runs.
@@ -213,6 +220,10 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
   // mount keep the Claude login they were set up with.
   const onVibedev =
     config.account === "vibedev" && config.providerId === "claude-code" && !config.sshHost;
+
+  if (onVibedev) {
+    startSwitchesOn(join(STATE_DIR, "hints.json"), VIBEDEV_STARTS_ON);
+  }
 
   const adapter = new ClaudeCodeAdapter(
     ctx,

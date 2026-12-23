@@ -902,6 +902,12 @@ export async function loadTurnRecords(dir: string): Promise<Map<string, Array<Tu
             record.ttftMs = ttftMs;
           }
 
+          const costCny = num("costCny");
+
+          if (costCny !== undefined) {
+            record.costCny = costCny;
+          }
+
           const costTotal = num("costTotal");
           const apiTotal = num("apiTotal");
 
@@ -931,7 +937,7 @@ export async function loadTurnRecords(dir: string): Promise<Map<string, Array<Tu
   }
 }
 
-/** Save a session's turn cost records (already capped at 50); serialized read-modify-write. */
+/** Save a session's turn cost records (already capped at `TURN_RING`); serialized read-modify-write. */
 export function saveTurnRecords(
   dir: string,
   sessionId: string,

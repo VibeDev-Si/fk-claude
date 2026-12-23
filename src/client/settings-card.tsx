@@ -55,6 +55,7 @@ import type { ChatFlowNode } from "../context-sources.js";
 import { HINTS_EVENT, loadHints, useHintValue, writeHints, useHintFlag } from "./hints.js";
 import { BoxColoursList } from "./box-colour-swatch.js";
 import { isStyleElement } from "./dom-guards.js";
+import { useVibedevHere } from "./vibedev-here.js";
 
 /** What the starter route answers: this session's own saved opener and the shared fallback. */
 interface StarterReply {
@@ -1675,6 +1676,7 @@ export function ToolRowsSwitch() {
 export function CostSwitch() {
   useLocale();
   const [off, setOff] = useHintFlag("costOff");
+  const vibedev = useVibedevHere() === true;
 
   return (
     <div
@@ -1690,7 +1692,9 @@ export function CostSwitch() {
     >
       <div>
         <div>{t("main.settingsUi.costTitle")}</div>
-        <div style={{ color: T.faint, fontSize: 12 }}>{t("main.settingsUi.costDesc")}</div>
+        <div style={{ color: T.faint, fontSize: 12 }}>
+          {t(vibedev ? "main.settingsUi.costDescPaid" : "main.settingsUi.costDesc")}
+        </div>
       </div>
       <Switch on={!off} onChange={(next) => setOff(!next)} label={t("main.settingsUi.costTitle")} />
     </div>
@@ -2301,10 +2305,12 @@ const awayLabel = (ms: number): string => {
   return ms === RECAP_AWAY_MS ? t("main.settingsUi.defaultSuffix", { text }) : text;
 };
 
-/** Box-wide spend warning: a dollar figure that turns the cost pill orange once a session passes it. */
+/** Box-wide spend warning: a figure that turns the cost pill orange once a session passes it. In
+ *  yuan on the VibeDev account, where the sessions of an SSH box keep the dollar line they had. */
 export function SpendGuardField() {
   useLocale();
-  const [stored, setStored] = useHintValue("spendWarnUsd");
+  const vibedev = useVibedevHere() === true;
+  const [stored, setStored] = useHintValue(vibedev ? "spendWarnCny" : "spendWarnUsd");
   const storedText = numberOr(stored) === undefined ? "" : String(stored);
   const [draft, setDraft] = useState(storedText);
   // A value saved here, in another tab or on another device replaces the draft as it arrives.
@@ -2347,7 +2353,9 @@ export function SpendGuardField() {
     >
       <div>
         <div>{t("main.settingsUi.spendTitle")}</div>
-        <div style={{ color: T.faint, fontSize: 12 }}>{t("main.settingsUi.spendDesc")}</div>
+        <div style={{ color: T.faint, fontSize: 12 }}>
+          {t(vibedev ? "main.settingsUi.spendDescPaid" : "main.settingsUi.spendDesc")}
+        </div>
       </div>
       <label
         style={{
@@ -2357,13 +2365,13 @@ export function SpendGuardField() {
           fontSize: 13,
         }}
       >
-        $
+        {vibedev ? "¥" : "$"}
         <input
           type="number"
           min={0}
           step={1}
           inputMode="decimal"
-          aria-label={t("main.settingsUi.spendAria")}
+          aria-label={t(vibedev ? "main.settingsUi.spendAriaPaid" : "main.settingsUi.spendAria")}
           data-omc-spend-input=""
           style={{ ...inputStyle, width: 72 }}
           value={draft}

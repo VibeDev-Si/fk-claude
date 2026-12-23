@@ -1,5 +1,6 @@
 // The CLI reports cost as a running total and each turn stores its own part of it. A result frame
 // that carries no cost must leave the running total alone, or the next turn is charged the session.
+// The time to first token is stored beside it, once a turn.
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -91,6 +92,52 @@ try {
     a.turnBuffer.get("scost")?.every((r) => !("noTotals" in r)),
     "the marker is not stored",
   );
+
+  // Time to first token runs from the prompt to the first chunk. A turn that stops for a dsh tool is
+  // read over several streams, and the later ones have first chunks of their own, minutes on.
+  const realNow = Date.now;
+  let now = 1_000_000;
+
+  Date.now = () => now;
+
+  try {
+    const chunk: ClaudeEvent = {
+      type: "assistant",
+      message: { content: [{ type: "text", text: "hi" }] },
+    };
+
+    const result: ClaudeEvent = { type: "result", subtype: "success", duration_ms: 1000 };
+
+    /** Read `events` as one stream, `step` ms apart, and answer what the last record says. */
+    const read = async (step: number, events: Array<ClaudeEvent>) => {
+      queue.push(...events);
+      proc.nextEvent = async () => {
+        now += step;
+
+        return queue.shift() ?? null;
+      };
+
+      for await (const _ of a.stream(userTurn("sttft"))) {
+        // Drained for the turn record the result leaves behind.
+      }
+
+      return a.turnBuffer.get("sttft")?.at(-1)?.ttftMs;
+    };
+
+    assert.equal(await read(2000, [chunk, chunk, result]), 2000);
+    assert.equal(proc.ttftMs, undefined, "taken by the record");
+    assert.equal(await read(500, [result]), undefined, "a turn without a chunk has none");
+
+    // The stream that goes on after the tool: the first one measured, and this one brings the result.
+    const { continuationFor } = a;
+
+    a.continuationFor = (options) => ({ mode: "steer", proc, options });
+    proc.ttftMs = 1234;
+    assert.equal(await read(60_000, [chunk, result]), 1234);
+    a.continuationFor = continuationFor;
+  } finally {
+    Date.now = realNow;
+  }
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

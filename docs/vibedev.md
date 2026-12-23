@@ -49,7 +49,30 @@ A VibeDev key saved under Settings → FK Claude is used instead of the account,
 
 These act on a Claude login or on a Claude Code of your own, so they are left out on the VibeDev account: Log in, Log out and Add account, plan usage and its notices, Claude Code updates, `claude doctor` and `/doctor` (its advice is to uninstall the Claude Code it does not know, which is yours), and the switches for a first-party proxy and the terminal mirror.
 
+Phone notices are left out as well, and none are sent: VibeDev's own notices are to cover that.
+
 An SSH box runs the `claude` and the login of that machine, as described in [Remote boxes and accounts](remote.md). Nothing on this page applies to it.
+
+## How the switches start
+
+Four switches under Settings → FK Claude start differently here than the other pages say:
+
+| Switch | Starts | What that means |
+|---|---|---|
+| Keep Claude running across dsh restarts | Off | Claude runs inside VibeDev and closes with it, along with everything it started |
+| dsh context | On | The workspace's instructions and dsh's skill list go along with your prompt |
+| Claude as dsh's engine | On, in Standard, Chat, PTC, Minimal and Creator | Claude works with dsh's prompt and tools and reads no Claude Code settings. A mode you made yourself is yours to tick |
+| Lighter subagents | On | Nothing, until you pick something under it |
+
+What you set yourself is kept, off included. If VibeDev closes while Claude is writing, the turn is taken up again about ten seconds after the next start. A turn that was waiting for one of dsh's tools stays stopped until you say go on.
+
+## What a session costs
+
+Claude Code reports what a turn costs at Anthropic's list price, in dollars, whoever answers it. Here the footer shows VibeDev's price for the session and how much less that is, and a click lists both prices and the difference, in yuan and in dollars.
+
+VibeDev's price comes from the tokens each model used, subagents included, and the gateway's public price list (`/api/v1/model-plaza/prices`, read without your login and at most every ten minutes). The two currencies are converted at the rate that list names, which is the one the VibeDev site compares prices at. A turn keeps the price it had when it ran; turns from before 0.1.1 are priced by today's list.
+
+It is an estimate. A discount, a rate of your own or a plan makes the charge a different one, and what you were charged is under Usage in the account menu. The spend line that turns the footer orange is in yuan too.
 
 ## Your own Claude Code instead
 

@@ -103,7 +103,11 @@ export interface SteerCardData {
 /** One finished turn's accounting, as the cost line sums them. */
 export interface TurnRecord {
   at: number;
+  /** What the turn costs at Anthropic's list price. */
   costUsd: number;
+  /** What VibeDev charges for it, in yuan. Every turn without `via` has it when the reply has a
+   *  `rate`. */
+  costCny?: number;
   durationMs: number;
   apiMs: number;
   turns: number;
@@ -129,6 +133,8 @@ export interface TurnsReply {
     cacheWrite: number;
     count: number;
   };
+  /** Yuan to the dollar. Present only when VibeDev is paid for the session. */
+  rate?: number;
 }
 
 /** `GET /idle`: when the watchdog would end the process, or null when it is not armed. */

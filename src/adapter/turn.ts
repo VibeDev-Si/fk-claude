@@ -45,7 +45,11 @@ import type { TurnTotals } from "./types.js";
 
 export interface TurnRecord {
   at: number;
+  /** What the turn costs at Anthropic's list price. */
   costUsd: number;
+  /** What VibeDev charges for it, in yuan, at the prices of the day. Absent off the VibeDev account,
+   *  and on a turn that ended before the gateway had told its prices. */
+  costCny?: number;
   durationMs: number;
   apiMs: number;
   turns: number;
@@ -92,6 +96,9 @@ export const isSpliceEvent = (v: unknown): v is SpliceEvent =>
 export interface TurnsReply {
   turns: Array<TurnRecord>;
   total: TurnTotals;
+  /** Yuan to the dollar, for setting the two prices of a turn side by side. Present only when
+   *  VibeDev is paid for the session, and every turn that counts then has its `costCny`. */
+  rate?: number;
 }
 
 /** One session's ultracode: what `/ultracode` asked for, and the CLI's last read-back of it. */
@@ -145,8 +152,9 @@ export interface IdleTarget {
  */
 export const TOOL_IDLE_FACTOR = 2;
 
-/** Per-session ring buffer (last 50 turns) keyed by dsh sessionId, on the adapter instance. */
-export const TURN_RING = 50;
+/** How many turns a session keeps, about 250 bytes each. The cost readout is their sum, so a
+ *  session with more turns than this shows less than it cost. */
+export const TURN_RING = 300;
 
 /** `--resume` of a session Claude Code no longer has: a result whose errors name the missing conversation. */
 export function isStaleResume(event: ClaudeEvent): boolean {

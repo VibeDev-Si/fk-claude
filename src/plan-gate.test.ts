@@ -119,6 +119,15 @@ assert.equal((await call("bash")).text, "ran bash", "an unknown mode gates nothi
 
 assert.equal(planRefuses("run_code", "plan"), true, "code mode's program can call anything");
 
+// dsh's file readers stand in for Claude Code's own in engine mode, and planning needs them.
+for (const name of ["read", "glob", "grep", "ls"]) {
+  assert.equal(planRefuses(name, "plan"), false, name);
+}
+
+for (const name of ["write", "edit", "apply_patch", "bash"]) {
+  assert.equal(planRefuses(name, "plan"), true, name);
+}
+
 assert.equal(planRefuses("bash", "bypassPermissions"), false);
 
 // statusMode reads the CLI's mode-change frame and the frame that opens each turn, nothing else.

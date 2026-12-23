@@ -43,7 +43,10 @@ const page = (directory: Directory, running: boolean) =>
   fakeClientCtx({
     modelDirectories: { directoryFor: () => directory },
     sessions: {
-      list: { getSnapshot: () => ({ byId: { s1: { id: "s1", running } } }), subscribe: () => () => {} },
+      list: {
+        getSnapshot: () => ({ byId: { s1: { id: "s1", running } } }),
+        subscribe: () => () => {},
+      },
     },
   });
 

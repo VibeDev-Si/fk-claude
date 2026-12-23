@@ -300,10 +300,28 @@ export const en = {
   "main.cost.tooltipOther":
     "Claude cost, API-rate: {total} this session, {last} last turn ({n} turns){ttft}",
   "main.cost.tooltipOver": "over {line} this session, API-rate · {base}",
+  // The same on the VibeDev account: its price in yuan beside the official one
+  "main.cost.pillSaved": "{total} · {percent}% off",
+  "main.cost.tooltipPaidOne":
+    "This session costs {total} on VibeDev, {official} at the official price ({n} turn){ttft}",
+  "main.cost.tooltipPaidOther":
+    "This session costs {total} on VibeDev, {official} at the official price ({n} turns){ttft}",
+  "main.cost.tooltipOverPaid": "over {line} this session · {base}",
   // Cost dialog
   "main.cost.dialogLabel": "Claude cost",
   "main.cost.warnAt": "Warn at $",
   "main.cost.warnAria": "Warn this session at dollars",
+  "main.cost.savedShare": "{percent}% off",
+  "main.cost.session": "This session",
+  "main.cost.yuan": "Yuan",
+  "main.cost.dollars": "Dollars",
+  "main.cost.official": "Official price",
+  "main.cost.paid": "VibeDev price",
+  "main.cost.saved": "You save",
+  "main.cost.warnAtYuan": "Warn at ¥",
+  "main.cost.warnAriaYuan": "Warn this session at yuan",
+  "main.cost.paidNote":
+    "Estimated from the public price list, at ¥{rate} to the dollar. What you were charged is under Usage in the account menu.",
   "main.cost.offPlaceholder": "off",
   "main.cost.clear": "Clear",
   "main.cost.subscriptionNote": "Shown at API rates; a subscription login is not billed by it.",
@@ -361,7 +379,7 @@ export const en = {
   "main.settingsUi.chars": "{n} chars",
   "main.settingsUi.contextTitle": "dsh context",
   "main.settingsUi.contextDesc":
-    "What dsh adds to every prompt besides what you typed. Off by default, so a new session sees your prompt, its own CLAUDE.md and nothing else. A session already running keeps whatever dsh sent it before the switch moved.",
+    "What dsh adds to every prompt besides what you typed. Off, a new session sees your prompt, its own CLAUDE.md and nothing else. A session already running keeps whatever dsh sent it before the switch moved.",
   "main.settingsUi.offIsSaving": "Off is saving",
   "main.settingsUi.offWouldSave": "Off would save",
   "main.settingsUi.aTurnGoingBy": " a turn, going by the last turn in this workspace.",
@@ -453,6 +471,8 @@ export const en = {
   "main.settingsUi.costTitle": "Claude cost in the footer",
   "main.settingsUi.costDesc":
     "What the session has spent at API rates, beside dsh's own stats. The figure is still recorded with the switch off; only the pill and its panel go away.",
+  "main.settingsUi.costDescPaid":
+    "What the session costs on VibeDev and how much less that is than the official price, beside dsh's own stats. The figures are still recorded with the switch off; only the pill and its panel go away.",
   "main.settingsUi.recapTitle": "Return recap",
   "main.settingsUi.recapDesc":
     "One line on what Claude did while you were on another session, asked when you come back to one that finished without you. Costs a model call each time.",
@@ -592,6 +612,9 @@ export const en = {
   "main.settingsUi.spendDesc":
     "Turns the cost pill orange once a session passes this API-rate figure. Empty is off. A session can set its own line in the cost dialog.",
   "main.settingsUi.spendAria": "Warn per session at dollars",
+  "main.settingsUi.spendDescPaid":
+    "Turns the cost pill orange once a session costs more than this on VibeDev. Empty is off. A session can set its own line in the cost dialog.",
+  "main.settingsUi.spendAriaPaid": "Warn per session at yuan",
   "main.settingsUi.vibedevKeyTitle": "VibeDev API key",
   "main.settingsUi.vibedevKeyDesc":
     "Optional. When set, FK Claude uses this VibeDev gateway API key (sk-…) instead of the signed-in VibeDev account, so you can test a specific key or channel. Applies from your next message.",
@@ -718,6 +741,7 @@ export const en = {
   "main.selection.askFailed": "Couldn't send the question. Try again.",
   // Cost dialog detail rows
   "main.cost.lastTurn": "Last turn",
+  "main.cost.lastTurnPaid": "{paid} · official {official}",
   "main.cost.turns": "Turns",
   "main.cost.routedTurn": "not priced (through {host})",
   "main.cost.routedTurns": "Turns through a router (not priced)",
@@ -1024,9 +1048,24 @@ export const zh = {
   "main.cost.tooltipOne": "Claude 费用（API 价）：本会话 {total}，上一轮 {last}（{n} 轮）{ttft}",
   "main.cost.tooltipOther": "Claude 费用（API 价）：本会话 {total}，上一轮 {last}（{n} 轮）{ttft}",
   "main.cost.tooltipOver": "本会话超过 {line}（API 价）· {base}",
+  "main.cost.pillSaved": "{total} · 省 {percent}%",
+  "main.cost.tooltipPaidOne": "本会话 VibeDev 价 {total}，官方价 {official}（{n} 轮）{ttft}",
+  "main.cost.tooltipPaidOther": "本会话 VibeDev 价 {total}，官方价 {official}（{n} 轮）{ttft}",
+  "main.cost.tooltipOverPaid": "本会话超过 {line} · {base}",
   "main.cost.dialogLabel": "Claude 费用",
   "main.cost.warnAt": "警告阈值 $",
   "main.cost.warnAria": "为本会话设置美元警告阈值",
+  "main.cost.savedShare": "省 {percent}%",
+  "main.cost.session": "本会话",
+  "main.cost.yuan": "人民币",
+  "main.cost.dollars": "美元",
+  "main.cost.official": "官方价",
+  "main.cost.paid": "VibeDev 价",
+  "main.cost.saved": "省下",
+  "main.cost.warnAtYuan": "警告阈值 ¥",
+  "main.cost.warnAriaYuan": "为本会话设置人民币警告阈值",
+  "main.cost.paidNote":
+    "按公开价目估算，1 美元按 {rate} 元折算。实际扣款见账号菜单里的「用量明细」。",
   "main.cost.offPlaceholder": "关闭",
   "main.cost.clear": "清除",
   "main.cost.subscriptionNote": "按 API 价显示；订阅登录不按此计费。",
@@ -1079,7 +1118,7 @@ export const zh = {
   "main.settingsUi.chars": "{n} 字符",
   "main.settingsUi.contextTitle": "dsh 上下文",
   "main.settingsUi.contextDesc":
-    "除了你输入的内容之外，dsh 添加到每条提示中的内容。默认关闭，因此新会话只看到你的提示、它自己的 CLAUDE.md，没有其他内容。已在运行的会话会保留开关变动前 dsh 发送的内容。",
+    "除了你输入的内容之外，dsh 添加到每条提示中的内容。关闭后，新会话只看到你的提示、它自己的 CLAUDE.md，没有其他内容。已在运行的会话会保留开关变动前 dsh 发送的内容。",
   "main.settingsUi.offIsSaving": "关闭后正在节省",
   "main.settingsUi.offWouldSave": "关闭后可节省",
   "main.settingsUi.aTurnGoingBy": " 每轮，按本工作区最近一轮计算。",
@@ -1165,6 +1204,8 @@ export const zh = {
   "main.settingsUi.costTitle": "页脚显示 Claude 费用",
   "main.settingsUi.costDesc":
     "会话按 API 价花费的金额，显示在 dsh 自己的统计旁边。关闭开关后仍会记录该数字；只是移除该提示和它的面板。",
+  "main.settingsUi.costDescPaid":
+    "会话按 VibeDev 价花了多少、比官方价省多少，显示在 dsh 自己的统计旁边。关闭开关后仍会记录这些数字；只是移除该提示和它的面板。",
   "main.settingsUi.recapTitle": "返回回顾",
   "main.settingsUi.recapDesc":
     "当你回到一个在你不在时完成的会话时，用一行说明 Claude 在你处理其他会话期间做了什么。每次都会消耗一次模型调用。",
@@ -1300,6 +1341,9 @@ export const zh = {
   "main.settingsUi.spendDesc":
     "当会话超过此 API 价金额时，把费用提示变为橙色。留空表示关闭。会话可在费用对话框中设置自己的阈值。",
   "main.settingsUi.spendAria": "为每个会话设置美元警告阈值",
+  "main.settingsUi.spendDescPaid":
+    "当会话的 VibeDev 价超过此金额时，把费用提示变为橙色。留空表示关闭。会话可在费用对话框中设置自己的阈值。",
+  "main.settingsUi.spendAriaPaid": "为每个会话设置人民币警告阈值",
   "main.settingsUi.vibedevKeyTitle": "VibeDev API Key",
   "main.settingsUi.vibedevKeyDesc":
     "可选。填写后 FK Claude 使用这个 VibeDev 网关 API Key（sk-…），不再用当前登录的 VibeDev 账号，方便测试指定的 Key 或渠道。从下一条消息起生效。",
@@ -1417,6 +1461,7 @@ export const zh = {
   "main.error.noLiveProcess": "此会话的 Claude 未在运行。请先发送一条消息。",
   "main.selection.askFailed": "问题未能发送，请重试。",
   "main.cost.lastTurn": "上一轮",
+  "main.cost.lastTurnPaid": "{paid} · 官方价 {official}",
   "main.cost.turns": "轮数",
   "main.cost.routedTurn": "不计价（经由 {host}）",
   "main.cost.routedTurns": "经由路由的轮数（不计价）",

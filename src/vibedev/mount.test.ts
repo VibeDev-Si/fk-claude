@@ -4,10 +4,15 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { Config } from "../adapter/config.js";
 import { ClaudeCodeAdapter } from "../adapter/class.js";
+import { Notifier } from "../adapter/notify.js";
+import type { TurnRecord } from "../adapter/turn.js";
 import { claudeSessionId, projectDirName } from "../adapter/transcript-watch.js";
 import { serverText } from "../locale.js";
+import { hub } from "../events.js";
+import type { OmcEvent } from "../events.js";
 import { childEnv } from "../process.js";
 import { cliEnvFor, probeRuntime } from "../sessions.js";
 import { CLAUDE_HOME } from "../state.js";
@@ -23,6 +28,23 @@ const asked: Array<string> = [];
 const gateway = createServer((req, res) => {
   asked.push(`${req.url} ${req.headers.authorization}`);
   res.setHeader("content-type", "application/json");
+
+  if (req.url === "/api/v1/model-plaza/prices") {
+    const price = { currency: "CNY", unit: "token", input_per_million: 6, output_per_million: 30 };
+    const official = { currency: "USD", input_per_million: 4 };
+
+    res.end(
+      JSON.stringify({
+        data: {
+          display_fx: { rate: 7 },
+          models: [{ id: "claude-opus-5-5", pricing: price, official }],
+        },
+      }),
+    );
+
+    return;
+  }
+
   res.end(
     JSON.stringify({
       data: ["claude-opus-5-6", "claude-haiku-4-5"].map((id) => ({
@@ -148,7 +170,11 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
     "claude-haiku-4-5",
     "claude-opus-5-6",
   ]);
-  assert.ok(asked.every((line) => line.endsWith(`Bearer ${TOKEN}`)));
+  // The models are asked for with the account's login, the prices without any.
+  assert.deepEqual([...new Set(asked)].toSorted(), [
+    "/api/v1/model-plaza/prices undefined",
+    `/v1/models Bearer ${TOKEN}`,
+  ]);
 
   await assert.rejects(
     adapter.prepare({ provider: "claude-code", model: "claude-opus-5-6", messages: [] }),
@@ -163,6 +189,64 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
     ok: false,
     error: serverText("cliInstallNeeded"),
   });
+}
+
+// A session's turns come with what VibeDev charges for them. The first tab may be ahead of the price
+// list: it gets the turns at once, and the prices when they are in.
+{
+  const turn: TurnRecord = {
+    at: 1,
+    costUsd: 2,
+    durationMs: 1000,
+    apiMs: 900,
+    turns: 1,
+    input: 1,
+    output: 1,
+    cacheRead: 0,
+    cacheWrite: 0,
+  };
+
+  const router = { ...turn, via: "127.0.0.1:15721" };
+  const early = new ClaudeCodeAdapter(ctx, Config({}), new VibedevHost(tempDir("omc-prices-")));
+  const heard: Array<OmcEvent> = [];
+  const { publish } = hub;
+
+  hub.publish = (event) => void heard.push(event);
+
+  try {
+    // One of dsh-oh-my-claude's turns, which it marked with the gateway's name, and one of a router.
+    early.turnBuffer.set("s-paid", [turn, { ...turn, via: new URL(origin).host }, router]);
+
+    const first = early.turnsReply("s-paid");
+
+    assert.equal(first.rate, undefined);
+    assert.equal(first.turns.length, 3);
+
+    for (let i = 0; i < 400 && heard.length === 0; i++) {
+      await sleep(5);
+    }
+
+    const priced = [{ ...turn, costCny: 3 }, { ...turn, costCny: 3 }, router];
+
+    assert.deepEqual(heard, [
+      { kind: "turns", session: "s-paid", data: early.turnsReply("s-paid") },
+    ]);
+    assert.deepEqual(early.turnsReply("s-paid").turns, priced);
+    assert.equal(early.turnsReply("s-paid").rate, 7);
+    assert.equal(
+      early.turnsReply("s-paid").total.costUsd,
+      4,
+      "the gateway's two, not the router's",
+    );
+
+    // Claude on an SSH box runs on that box's own login.
+    early.hostLabelFor = () => "box";
+    assert.equal(early.turnsReply("s-paid").rate, undefined);
+    assert.equal(early.turnsReply("s-paid").turns[0], turn);
+  } finally {
+    hub.publish = publish;
+    early.turnBuffer.delete("s-paid");
+  }
 }
 
 // The window FK Claude's settings start with is nobody's choice; one in a settings file is.
@@ -235,6 +319,20 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
   });
   assert.equal(named.at(-1), adapter.displayName);
   account.token = TOKEN;
+}
+
+// Phone notices are left to VibeDev, whatever an earlier dsh-oh-my-claude had set up.
+{
+  const { schedule } = Notifier.prototype;
+  let sent = 0;
+
+  Notifier.prototype.schedule = () => {
+    sent++;
+  };
+
+  adapter["notifyLater"]("s1", "finished");
+  Notifier.prototype.schedule = schedule;
+  assert.equal(sent, 0);
 }
 
 // No failed turn asks for a Claude login.

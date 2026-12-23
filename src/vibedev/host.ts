@@ -11,6 +11,7 @@ import { CHILD_ENV, childEnv, SECURE_STORAGE_ENV } from "../process.js";
 import { CLAUDE_HOME, isTestRun, STATE_DIR } from "../state.js";
 import { claudeProgram } from "./cli-install.js";
 import type { ClaudeProgram } from "./cli-install.js";
+import { PriceBook } from "./prices.js";
 import { startRelay } from "./relay.js";
 import type { RelayAddress, RelayUpstream } from "./relay.js";
 
@@ -81,6 +82,9 @@ function noProxy(env: NodeJS.ProcessEnv): string | undefined {
 /** Every host of this process by its config folder; a mount made again takes its folder over. */
 const hosts = new Map<string, VibedevHost>();
 
+/** Whether FK Claude on this computer runs on the VibeDev account. */
+export const onVibedevAccount = (): boolean => hosts.size > 0;
+
 /** The host whose config folder `dir` is, or undefined for a Claude Code of the person's own. What
  *  works from a config folder alone (a settings route, a short `claude` call) asks this. */
 export const vibedevHostAt = (dir: string | undefined): VibedevHost | undefined =>
@@ -93,6 +97,8 @@ export class VibedevHost {
   readonly configDir: string;
   /** FK Claude's own copy of Claude Code, whether or not it is installed yet. */
   readonly program: ClaudeProgram;
+  /** What the gateway charges, for the cost readout. */
+  readonly prices = new PriceBook();
   private readonly root: string;
   private upstream: RelayUpstream | undefined;
   private opening: Promise<RelayAddress> | undefined;
