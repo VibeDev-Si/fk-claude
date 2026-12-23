@@ -1,4 +1,5 @@
 import type { ClaudeProgram } from "./cli-install.js";
+import { PriceBook } from "./prices.js";
 import type { RelayAddress, RelayUpstream } from "./relay.js";
 /**
  * The compaction window FK Claude's own settings start with: the whole window of the models that
@@ -24,6 +25,8 @@ type CompactWindow = number | "auto";
 export declare function claudeRoot(profile: {
     readonly home?: string;
 } | undefined, env?: NodeJS.ProcessEnv): string;
+/** Whether FK Claude on this computer runs on the VibeDev account. */
+export declare const onVibedevAccount: () => boolean;
 /** The host whose config folder `dir` is, or undefined for a Claude Code of the person's own. What
  *  works from a config folder alone (a settings route, a short `claude` call) asks this. */
 export declare const vibedevHostAt: (dir: string | undefined) => VibedevHost | undefined;
@@ -34,6 +37,8 @@ export declare class VibedevHost {
     readonly configDir: string;
     /** FK Claude's own copy of Claude Code, whether or not it is installed yet. */
     readonly program: ClaudeProgram;
+    /** What the gateway charges, for the cost readout. */
+    readonly prices: PriceBook;
     private readonly root;
     private upstream;
     private opening;

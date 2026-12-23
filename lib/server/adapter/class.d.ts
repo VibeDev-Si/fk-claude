@@ -1166,6 +1166,14 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      *  "no records to hand out right now", which the tab treats as nothing to replace: the buffer
      *  is empty for a moment after a restart until the saved records load. */
     turnsReply(sessionId: string): TurnsReply;
+    /** Hand a session's turn records to every tab that has it open. */
+    private publishTurns;
+    /**
+     * The prices a session's turns are paid at, or undefined where VibeDev is not paid for them: on a
+     * Claude login of the person's own, and on an SSH box. Undefined as well until the gateway has
+     * told its prices for the first time, and the tabs then hear of it.
+     */
+    private pricesFor;
     /** The aside ring, the login card, the fallback note and the steer card for one session, each
      *  read from the mount that holds it: the ring, the login need and the fallback live on the
      *  session's owner, the waiting steers on whichever mount has its live process (the root when
@@ -1192,7 +1200,9 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
     /** Hand a finished turn or an open prompt to the phone notifier, which sends it after the box's
      *  delay unless the prompt with `requestId` was answered, or a prompt or steer went to the session,
      *  by then. Does nothing while phone notices or this event are off; the notifier reads the
-     *  switches itself. `detail` is read at send time and only when the person opted in to it. */
+     *  switches itself. Nor on the VibeDev account, whose own notices are to do this: Settings does
+     *  not offer it there, so nobody could turn it off. `detail` is read at send time and only when
+     *  the person opted in to it. */
     private notifyLater;
     /** The asides body for one session to its streams, read from the session's mount. A publish
      *  does not re-arm hold timers (`touch: false`); only the card's own read does. */

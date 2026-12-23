@@ -1,11 +1,15 @@
 /** Claude Code's permission mode in which nothing may change. */
 export declare const PLAN_MODE = "plan";
-/** What Claude reads when a call is refused in plan mode. Read by the model, so it stays English. */
-export declare const PLAN_REFUSAL = "plan mode: this tool can change files or start work; finish the plan and call ExitPlanMode first";
+/** What Claude reads when a call is refused in plan mode. Read by the model, so it stays English.
+ *  With dsh's tools in place of Claude Code's own there is no ExitPlanMode to call. */
+export declare const PLAN_REFUSAL: string;
 /**
  * Bridged tools that only read, so plan mode may run them. An allowlist on purpose: a tool dsh adds
  * later, a `mcp__<server>__<tool>` passthrough of another MCP server (whose effects the bridge cannot
  * know) and `run_code` (a program that can call any tool) are refused until someone reads what they do.
+ *
+ * `read`, `glob`, `grep` and `ls` are dsh's file readers. The bridge offers them where Claude Code's
+ * own are left out (engine mode), and planning needs them.
  *
  * Borderline calls, read in dsh's installed tool packages on 2026-11-10:
  * - `web_fetch`, `web_search`: network reads; Claude's own WebFetch also runs in plan mode.
@@ -39,3 +43,21 @@ export declare const PLAN_SAFE_TOOLS: ReadonlySet<string>;
  *  never passes one, since without a live process it falls back to the mode the session's next
  *  spawn gets (its stored override, else its access mode's). */
 export declare const planRefuses: (name: string, mode: string | undefined) => boolean;
+/** The tools that only read, as Claude Code's allow rules. With these no permission mode asks about
+ *  them, and plan and auto mode do not have a model look at each call first. */
+export declare const READING_RULES: ReadonlyArray<string>;
+/**
+ * What to answer Claude Code when it asks whether it may call `toolName`, or undefined when that is
+ * for the person to say.
+ *
+ * Claude Code asks about every call to an MCP server it has no rule for, reads included. Behind this
+ * one is dsh, which keeps its tools to the session's access mode: a command runs in the sandbox, and
+ * leaving it asks the person. Asked here as well, every single call was a click (2026-12-23). So
+ * under "Accept edits" dsh's tools run as they do for any other model, in "Ask" the person is asked
+ * about what is not a read, and in plan mode, where the bridge refuses such a call whatever the
+ * answer, nobody is asked.
+ *
+ * `reason` is what made Claude Code ask (`decision_reason_type`). A rule or a hook is the person's
+ * own wish, so the person is asked.
+ */
+export declare function bridgeAnswer(toolName: string, mode: string | undefined, reason: string | undefined): "allow" | "refuse" | undefined;

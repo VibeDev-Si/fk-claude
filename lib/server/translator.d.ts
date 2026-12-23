@@ -1,5 +1,5 @@
 import type { StreamChunk, ContentBlockType, LlmFailure } from "@deepseek-ai/dsh-llm";
-import type { ClaudeEvent, ClaudeStreamPartial, ClaudeContentBlock, DshCall, SettingsKey } from "./process.js";
+import type { ClaudeEvent, ClaudeStreamPartial, ClaudeContentBlock, DshCall, ModelUsage, SettingsKey } from "./process.js";
 import type { TurnRecord } from "./adapter/turn.js";
 import type { PluginLoadError } from "./plugins.js";
 /** Clamp a fenced body to its first `max` lines, with a count of what was elided. A tool-heavy turn
@@ -41,11 +41,13 @@ export declare function tokensText(tokens: number): string;
  *  within the week, `Sep 8, 1pm` beyond it, then the zone. Minutes only when they are not zero.
  *  No year: a plan window reopens within a week, so the nearest future date is the only reading. */
 export declare function resetClock(ms: number, zone?: string): string;
-/** How a turn ended, read off its result frame: whether the CLI flagged it an error, and the
- *  final reply text (masked when secret masking is on), undefined when the frame carried none. */
+/** How a turn ended, read off its result frame: whether the CLI flagged it an error, the final reply
+ *  text (masked when secret masking is on), undefined when the frame carried none, and what each
+ *  model used, absent when an older CLI does not say. */
 export interface TurnEnd {
     failed: boolean;
     reply: string | undefined;
+    usage?: Record<string, ModelUsage>;
 }
 /** The CLI's own spinner modes, from its stream reducer (2.1.280): what the working line's shimmer
  *  does depends on which one is current. The CLI's fifth, `tool-input` (a tool_use block streaming

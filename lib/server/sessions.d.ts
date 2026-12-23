@@ -115,10 +115,13 @@ declare const ISSUES_URL = "https://github.com/VibeDev-Si/fk-claude/issues/new";
 /** How many releases the Settings card lists; the rest is a link to the file on GitHub. The card's
  *  summary line in `src/client/index.tsx` says "five", so a change here changes that too. */
 declare const CHANGELOG_RELEASES = 5;
+/** Have these switches of `hintsPath` start on. Turned off, such a switch is stored as `false`; for
+ *  any other key `false` is where it starts, and is not stored. */
+export declare function startSwitchesOn(hintsPath: string, keys: ReadonlySet<string>): void;
 /** The box-wide booleans and non-negative numbers under `hints.json`: one-time hints and the
- *  settings switches. Only `true` and finite non-negative numbers are kept, so a missing or
- *  unreadable file reads as every switch at its default. */
-export declare function readHints(hintsPath: string): Promise<Record<string, boolean | number>>;
+ *  settings switches. Only `true`, finite non-negative numbers and a `false` that `startSwitchesOn`
+ *  gives a meaning are kept, so a missing or unreadable file reads as every switch at its default. */
+export declare const readHints: (hintsPath: string) => Promise<Record<string, boolean | number>>;
 /**
  * Apply one patch to the hints store, serialized against every other patch.
  *
@@ -129,7 +132,8 @@ export declare function readHints(hintsPath: string): Promise<Record<string, boo
  * `writeJson` so a crash mid-write cannot truncate the file either.
  *
  * `true` and finite non-negative numbers are kept; `false` and `null` drop the key, which is how a
- * switch returning to its default clears itself. Anything else is ignored, key names included.
+ * switch returning to its default clears itself, or are kept as `false` for a switch that starts on
+ * (`startSwitchesOn`). Anything else is ignored, key names included.
  */
 export declare function updateHints(hintsPath: string, patch: Record<string, unknown>): Promise<Record<string, boolean | number>>;
 /** A newer release on npm than the one running: the command that brings it in, or the dsh it needs

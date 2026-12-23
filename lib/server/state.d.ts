@@ -168,7 +168,7 @@ export declare function loadPermissionModes(dir: string): Promise<Map<string, st
 export declare function savePermissionMode(dir: string, sessionId: string, mode: string | null): Promise<void>;
 /** Load the per-session turn cost records from disk. Drops entries with missing or non-numeric fields; missing apiMs/turns default to 0 for backward compat. */
 export declare function loadTurnRecords(dir: string): Promise<Map<string, Array<TurnRecord>>>;
-/** Save a session's turn cost records (already capped at 50); serialized read-modify-write. */
+/** Save a session's turn cost records (already capped at `TURN_RING`); serialized read-modify-write. */
 export declare function saveTurnRecords(dir: string, sessionId: string, records: Array<TurnRecord>): Promise<void>;
 /** How long a session missing from dsh's list keeps its turn rows. A session made after the list
  *  was read writes its first row before the prune runs; this keeps that row. */
