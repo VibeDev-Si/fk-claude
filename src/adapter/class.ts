@@ -1087,7 +1087,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
       buffer: this.turnBuffer,
       ids: new Set(saved.keys()),
       ring: TURN_RING,
-      claudeIdOf: claudeSessionId,
+      claudeIdOf: this.claudeIdOf,
       save: (id) => saveTurnRecords(this.stateDir, id, this.turnBuffer.get(id) ?? []),
     });
 
@@ -2668,15 +2668,34 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     return out;
   }
 
-  /** On the VibeDev account, bring a session's Claude transcript over from `~/.claude`, where FK
-   *  Claude kept it before it had a folder of its own, or where a terminal wrote the session that
-   *  was opened here. A copy that fails is logged, and the session goes on from dsh's own log. */
-  private async importTranscripts(cwd: string, sessionId: string): Promise<void> {
-    for (const id of this.vibedev ? [sessionId, claudeSessionId(sessionId)] : []) {
-      await this.vibedev
-        ?.importTranscript(projectDirName(cwd), id)
-        .catch((cause: unknown) => this.log("warn", `transcript import: ${errorText(cause)}`));
+  /** The Claude id a dsh session has on this mount: on the VibeDev account one of FK Claude's own
+   *  (`SessionIds`). `transcriptIds` names the others its transcript can still be under. */
+  readonly claudeIdOf = (sessionId: string): string =>
+    this.vibedev?.ids.of(sessionId)[0] ?? claudeSessionId(sessionId);
+
+  /** The Claude id a dsh session runs under in `cwd`, on the SSH box `host` when one is named. A box
+   *  has a Claude Code and a device id of its own, so there, as without a VibeDev account, a session
+   *  opened from a Claude Code transcript carries the Claude id itself. */
+  private async claudeIdAt(cwd: string, sessionId: string, host?: string): Promise<string> {
+    if (this.vibedev !== undefined && host === undefined) {
+      await this.vibedev.ids
+        .settle()
+        .catch((cause: unknown) => this.log("warn", `session ids: ${errorText(cause)}`));
+
+      return this.claudeIdOf(sessionId);
     }
+
+    return (await claudeSessionExists(this.claudeHome, cwd, sessionId))
+      ? sessionId
+      : claudeSessionId(sessionId);
+  }
+
+  /** On the VibeDev account, put a session's Claude transcript under the id it has here. A copy that
+   *  fails is logged, and the session goes on from dsh's own log. */
+  private async importTranscripts(cwd: string, sessionId: string): Promise<void> {
+    await this.vibedev
+      ?.importTranscript(projectDirName(cwd), sessionId)
+      .catch((cause: unknown) => this.log("warn", `transcript import: ${errorText(cause)}`));
   }
 
   /** A dsh fork of a Claude session becomes a Claude fork: the parent's transcript is copied under
@@ -2702,11 +2721,9 @@ export class ClaudeCodeAdapter extends LlmAdapter {
 
     const parentCwd = this.sessionCwd(parentId) ?? cwd;
 
-    await this.importTranscripts(parentCwd, parentId);
+    const parentClaude = await this.claudeIdAt(parentCwd, parentId);
 
-    const parentClaude = (await claudeSessionExists(this.claudeHome, parentCwd, parentId))
-      ? parentId
-      : claudeSessionId(parentId);
+    await this.importTranscripts(parentCwd, parentId);
 
     let text;
 
@@ -2910,14 +2927,13 @@ export class ClaudeCodeAdapter extends LlmAdapter {
     }
 
     if (!options.purpose && this.config.resume && options.sessionId && !temporary) {
+      const id = await this.claudeIdAt(cwd, options.sessionId, targetHost);
+
       if (targetHost === undefined && !refused) {
         await this.importTranscripts(cwd, options.sessionId);
       }
 
-      // A dsh session opened from a Claude Code transcript carries the Claude id itself.
-      const own = await claudeSessionExists(this.claudeHome, cwd, options.sessionId);
-      const id = own ? options.sessionId : claudeSessionId(options.sessionId);
-      const onDisk = own || (await claudeSessionExists(this.claudeHome, cwd, id));
+      const onDisk = await claudeSessionExists(this.claudeHome, cwd, id);
       // A box's transcripts are on the box, so only the started mark says one is there.
       let known = onDisk || (targetHost !== undefined && (await loadStarted()).has(id));
 

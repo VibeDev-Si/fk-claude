@@ -50,7 +50,7 @@ A terminal `claude` on the same config dir opens one with `claude --resume <sess
 
 ## One session, two places
 
-This is about your own Claude Code. On the VibeDev account the transcripts are in FK Claude's own folder, where a terminal `claude` does not look, and the Terminal mirror below is not shown.
+This is about your own Claude Code. On the VibeDev account the transcripts are in FK Claude's own folder, where a terminal `claude` does not look, a conversation has another session id there than in your own Claude Code ([why](vibedev.md#its-own-claude-code)), and the Terminal mirror below is not shown.
 
 A dsh session and a terminal `claude --resume <session id>` share one transcript file. Carrying a session between the two needs nothing switched on. Claude Code writes that file itself, so the terminal opens with dsh's turns in it, and a session that has only ever run in a terminal is seeded into dsh from the same transcript.
 

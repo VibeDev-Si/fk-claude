@@ -63,13 +63,18 @@ export interface TranscriptWatch {
   again?: boolean;
 }
 
-/** Turns a dsh session id into a Claude Code–style session id so the transcript path computed from
- *  it matches the one the CLI actually wrote. */
-export function claudeSessionId(sessionId: string): string {
-  const h = createHash("sha256").update(`dsh-llm-claude:${sessionId}`).digest("hex");
+/** The UUID made from `text`, always the same one. */
+export function uuidOf(text: string): string {
+  const h = createHash("sha256").update(text).digest("hex");
   const variant = ((Number.parseInt(h.charAt(16), 16) & 0x3) | 0x8).toString(16);
 
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Turns a dsh session id into a Claude Code–style session id so the transcript path computed from
+ *  it matches the one the CLI actually wrote. */
+export function claudeSessionId(sessionId: string): string {
+  return uuidOf(`dsh-llm-claude:${sessionId}`);
 }
 
 /**

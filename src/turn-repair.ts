@@ -7,6 +7,7 @@ import { access, copyFile, readFile, readdir, writeFile } from "node:fs/promises
 import { join } from "node:path";
 import { costStatesOf } from "./process.js";
 import type { RunningTotals } from "./process.js";
+import { transcriptIds } from "./vibedev/session-ids.js";
 
 /** The part of a stored turn the repair reads and rewrites. */
 export interface StoredTurn {
@@ -190,7 +191,10 @@ export async function repairStoredTurns(host: RepairHost): Promise<RepairReport 
       continue;
     }
 
-    const path = transcripts.get(host.claudeIdOf(id)) ?? transcripts.get(id);
+    const path = transcriptIds(id, host.claudeIdOf)
+      .map((claudeId) => transcripts.get(claudeId))
+      .find((found) => found !== undefined);
+
     const text = path === undefined ? "" : await readFile(path, "utf8").catch(() => "");
     // Read again after the await and rewritten at once: a turn that ended meanwhile is in the list.
     const list = host.buffer.get(id);

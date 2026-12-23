@@ -31,6 +31,7 @@ import { sessionPrompts, turnPrompt } from "../recall-prompts.js";
 import type { TranscriptListItem } from "../transcript.js";
 import { moveAside, restoreBak } from "../session-repair.js";
 import { STATE_DIR, loadSessionRepairs, recordRepair, trace } from "../state.js";
+import { transcriptIds } from "../vibedev/session-ids.js";
 
 /** A transcript's user turns as history entries, each as `turnPrompt` reads it. */
 const turnsOf = (turns: ReadonlyArray<PromptTurn>): Array<HistoryEntry> => turns.map(turnPrompt);
@@ -302,7 +303,17 @@ export function transcriptsRoutes(c: RouteCtx): RouteHandler {
       }
 
       const dirs = transcriptDirs(cwd);
-      const folded = await firstTranscript(dirs, claudeIdOf(id));
+      let transcriptId = claudeIdOf(id);
+      let folded = await firstTranscript(dirs, transcriptId);
+
+      for (const other of transcriptIds(id, claudeIdOf)) {
+        if (folded !== undefined) {
+          break;
+        }
+
+        transcriptId = other;
+        folded = await firstTranscript(dirs, other);
+      }
 
       if (folded === undefined || folded.turns.length === 0) {
         return json(res, 409, { error: serverText("noTranscriptToReseed") });
@@ -321,7 +332,7 @@ export function transcriptsRoutes(c: RouteCtx): RouteHandler {
           claudeIdOf,
           workspaceRegistry(),
           heal,
-          claudeIdOf(id),
+          transcriptId,
           pickFor(cwd),
         );
       } catch (error) {
@@ -341,7 +352,7 @@ export function transcriptsRoutes(c: RouteCtx): RouteHandler {
 
       // The transcript id rides along: the tab's open helper posts that id to `/open` and
       // adopts the session under its dsh id, the way the Restore tab's rows do.
-      return json(res, 200, { ...opened, transcriptId: claudeIdOf(id) });
+      return json(res, 200, { ...opened, transcriptId });
     }
 
     // History: the typed prompts the composer's Ctrl+R searches, newest first, for one of three

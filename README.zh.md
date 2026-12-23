@@ -106,7 +106,7 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 
 | 插件 | 可运行于 dsh | 测试于 dsh | npm 标签 |
 | --- | --- | --- | --- |
-| 0.1.0 至 0.1.3 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0 至 0.1.4 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
 
 0.1.0 是用这个名字发布的第一个版本，基于 dsh-oh-my-claude 1.8.1，在 macOS 上测试过。更早的 dsh 可以用 [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility)，它为每个 dsh 版本都留有对应的发布，用的是你自己的 Claude 登录。
 

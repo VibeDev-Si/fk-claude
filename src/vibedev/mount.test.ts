@@ -11,6 +11,7 @@ import { ClaudeCodeAdapter } from "../adapter/class.js";
 import { Notifier } from "../adapter/notify.js";
 import type { TurnRecord } from "../adapter/turn.js";
 import { claudeSessionId, projectDirName } from "../adapter/transcript-watch.js";
+import { asSessionId } from "../dsh.js";
 import type { SubprocessRuntime } from "../dsh.js";
 import { serverText } from "../locale.js";
 import { hub } from "../events.js";
@@ -397,18 +398,54 @@ assert.equal(vibedevHostAt(adapter.claudeHome), host);
   assert.deepEqual(status.problem, { kind: "missing" });
 }
 
-// A conversation held before FK Claude had a folder of its own goes on: its transcript is brought
-// over under either of the two ids it can have.
-for (const id of ["7b1f7d0e-0000-4000-8000-000000000001", "a-dsh-session"]) {
-  const claudeId = id === "a-dsh-session" ? claudeSessionId(id) : id;
-  const project = projectDirName(cwd);
-  const theirs = join(CLAUDE_HOME, "projects", project, `${claudeId}.jsonl`);
+// A conversation held before FK Claude had a folder of its own goes on, whichever of its two ids it
+// has there: Claude Code resumes it, under an id that only FK Claude's device uses.
+{
+  mkdirSync(dirname(host.program.path), { recursive: true });
+  writeFileSync(host.program.path, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
 
-  mkdirSync(dirname(theirs), { recursive: true });
-  writeFileSync(theirs, "{}\n");
-  await adapter["importTranscripts"](cwd, id);
-  assert.ok(existsSync(join(host.configDir, "projects", project, `${claudeId}.jsonl`)));
-  assert.ok(existsSync(theirs), "theirs stays");
+  const project = projectDirName(cwd);
+
+  const started = async (sessionId: string) => {
+    const { args } = await adapter.prepare({
+      provider: "claude-code",
+      model: "claude-opus-5-6",
+      sessionId: asSessionId(sessionId),
+      messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
+    });
+
+    const at = args.findIndex((arg) => arg === "--resume" || arg === "--session-id");
+
+    return args.slice(at, at + 2);
+  };
+
+  for (const id of ["7b1f7d0e-0000-4000-8000-000000000001", "a-dsh-session"]) {
+    const old = id === "a-dsh-session" ? claudeSessionId(id) : id;
+    const theirs = join(CLAUDE_HOME, "projects", project, `${old}.jsonl`);
+
+    mkdirSync(dirname(theirs), { recursive: true });
+    writeFileSync(theirs, `${JSON.stringify({ sessionId: old })}\n`);
+
+    const now = adapter.claudeIdOf(id);
+
+    assert.notEqual(now, old);
+    assert.deepEqual(await started(id), ["--resume", now]);
+    assert.equal(
+      readFileSync(join(host.configDir, "projects", project, `${now}.jsonl`), "utf8"),
+      `${JSON.stringify({ sessionId: now })}\n`,
+    );
+    assert.ok(existsSync(theirs), "theirs stays");
+  }
+
+  // A new conversation starts under such an id too.
+  assert.deepEqual(await started("a-new-one"), ["--session-id", adapter.claudeIdOf("a-new-one")]);
+  assert.notEqual(adapter.claudeIdOf("a-new-one"), claudeSessionId("a-new-one"));
+
+  // The person's own Claude Code keeps the ids it always had.
+  const own = new ClaudeCodeAdapter(ctx, Config({ account: "claude" }), undefined);
+
+  assert.equal(own.claudeIdOf("a-new-one"), claudeSessionId("a-new-one"));
+  rmSync(host.program.path);
 }
 
 assert.deepEqual(outside, [], "nothing but the gateway was asked");

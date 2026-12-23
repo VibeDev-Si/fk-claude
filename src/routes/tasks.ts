@@ -7,6 +7,7 @@ import type { RouteCtx } from "../sessions.js";
 import { errorText } from "../process.js";
 import { asSessionId } from "../dsh.js";
 import { listSubagentRuns, readSubagentRun } from "../subagent-runs.js";
+import { transcriptIds } from "../vibedev/session-ids.js";
 import {
   dshGoalsFrom,
   durableTasksPath,
@@ -113,7 +114,7 @@ export function tasksRoutes(c: RouteCtx): RouteHandler {
       try {
         const { box, cwd: at } = await targetOf(url, cwd);
         const dir = await projectDirAt(box, at);
-        const ids = [claudeIdOf(sid), sid];
+        const ids = transcriptIds(sid, claudeIdOf);
         const agent = url.searchParams.get("agent");
 
         if (agent === null) {

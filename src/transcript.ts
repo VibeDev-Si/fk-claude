@@ -1884,3 +1884,9 @@ export function forkTranscriptText(
 
   return `${lines.slice(0, end).join("\n").replaceAll(fromId, toId)}\n`;
 }
+
+/** A Claude Code transcript under another session id: the rows of session `fromId` say `toId`. What
+ *  was said stays to the letter, a path with the old id in it included: inside a string the quotes
+ *  are escaped, so only the field itself reads like this. */
+export const transcriptUnderId = (text: string, fromId: string, toId: string): string =>
+  text.replaceAll(`"sessionId":"${fromId}"`, `"sessionId":"${toId}"`);

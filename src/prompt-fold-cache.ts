@@ -19,6 +19,7 @@ import { isEnoent, readAt } from "./remote-fs.js";
 import type { FsBox } from "./remote-fs.js";
 import { foldTranscript } from "./transcript.js";
 import type { FoldedTurn } from "./transcript.js";
+import { transcriptIds } from "./vibedev/session-ids.js";
 
 /** The part of a folded turn prompt history and recall read: its prompt, its time, whether a
  *  person sent it mid-turn, and the ids of its tool calls (how a log is matched against it). A
@@ -229,7 +230,7 @@ export async function sessionPromptTurns(
   sessionId: string,
   claudeIdOf: (id: string) => string,
 ): Promise<Array<PromptTurn> | undefined> {
-  for (const id of [claudeIdOf(sessionId), sessionId]) {
+  for (const id of transcriptIds(sessionId, claudeIdOf)) {
     const turns = await transcriptPromptTurns(box, join(dir, `${id}.jsonl`));
 
     if (turns !== undefined) {

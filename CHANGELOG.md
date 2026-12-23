@@ -6,6 +6,14 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-24
+
+dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.
+
+### Fixed
+
+- A conversation begun in your own Claude Code, or with dsh-oh-my-claude, goes on in FK Claude under a session id of its own. It kept the old id, while FK Claude's folder has a device id of its own, so an upstream of the gateway saw one session on two devices and could refuse that conversation and everything else this computer sent (403 `fixed_session_device_flip`). Every conversation on the VibeDev account now has an id only FK Claude uses, and another one should the device id change. One that was already carried over changes with its next message and keeps its history.
+
 ## [0.1.3] - 2026-12-23
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.

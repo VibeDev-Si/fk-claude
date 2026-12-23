@@ -94,7 +94,7 @@ import { NO_PROCESS_FOR_ASIDE, selectionContext } from "./adapter/asides.js";
 // The entry keeps its export list while the split runs.
 export { asideAnswerText, selectionContext } from "./adapter/asides.js";
 
-import { claudeSessionId, projectDirName } from "./adapter/transcript-watch.js";
+import { projectDirName } from "./adapter/transcript-watch.js";
 
 // The entry keeps its export list while the split runs.
 export { claudeSessionId, projectDirName } from "./adapter/transcript-watch.js";
@@ -528,7 +528,7 @@ export function apply(ctx: PluginContext, config: Schemastery.TypeT<typeof Confi
         transcriptHomes.map((home) => join(home, "projects", projectDirName(cwd))),
       projectsDir: transcriptHomes.map((home) => join(home, "projects")),
       startedIds: loadStarted,
-      claudeIdOf: claudeSessionId,
+      claudeIdOf: adapter.claudeIdOf,
       settingsPath: join(claudeHome, "settings.json"),
       configDir: claudeHome,
       boxesPath: join(STATE_DIR, "boxes.json"),

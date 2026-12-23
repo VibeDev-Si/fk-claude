@@ -119,6 +119,7 @@ import type { CustomModel } from "./adapter/config.js";
 import type { Route } from "./adapter/routing.js";
 import { saveCustomModels } from "./adapter/custom-models.js";
 import { projectDirName } from "./adapter/transcript-watch.js";
+import { transcriptIds } from "./vibedev/session-ids.js";
 import type {
   LoginNeed,
   PermissionModeInfo,
@@ -1952,8 +1953,9 @@ export function dshSessionsFor(
       entry.subagent = true;
     }
 
-    map.set(id, entry);
-    map.set(claudeIdOf(id), entry);
+    for (const each of transcriptIds(id, claudeIdOf)) {
+      map.set(each, entry);
+    }
   }
 
   return map;
@@ -2944,7 +2946,7 @@ async function sessionTranscript(
   sessionId: string,
   claudeIdOf: (id: string) => string,
 ): Promise<FoldedTranscript | undefined> {
-  for (const id of [claudeIdOf(sessionId), sessionId]) {
+  for (const id of transcriptIds(sessionId, claudeIdOf)) {
     const folded = await readTranscript(box, join(dir, `${id}.jsonl`));
 
     if (folded !== undefined) {

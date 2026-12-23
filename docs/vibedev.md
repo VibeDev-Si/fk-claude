@@ -16,7 +16,7 @@ Everything is in one folder, `~/.vibedev-app/claude-code` in VibeDev (`claude-co
 
 A Claude Code you installed yourself is neither used nor changed: not the program, not its login, not `~/.claude`, not the `ANTHROPIC_*` and `CLAUDE_*` variables of your shell. So your own global memory, skills, MCP servers and settings are not in FK Claude either; add what you want there from the panel.
 
-The one thing FK Claude reads in `~/.claude` is its conversations. The Restore tab lists them beside its own, and going on with one here copies it into FK Claude's folder first, so yours stays as it was.
+The one thing FK Claude reads in `~/.claude` is its conversations. The Restore tab lists them beside its own, and going on with one here copies it into FK Claude's folder first, so yours stays as it was. The copy goes on under a session id of its own. FK Claude's folder has its own device id, which Claude Code sends with every request, and an upstream that sees one session on two devices can refuse both. What the ids are made from is kept in `config/fk-claude-sessions.json`; should the device id ever change, every conversation gets another id with its next message.
 
 What a project folder brings (`CLAUDE.md`, `.claude/`, `.mcp.json`) is read as usual, but no settings file can name another address or login.
 
