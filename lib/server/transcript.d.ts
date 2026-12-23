@@ -284,4 +284,8 @@ export interface ForkPoint {
  * prompt row; keep <= 0 keeps everything.
  */
 export declare function forkTranscriptText(text: string, fromId: string, toId: string, at: number | ForkPoint): string;
+/** A Claude Code transcript under another session id: the rows of session `fromId` say `toId`. What
+ *  was said stays to the letter, a path with the old id in it included: inside a string the quotes
+ *  are escaped, so only the field itself reads like this. */
+export declare const transcriptUnderId: (text: string, fromId: string, toId: string) => string;
 export {};

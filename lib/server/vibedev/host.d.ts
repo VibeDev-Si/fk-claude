@@ -1,6 +1,7 @@
 import type { ClaudeProgram } from "./cli-install.js";
 import { PriceBook } from "./prices.js";
 import type { RelayAddress, RelayUpstream } from "./relay.js";
+import type { SessionIds } from "./session-ids.js";
 /**
  * The compaction window FK Claude's own settings start with: the whole window of the models that
  * have a million tokens. Claude Code compacts those at 400,000 when nothing says otherwise. A model
@@ -39,6 +40,8 @@ export declare class VibedevHost {
     readonly program: ClaudeProgram;
     /** What the gateway charges, for the cost readout. */
     readonly prices: PriceBook;
+    /** The session ids its conversations go by. */
+    readonly ids: SessionIds;
     private readonly root;
     private upstream;
     private opening;
@@ -74,10 +77,13 @@ export declare class VibedevHost {
     /** What keeps the person's own Claude Code out of a process, and the process on this folder. */
     private isolation;
     /**
-     * Bring over a conversation FK Claude held before it had a folder of its own, when its transcript
-     * sat among the person's own sessions in `from`. Copied, so theirs stay as they were. `project` is
-     * the workspace's folder name there. A conversation already here, or in neither place, is left.
+     * Put the transcript of a dsh session's conversation under the id it goes by here (`SessionIds`),
+     * from wherever it was: in this folder under an earlier id, or in `from` among the person's own
+     * sessions, when it was begun in their Claude Code or with dsh-oh-my-claude. Theirs is copied and
+     * stays as it was; one in this folder is set aside under another name. `project` is the
+     * workspace's folder name. A conversation that already has its transcript, or none anywhere, is
+     * left.
      */
-    importTranscript(project: string, id: string, from?: string): Promise<void>;
+    importTranscript(project: string, sessionId: string, from?: string): Promise<void>;
 }
 export {};

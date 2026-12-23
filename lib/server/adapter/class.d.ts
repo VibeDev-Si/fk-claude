@@ -578,9 +578,15 @@ export declare class ClaudeCodeAdapter extends LlmAdapter {
      *  to be on that box, so it is copied there, and an image that would not copy gets no note (it
      *  still rides inline) rather than one naming a path that box's claude cannot read. */
     loadImages(refs: Array<ImageAttachmentRef>, signal: AbortSignal | undefined, host?: string, capMs?: number): Promise<Array<LoadedImage>>;
-    /** On the VibeDev account, bring a session's Claude transcript over from `~/.claude`, where FK
-     *  Claude kept it before it had a folder of its own, or where a terminal wrote the session that
-     *  was opened here. A copy that fails is logged, and the session goes on from dsh's own log. */
+    /** The Claude id a dsh session has on this mount: on the VibeDev account one of FK Claude's own
+     *  (`SessionIds`). `transcriptIds` names the others its transcript can still be under. */
+    readonly claudeIdOf: (sessionId: string) => string;
+    /** The Claude id a dsh session runs under in `cwd`, on the SSH box `host` when one is named. A box
+     *  has a Claude Code and a device id of its own, so there, as without a VibeDev account, a session
+     *  opened from a Claude Code transcript carries the Claude id itself. */
+    private claudeIdAt;
+    /** On the VibeDev account, put a session's Claude transcript under the id it has here. A copy that
+     *  fails is logged, and the session goes on from dsh's own log. */
     private importTranscripts;
     /** A dsh fork of a Claude session becomes a Claude fork: the parent's transcript is copied under
      *  the new id, cut at the forked turn. True when a copy was made. */

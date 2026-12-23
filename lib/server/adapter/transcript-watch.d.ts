@@ -40,6 +40,8 @@ export interface TranscriptWatch {
     scanning?: boolean;
     again?: boolean;
 }
+/** The UUID made from `text`, always the same one. */
+export declare function uuidOf(text: string): string;
 /** Turns a dsh session id into a Claude Code–style session id so the transcript path computed from
  *  it matches the one the CLI actually wrote. */
 export declare function claudeSessionId(sessionId: string): string;
