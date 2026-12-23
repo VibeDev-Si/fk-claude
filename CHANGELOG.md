@@ -6,6 +6,14 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-23
+
+dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.
+
+### Fixed
+
+- Side calls work on Windows 10: a session title, a compaction and dsh's own short requests, such as Timeline's summary. They failed with `spawn … claude.exe ENOENT`, because the plugin ran them in a folder called `aux`, a name Windows keeps for a device. The folder is `side-calls` now, and the empty `aux` that Explorer cannot remove is taken away. Newer releases of Windows were not affected.
+
 ## [0.1.2] - 2026-12-23
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.

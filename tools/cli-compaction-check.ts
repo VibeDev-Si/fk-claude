@@ -1416,8 +1416,8 @@ async function runScenario(s: Scenario) {
     // Claude writes its transcript as it exits, which would bring the project directory back.
     await waitFor(() => !pids.some(alive), 10_000);
 
-    // The one-shot summarizer runs from the plugin's scratch directory, `aux` under its state dir.
-    for (const dir of [realCwd, join(realpathSync(state), "aux")]) {
+    // The one-shot summarizer runs from the plugin's scratch directory, `side-calls` under its state dir.
+    for (const dir of [realCwd, join(realpathSync(state), "side-calls")]) {
       rmSync(join(homedir(), ".claude", "projects", projectDirName(dir)), {
         recursive: true,
         force: true,

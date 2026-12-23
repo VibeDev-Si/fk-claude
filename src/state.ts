@@ -1,10 +1,19 @@
 // Files this plugin keeps on disk, and the one Claude Code file it reads: session ids it started,
-// sessions with a turn in flight, the resume trace, the aux scratch dir, and the stored OAuth
+// sessions with a turn in flight, the resume trace, the side calls' folder, and the stored OAuth
 // token for the Models API (on macOS, from the Keychain when the file has none). This is an I/O
 // boundary: JSON from disk is decoded here and typed values leave.
 import { isRec } from "./decode.js";
 import { execFile } from "node:child_process";
-import { appendFile, copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import {
+  appendFile,
+  copyFile,
+  mkdir,
+  readFile,
+  rename,
+  rmdir,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -471,12 +480,26 @@ export function saveLimitWait(dir: string, sessionId: string, resetAt: number | 
   return run;
 }
 
-const AUX_DIR = join(STATE_DIR, "aux");
+/** Where side calls run. It was called `aux`, a name Windows keeps for a device, as it does CON, NUL
+ *  and COM1: Windows 10 starts no program in a folder of that name, so every side call failed there
+ *  with `spawn … ENOENT` (22H2, 2026-12-23). */
+const SIDE_CALLS_DIR = join(STATE_DIR, "side-calls");
 let auxReady: Promise<string> | undefined;
 
+/** Make the side calls' folder. On Windows the empty `aux` of an earlier version goes, because
+ *  Explorer cannot remove it; elsewhere an older plugin in another dsh may still be using it. */
+async function makeSideCallsDir(): Promise<string> {
+  await mkdir(SIDE_CALLS_DIR, { recursive: true });
+
+  if (process.platform === "win32") {
+    await rmdir(join(STATE_DIR, "aux")).catch(() => {});
+  }
+
+  return SIDE_CALLS_DIR;
+}
+
 /** Scratch cwd for title and compaction one-shots, so their transcripts stay out of workspaces. */
-export const auxCwd = (): Promise<string> =>
-  (auxReady ??= mkdir(AUX_DIR, { recursive: true }).then(() => AUX_DIR));
+export const auxCwd = (): Promise<string> => (auxReady ??= makeSideCallsDir());
 
 const startedQueue = serialQueue();
 
