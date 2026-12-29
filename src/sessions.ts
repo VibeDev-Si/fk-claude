@@ -101,7 +101,7 @@ import type { SteerAttachment } from "./process.js";
 import { currentLogVersion, loadSessionCatalog } from "./rows-probe.js";
 import { serverText } from "./locale.js";
 import { knownRefusal } from "./session-repair.js";
-import { healLog, probeLoad, rawLogPath, sweepRefusedLogs } from "./session-heal.js";
+import { healLog, probeLoad, rawLogPath } from "./session-heal.js";
 import { pruneDeletedSessions } from "./state-prune.js";
 import type { HealHost, RepairsSummary } from "./session-heal.js";
 import type { ToolMode, ToolModeInfo } from "./rows-probe.js";
@@ -167,17 +167,13 @@ import type { CliStatus } from "./vibedev/cli-install.js";
 
 const ROUTE_PREFIX = "/dsh-oh-my-claude";
 
-/** This plugin's own key on globalThis, so a hot reload does not start a second heal sweep. */
-const HEAL_SWEEP = Symbol.for("dsh-oh-my-claude.healSweep");
-
-/** After the adapter's resume delay (10 s), so the boot's wakes run first and take the wake
- *  path's heal for the one session the sweep cannot reach. */
-const HEAL_SWEEP_DELAY_MS = 15_000;
+/** Keep cost cleanup once per process. It only needs the Session headers. */
+const COST_PRUNE = Symbol.for("dsh-oh-my-claude.costPrune");
 
 /** This plugin's own key on globalThis, so a second registration does not warm the lists again. */
 const LIST_WARM = Symbol.for("dsh-oh-my-claude.listWarm");
 
-/** After the heal sweep has started, so a boot's wakes and the sweep go first. */
+/** Let pending wakes run before warming the lists. */
 const LIST_WARM_DELAY_MS = 20_000;
 
 /** How long after `session/created` the kept session list is dropped a second time. */
@@ -3509,20 +3505,17 @@ export function registerSessionRoutes(
     };
 
     onHeal?.(heal);
-    // One sweep per process, after the resume delay, so a boot is not slowed by it and a hot
-    // reload does not start a second. Heals the logs dsh refuses for the reasons the plugin
-    // knows; anything else is recorded and shown, never touched.
-    // The symbol is this plugin's own key on globalThis, typed here once
-    const sweepFlag: typeof globalThis & { [HEAL_SWEEP]?: true } = globalThis;
+    // Never open a stored log to discover repairs at startup. Only Restore and a
+    // targeted wake know which Claude session the user actually needs.
+    const pruning: typeof globalThis & { [COST_PRUNE]?: true } = globalThis;
 
-    if (!sweepFlag[HEAL_SWEEP]) {
-      sweepFlag[HEAL_SWEEP] = true;
+    if (!pruning[COST_PRUNE]) {
+      pruning[COST_PRUNE] = true;
       setTimeout(() => {
-        void sweepRefusedLogs(heal)
-          .catch((cause: unknown) => log("warn", `heal sweep: ${errorText(cause)}`))
-          // Same once-per-process walk: drop the cost rows of sessions dsh has deleted.
-          .then(() => pruneDeletedSessions(heal));
-      }, HEAL_SWEEP_DELAY_MS).unref?.();
+        void pruneDeletedSessions(heal).catch((cause: unknown) =>
+          log("warn", `cost cleanup: ${errorText(cause)}`),
+        );
+      }, 15_000).unref?.();
     }
 
     // A session dsh makes or loads may own a transcript the kept session list does not know. It

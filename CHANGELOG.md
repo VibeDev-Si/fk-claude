@@ -6,6 +6,10 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+### Fixed
+
+- Startup reads headers for cost cleanup and leaves session bodies untouched. Restore and restart wakes can still repair individual refused Claude logs up to 16 MiB on disk and after decoding. The limit applies only to automatic repairs. Larger logs remain untouched.
+
 ## [0.1.5] - 2026-12-24
 
 dsh: runs on 0.3.0-alpha.1 through 0.4.0-alpha.1; built and tested on 0.3.0-rc.4 and 0.4.0-alpha.1.
