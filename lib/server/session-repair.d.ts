@@ -97,7 +97,7 @@ export declare function knownRefusal(message: string): boolean;
  *  Node 22's `zstdDecompressSync` stops at the first frame (measured 2026-09-23 on the node that
  *  runs dsh-web; bun decodes the whole stream), and a real log is many frames, one per flush, so
  *  the frames are cut at their magic bytes and decoded one by one, the way dsh reads the log. */
-export declare function readLog(file: string): {
+export declare function readLog(file: string, maxBytes?: number): {
     header: Header;
     rows: Array<Row>;
 };

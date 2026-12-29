@@ -7,7 +7,7 @@ export interface HealHeader {
 }
 /** What the heal needs from dsh: the persistence service with the two calls the plugin's mirror
  *  type lacks today, and the catalog loader. `locate` is optional because dsh 0.1.5 and 0.1.6
- *  are not known to have it; without it the sweep has no path and skips, while the on-open and
+ *  are not known to have it; without it the on-open and
  *  wake paths still work from the error text. */
 export interface HealHost {
     persistence: {
@@ -56,17 +56,6 @@ export declare function rawLogPath(message: string): string | undefined;
  *  verdict under the session id and returns it. Never throws for a refusal; a file that cannot
  *  be read at all is recorded as `unknown` with the read error as its reason. */
 export declare function healLog(host: HealHost, id: string, path: string, reason: string): Promise<SessionRepairRecord>;
-/** Walk every stored current-version log once, skipping the ones whose stat matches their
- *  record, probing the rest through dsh and healing the known refusals. Runs to completion on
- *  its own; a throw on one log is recorded as `unknown` for that log and the walk goes on. Yields
- *  to the event loop between logs so a first sweep does not stall requests. A log whose located
- *  path does not exist is an older generation dsh migrates itself on its next write-open, and is
- *  skipped with no record. */
-export declare function sweepRefusedLogs(host: HealHost): Promise<{
-    healed: number;
-    unknown: number;
-    rolledBack: number;
-}>;
 /** What the panel's notice counts: verdicts newer than the dismissal, and the newest one's time.
  *  `reseeded` counts as healed: the session opens again, with the old log kept as .bak. */
 export interface RepairsSummary {

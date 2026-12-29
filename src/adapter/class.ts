@@ -8762,9 +8762,7 @@ export class ClaudeCodeAdapter extends LlmAdapter {
         agent = resolvedAgent(await this.sessionController.resolveAgent(sessionId));
         how = "resumed";
       } catch (error) {
-        // dsh refused the stored log. The one session the boot sweep cannot reach is exactly this
-        // one (takeInterrupted consumes its id at 10 s, the sweep runs at 15 s), so a refusal the
-        // plugin mends is healed here and the resume tried once more.
+        // A refused wake may repair this one log, then retry the resume once.
         const text = errorText(error);
         const path = rawLogPath(text);
 

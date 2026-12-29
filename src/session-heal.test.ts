@@ -7,13 +7,7 @@ import { join } from "node:path";
 import { STATE_DIR, loadSessionRepairs } from "./state.js";
 import { frame, readLog } from "./session-repair.js";
 import type { Catalog, Row } from "./session-repair.js";
-import {
-  healLog,
-  probeLoad,
-  rawLogPath,
-  repairsSummary,
-  sweepRefusedLogs,
-} from "./session-heal.js";
+import { healLog, probeLoad, rawLogPath, repairsSummary } from "./session-heal.js";
 import type { HealHost } from "./session-heal.js";
 import { writeFileSync } from "node:fs";
 
@@ -128,7 +122,8 @@ function hostFor(opts: { alwaysRefuse?: boolean } = {}) {
   const host: HealHost = {
     persistence: {
       list: async () => logs.map((id) => ({ header: { id, cwd: "/w" } })),
-      open: async (id) => {
+      open: async (id, ...args) => {
+        assert.deepEqual(args, ["read"]);
         opens.push(id);
         const file = join(dir, `${id}.zstd`);
 
@@ -240,15 +235,11 @@ function hostFor(opts: { alwaysRefuse?: boolean } = {}) {
     "V3 catalog migration requires explicit historical child facts",
   );
 
-  // The repair closes the open call regardless of the reason text, so this is a heal; the
-  // unknown case is a log with nothing to repair:
-  assert.equal(record.verdict, "healed");
-  const again = await healLog(host, "s1", file, "some new refusal dsh grew");
-  assert.equal(again.verdict, "unknown");
-  assert.match(again.reason ?? "", /nothing to repair/);
-  assert.notDeepEqual(before, readFileSync(file), "the first heal rewrote it");
-  const after = readFileSync(file);
-  assert.deepEqual(after, readFileSync(file), "the unknown verdict wrote nothing");
+  assert.equal(record.verdict, "unknown");
+  assert.deepEqual(readFileSync(file), before);
+  const mismatch = await healLog(host, "other", file, "step/end leaves unresolved tool call");
+  assert.equal(mismatch.verdict, "unknown");
+  assert.deepEqual(readFileSync(file), before);
 }
 
 // The second proof fails: the .bak goes back and the record says rolled back.
@@ -273,37 +264,41 @@ assert.equal(
 
 assert.equal(rawLogPath("no path here"), undefined);
 
-// The sweep: a refused log is healed, a log whose stat matches its record is not opened again,
-// and a listed session whose located file does not exist gets no record.
+// A concurrent edit while the format catalog loads wins over a proposed repair.
 {
-  // A fresh id: the blocks above left s1 a record whose stat can match a rewrite made in the
-  // same millisecond, which is exactly the skip the second sweep below asserts.
-  const { host, opens, logs } = hostFor();
-  logs.push("s3", "gone");
-  writeFixture(join(dir, "s3.zstd"), stoppedRows());
-  const first = await sweepRefusedLogs(host);
-  assert.deepEqual(first, { healed: 1, unknown: 0, rolledBack: 0 });
-  const file = await loadSessionRepairs(dir);
-  assert.equal(file.logs.s3?.verdict, "healed");
-  assert.equal("gone" in file.logs, false, "an older generation gets no record");
-  assert.ok(file.lastSweepAt > 0);
-  const openedBefore = opens.length;
-  const second = await sweepRefusedLogs(host);
-  assert.deepEqual(second, { healed: 0, unknown: 0, rolledBack: 0 });
-  assert.equal(opens.length, openedBefore, "an unchanged log is not opened again");
-  // A log still refused is probed again on the next sweep whatever its stat says: a later
-  // plugin may mend what this one could not.
-  const { saveSessionRepairs } = await import("./state.js");
-  const stuck = await loadSessionRepairs(dir);
-  stuck.logs.s3 = { ...stuck.logs.s3!, verdict: "rolled-back", reason: "still refused" };
-  await saveSessionRepairs(dir, stuck);
-  const openedBeforeRetry = opens.length;
-  await sweepRefusedLogs(host);
-  assert.equal(opens.length, openedBeforeRetry + 1, "a rolled-back log is probed again");
-  assert.equal((await loadSessionRepairs(dir)).logs.s3?.verdict, "fine", "and it loads now");
-  const summary = repairsSummary(file, 0);
-  assert.equal(summary.healed, 1);
-  assert.equal(repairsSummary(file, Date.now() + 1).healed, 0, "seen entries do not count");
+  const { host } = hostFor();
+  const file = join(dir, "s1.zstd");
+  writeFixture(file, stoppedRows());
+  const replacement = [...stoppedRows(), ev(8, "x", { callId: "new" })];
+  let edited: Buffer | undefined;
+
+  host.catalog = async () => {
+    writeFixture(file, replacement);
+    edited = readFileSync(file);
+
+    return catalog;
+  };
+
+  const result = await healLog(host, "s1", file, "step/end leaves unresolved tool call");
+  assert.equal(result.verdict, "unknown");
+  assert.deepEqual(readFileSync(file), edited);
+}
+
+// One decoded budget spans all frames, including the header. Refusal never publishes a partial repair.
+{
+  const { host, opens } = hostFor();
+  const file = join(dir, "s1.zstd");
+  const header = JSON.stringify({ type: "session", id: "s1", version: 4 }) + "\n";
+  const part = frame(JSON.stringify({ type: "x", value: "z".repeat(1024 * 1024) }) + "\n");
+  const before = Buffer.concat([frame(header), ...Array<Buffer>(17).fill(part)]);
+  writeFileSync(file, before);
+  const result = await healLog(host, "s1", file, "headless");
+  assert.equal(result.verdict, "unknown");
+  assert.equal(result.bak, undefined);
+  assert.deepEqual(opens, []);
+  assert.deepEqual(readFileSync(file), before);
+  assert.ok(repairsSummary(await loadSessionRepairs(dir), 0).unknown > 0);
+  assert.equal(repairsSummary(await loadSessionRepairs(dir), Date.now() + 1).unknown, 0);
 }
 
 console.log("session-heal: ok");

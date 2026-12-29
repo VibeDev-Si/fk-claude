@@ -1,7 +1,4 @@
-// The plugin heals a session log dsh refuses, on its own: the repair core in session-repair.ts
-// run from three places (the sweep at start, the open route, a wake that finds the session
-// refused), each proving the result through dsh's own load before and after it writes.
-import { setImmediate as yieldNow } from "node:timers/promises";
+// Restore and restart wakes repair only the requested session.
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { errorText } from "./process.js";
@@ -15,7 +12,7 @@ import {
   writeLog,
 } from "./session-repair.js";
 import type { Catalog } from "./session-repair.js";
-import { loadSessionRepairs, recordRepair, saveSessionRepairs, trace } from "./state.js";
+import { recordRepair, trace } from "./state.js";
 import type { SessionRepairRecord, SessionRepairsFile } from "./state.js";
 
 /** A session log header as `list()` hands it: the id and cwd `locate` needs. */
@@ -26,7 +23,7 @@ export interface HealHeader {
 
 /** What the heal needs from dsh: the persistence service with the two calls the plugin's mirror
  *  type lacks today, and the catalog loader. `locate` is optional because dsh 0.1.5 and 0.1.6
- *  are not known to have it; without it the sweep has no path and skips, while the on-open and
+ *  are not known to have it; without it the on-open and
  *  wake paths still work from the error text. */
 export interface HealHost {
   persistence: {
@@ -66,6 +63,7 @@ export async function probeLoad(host: HealHost, id: string): Promise<string | un
   let handle: Awaited<ReturnType<HealHost["persistence"]["open"]>>;
 
   try {
+    // Restore must still accept a healthy log larger than the automatic repair budget.
     handle = await host.persistence.open(id, "read");
   } catch (error) {
     if (error instanceof Error && error.name === "SessionPersistenceNotFoundError") {
@@ -141,21 +139,31 @@ export async function healLog(
       at: Date.now(),
     });
 
-  let log: ReturnType<typeof readLog>;
-
-  try {
-    log = readLog(path);
-  } catch (error) {
-    return unknown(`read failed: ${errorText(error)}`);
+  if (!knownRefusal(reason)) {
+    return unknown("unrecognized refusal");
   }
 
+  const before = await statPair(path);
   const catalog = await host.catalog();
 
   if (catalog === undefined) {
     return unknown("no session-format catalog");
   }
 
-  const fixed = repair(structuredClone(log.rows), log.header.version);
+  let log: ReturnType<typeof readLog>;
+
+  try {
+    log = readLog(path, 16 * 1024 * 1024);
+  } catch (error) {
+    return unknown(`read failed: ${errorText(error)}`);
+  }
+
+  if (log.header.id !== id || log.header.type !== "session") {
+    return unknown("session identity mismatch");
+  }
+
+  // readLog owns these rows. Only the catalog validator needs a separate copy.
+  const fixed = repair(log.rows, log.header.version);
   const refused = migrate(catalog, log.header, structuredClone(fixed.rows));
 
   if (refused !== undefined) {
@@ -164,6 +172,12 @@ export async function healLog(
 
   if (!fixed.addedHead && fixed.droppedCalls === 0 && fixed.closedCalls === 0) {
     return unknown(`nothing to repair for: ${reason.slice(0, 200)}`);
+  }
+
+  const current = await statPair(path);
+
+  if (current.mtimeMs !== before.mtimeMs || current.size !== before.size) {
+    return unknown("session changed during repair");
   }
 
   const bak = writeLog(path, log.header, fixed.rows);
@@ -190,131 +204,6 @@ export async function healLog(
     bak,
     at: Date.now(),
   });
-}
-
-/** Walk every stored current-version log once, skipping the ones whose stat matches their
- *  record, probing the rest through dsh and healing the known refusals. Runs to completion on
- *  its own; a throw on one log is recorded as `unknown` for that log and the walk goes on. Yields
- *  to the event loop between logs so a first sweep does not stall requests. A log whose located
- *  path does not exist is an older generation dsh migrates itself on its next write-open, and is
- *  skipped with no record. */
-export async function sweepRefusedLogs(
-  host: HealHost,
-): Promise<{ healed: number; unknown: number; rolledBack: number }> {
-  const zeros = { healed: 0, unknown: 0, rolledBack: 0 };
-  const catalog = await host.catalog();
-
-  if (catalog?.currentVersion === undefined) {
-    host.log("warn", "sweep skipped: no session-format catalog");
-
-    return zeros;
-  }
-
-  const locate = host.persistence.locate?.bind(host.persistence);
-
-  if (locate === undefined) {
-    host.log("info", "sweep skipped: this dsh does not locate a session's log");
-
-    return zeros;
-  }
-
-  const file = await loadSessionRepairs(host.stateDir);
-  const seen = new Set<string>();
-
-  let fine = 0,
-    healed = 0,
-    unknown = 0,
-    rolledBack = 0,
-    unchanged = 0,
-    older = 0;
-
-  for (const item of await host.persistence.list()) {
-    const header = headerOf(item);
-    const path = locate({ id: header.id, cwd: header.cwd }).path;
-    const pair = await statPair(path);
-
-    if (pair.size === 0 && pair.mtimeMs === 0) {
-      older++;
-      continue;
-    }
-
-    seen.add(header.id);
-    const prior = file.logs[header.id];
-    // A log that loaded, or was healed, is not probed again until it changes. One still refused
-    // (`unknown`, `rolled-back`) is probed on every sweep: a later plugin may mend what this one
-    // could not, and the file's stat says nothing about that. Those are few, and a probe is one
-    // read-open.
-    const settled = prior?.verdict === "fine" || prior?.verdict === "healed";
-
-    if (prior && settled && prior.mtimeMs === pair.mtimeMs && prior.size === pair.size) {
-      unchanged++;
-      continue;
-    }
-
-    try {
-      const verdict = await probeLoad(host, header.id);
-
-      if (verdict === undefined) {
-        fine++;
-        await recordRepair(host.stateDir, header.id, {
-          path,
-          ...pair,
-          verdict: "fine",
-          at: Date.now(),
-        });
-      } else if (knownRefusal(verdict)) {
-        const record = await healLog(host, header.id, path, verdict);
-
-        if (record.verdict === "healed") {
-          healed++;
-        } else if (record.verdict === "rolled-back") {
-          rolledBack++;
-        } else {
-          unknown++;
-        }
-      } else {
-        unknown++;
-        await recordRepair(host.stateDir, header.id, {
-          path,
-          ...pair,
-          verdict: "unknown",
-          reason: verdict.slice(0, 300),
-          at: Date.now(),
-        });
-      }
-    } catch (error) {
-      unknown++;
-      await recordRepair(host.stateDir, header.id, {
-        path,
-        ...pair,
-        verdict: "unknown",
-        reason: errorText(error).slice(0, 300),
-        at: Date.now(),
-      });
-    }
-
-    // Yield to the event loop between logs so a long sweep never starves the server.
-    await yieldNow();
-  }
-
-  const next = await loadSessionRepairs(host.stateDir);
-
-  for (const [id, rec] of Object.entries(next.logs)) {
-    const pair = await statPair(rec.path);
-
-    if (pair.size === 0 && pair.mtimeMs === 0 && !seen.has(id)) {
-      delete next.logs[id];
-    }
-  }
-
-  next.lastSweepAt = Date.now();
-  await saveSessionRepairs(host.stateDir, next);
-  host.log(
-    "info",
-    `sweep: ${seen.size + older} logs, ${fine} fine, ${healed} healed, ${unknown} unknown, ${rolledBack} rolled back, ${unchanged} unchanged, ${older} older generation`,
-  );
-
-  return { healed, unknown, rolledBack };
 }
 
 /** What the panel's notice counts: verdicts newer than the dismissal, and the newest one's time.
