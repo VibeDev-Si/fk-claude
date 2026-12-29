@@ -328,13 +328,21 @@ export interface UserQuestionService {
 export type WorkspaceId = Branded<"WorkspaceId">;
 export interface Workspace {
     id: WorkspaceId;
-    path: string;
+    /** dsh 0.4 removed this field; the main directory is the default environment's (see below). */
+    path?: string;
+    /** dsh 0.4: the environment whose main directory is this Workspace's folder. Absent before 0.4. */
+    defaultEnvironmentId?: string;
     title: string;
     sessionIds: ReadonlyArray<SessionId>;
-    /** Put a flushed session on this workspace's list; dsh checks its stored cwd is this path. */
+    /** Put a flushed session on this workspace's list; dsh 0.3 checks its stored cwd is this path,
+     *  0.4 accepts any existing session. */
     attachSession(sessionId: SessionId): Promise<void>;
 }
 export interface WorkspaceRegistry {
+    /** dsh 0.4: the environments a Workspace's folder lives in. Absent before 0.4. */
+    environments?: {
+        mainDirectory(id: string): string;
+    };
     create(path: string, title?: string): Promise<Workspace>;
     get(id: WorkspaceId): Workspace | undefined;
     list(): Array<Workspace>;
@@ -346,6 +354,14 @@ export interface WorkspaceRegistry {
     /** Takes a session off the archived list, under the registry's own lock. */
     unarchiveSession(sessionId: SessionId): Promise<void>;
 }
+/**
+ * The main folder a Workspace starts its Sessions in.
+ *
+ * dsh 0.4 dropped `Workspace.path`: a Workspace owns an environment whose main directory is its
+ * folder, read through `registry.environments.mainDirectory(defaultEnvironmentId)`. Before 0.4
+ * the folder is the Workspace's own `path`.
+ */
+export declare function workspaceDirectory(registry: WorkspaceRegistry, workspace: Workspace): string | undefined;
 /** What `sessionController.resolveAgent` answers: its agent controller's own result, `{ agent }` or
  *  `{ error }`, which dsh's callers unwrap (`if ("error" in result) throw result.error; return
  *  result.agent;`). */

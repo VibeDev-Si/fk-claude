@@ -39,7 +39,7 @@ import type {
   ToolSchema,
   WebServer,
 } from "./dsh.js";
-import { asSessionId } from "./dsh.js";
+import { asSessionId, workspaceDirectory } from "./dsh.js";
 import { resolvedAgent } from "./adapter/turn.js";
 import { PLAN_REFUSAL, planRefuses } from "./plan-gate.js";
 
@@ -300,6 +300,23 @@ type OpenHost = Required<
 type PromptHost = Pick<OpenHost, "sessionController"> & Pick<PluginContext, "llm">;
 
 /**
+ * The id of the Workspace whose main folder is `cwd`, if any.
+ *
+ * A Workspace's folder is its own `path` before dsh 0.4, and the main directory of its default
+ * environment from 0.4 on; `workspaceDirectory` reads whichever the registry carries.
+ */
+function workspaceAt(
+  registry: PluginContext["workspaceRegistry"],
+  cwd: string | undefined,
+): string | undefined {
+  if (cwd === undefined) {
+    return undefined;
+  }
+
+  return registry.list().find((workspace) => workspaceDirectory(registry, workspace) === cwd)?.id;
+}
+
+/**
  * Creates and initializes a new top-level dsh session with an initial prompt.
  * Used by the MCP bridge to fan out sessions from Claude Code to dsh. A provider is applied only
  * with a model; either alone is ignored and the session opens on dsh's default route. A reasoning
@@ -326,8 +343,7 @@ export async function openSession(
   const cwd =
     sessionOf?.header?.cwd ?? (sessionOf ? ctx.sessions.get(sessionOf.id)?.header?.cwd : undefined);
 
-  const workspaceId =
-    str(args.workspaceId) ?? ctx.workspaceRegistry.list().find((w) => w.path === cwd)?.id;
+  const workspaceId = str(args.workspaceId) ?? workspaceAt(ctx.workspaceRegistry, cwd);
 
   const agentPreset = str(args.agentPreset);
 

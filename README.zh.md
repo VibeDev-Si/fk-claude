@@ -65,7 +65,7 @@ CLI 自己的上下文明细显示在 dsh 的上下文圆环弹窗里；改用�
 
 ## 安装
 
-需要 VibeDev，或装了 [`@vibedev-si/dsh-vibedev`](https://www.npmjs.com/package/@vibedev-si/dsh-vibedev) 的 dsh 0.3（0.3.0-alpha.1 或更新版本），并在其中登录 VibeDev 账号。别的都不需要：不用装 Claude Code，不用登录 Claude，没有 API key，没有 Node 构建步骤。
+需要 VibeDev，或装了 [`@vibedev-si/dsh-vibedev`](https://www.npmjs.com/package/@vibedev-si/dsh-vibedev) 的 dsh 0.3 或 0.4（0.3.0-alpha.1 至 0.4.0-alpha.1），并在其中登录 VibeDev 账号。别的都不需要：不用装 Claude Code，不用登录 Claude，没有 API key，没有 Node 构建步骤。
 
 之前用的是 dsh-oh-my-claude？请先移除它，因为两者注册的是同一个提供方：[步骤，以及原有会话会怎样](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#coming-from-dsh-oh-my-claude)。
 
@@ -106,7 +106,8 @@ dsh 只发布预发行版，客户端 API 也会在版本之间变动，所以�
 
 | 插件 | 可运行于 dsh | 测试于 dsh | npm 标签 |
 | --- | --- | --- | --- |
-| 0.1.0 至 0.1.4 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0 至 0.1.4 | 0.3.0-alpha.1 至 0.3.0-rc.4 | 0.3.0-rc.4 | 无，已由 0.1.5 取代 |
+| 0.1.5 | 0.3.0-alpha.1 至 0.4.0-alpha.1 | 0.3.0-rc.4 与 0.4.0-alpha.1 | `latest` |
 
 0.1.0 是用这个名字发布的第一个版本，基于 dsh-oh-my-claude 1.8.1，在 macOS 上测试过。更早的 dsh 可以用 [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility)，它为每个 dsh 版本都留有对应的发布，用的是你自己的 Claude 登录。
 

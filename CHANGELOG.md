@@ -6,6 +6,19 @@ FK Claude is published as `@vibedev-si/dsh-cc`, starting at 0.1.0. The sections 
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-24
+
+dsh: runs on 0.3.0-alpha.1 through 0.4.0-alpha.1; built and tested on 0.3.0-rc.4 and 0.4.0-alpha.1.
+
+### Changed
+
+- dsh 0.4 is supported: `engines.dsh` and the `dsh-brand` / `dsh-llm` peer ranges now end at `<0.5.0-0`. The same package still runs on dsh 0.3.
+
+### Fixed
+
+- On dsh 0.4, `open_session` gave the new Session the Workspace of the calling Session's directory again. dsh 0.4 removed `Workspace.path`; the directory is now the main directory of the Workspace's default environment.
+- On dsh 0.4, adding an SSH box's folder as a workspace recorded no local placeholder path, so the row could not be found, replaced or removed again. The placeholder path now comes from the Workspace's default environment.
+
 ## [0.1.4] - 2026-12-24
 
 dsh: runs on 0.3.0-alpha.1 through 0.3.0-rc.4; built and tested on 0.3.0-rc.4.

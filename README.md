@@ -63,7 +63,7 @@ Once an SSH box is saved, dsh's own Add workspace dialog gains a box dropdown: a
 
 ## Install
 
-You need VibeDev, or dsh 0.3 (0.3.0-alpha.1 or newer) with [`@vibedev-si/dsh-vibedev`](https://www.npmjs.com/package/@vibedev-si/dsh-vibedev), and to be signed in to your VibeDev account there. Nothing else: no Claude Code, no Claude login, no API key, no Node build step.
+You need VibeDev, or dsh 0.3 or 0.4 (0.3.0-alpha.1 through 0.4.0-alpha.1) with [`@vibedev-si/dsh-vibedev`](https://www.npmjs.com/package/@vibedev-si/dsh-vibedev), and to be signed in to your VibeDev account there. Nothing else: no Claude Code, no Claude login, no API key, no Node build step.
 
 Coming from dsh-oh-my-claude? Remove it first, because the two register the same provider: [the steps, and what happens to your sessions](https://github.com/VibeDev-Si/fk-claude/blob/main/docs/vibedev.md#coming-from-dsh-oh-my-claude).
 
@@ -106,7 +106,8 @@ dsh ships prereleases only and moves client APIs between them, so every release 
 
 | Plugin | Runs on dsh | Tested on dsh | npm tag |
 | --- | --- | --- | --- |
-| 0.1.0 to 0.1.4 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | `latest` |
+| 0.1.0 to 0.1.4 | 0.3.0-alpha.1 through 0.3.0-rc.4 | 0.3.0-rc.4 | none, superseded by 0.1.5 |
+| 0.1.5 | 0.3.0-alpha.1 through 0.4.0-alpha.1 | 0.3.0-rc.4 and 0.4.0-alpha.1 | `latest` |
 
 0.1.0 is the first release under this name, built on dsh-oh-my-claude 1.8.1 and tested on macOS. For an older dsh, [dsh-oh-my-claude](https://github.com/lcestou/dsh-oh-my-claude#compatibility) has a release for each, on a Claude login of your own.
 
